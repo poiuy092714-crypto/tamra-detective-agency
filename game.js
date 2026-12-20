@@ -190,7 +190,7 @@ function pickAt(cx,cy){
   ndc.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);
   ray.setFromCamera(ndc,CUR.cam);
   const hits=ray.intersectObjects(CUR.pick,true);
-  for(const h of hits){let o=h.object;while(o){if(o.userData&&o.userData.pick)return o.userData.pick;o=o.parent}}
+  for(const h of hits){let o=h.object;while(o){if(o.userData&&o.userData.pick)return Object.assign({},o.userData.pick,{point:h.point});o=o.parent}}
   return null;
 }
 canvas.style.touchAction='none';
@@ -204,7 +204,7 @@ canvas.addEventListener('pointermove',e=>{
       if(pointer.moved){CUR.tyaw=clamp(CUR.tyaw-(e.clientX-pointer.lx)*.008,-6.4,6.4);CUR.tpit=clamp(CUR.tpit+(e.clientY-pointer.ly)*.005,-.5,.45);canvas.style.cursor='grabbing'}
     }else{CUR.tyaw=clamp(-dx*.004,-.6,.6);CUR.tpit=clamp(dy*.003,-.25,.25)}
     pointer.lx=e.clientX;pointer.ly=e.clientY;
-  }else if(!pointer.down){canvas.style.cursor=pickAt(e.clientX,e.clientY)?'pointer':(CUR&&CUR.orbit?'grab':'default')}
+  }else if(!pointer.down){const pk=pickAt(e.clientX,e.clientY);canvas.style.cursor=(pk&&pk.type!=='ground')?'pointer':(CUR&&CUR.orbit?'grab':'default')}
 });
 canvas.addEventListener('wheel',e=>{
   if(!CUR||!CUR.orbit)return;e.preventDefault();
@@ -227,7 +227,7 @@ function sph(r,c,x,y,z,sx,sy,sz,o,det){const m=mesh(new THREE.IcosahedronGeometr
 function textTex(text,w,h,bg,fg,size){
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
   if(bg){g.fillStyle=bg;g.fillRect(0,0,w,h)}
-  g.fillStyle=fg||'#f6ecd2';g.font=`bold ${size||56}px "Malgun Gothic","Apple SD Gothic Neo",sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle=fg||'#f6ecd2';g.font=`500 ${size||56}px "Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif`;g.textAlign='center';g.textBaseline='middle';
   const ls=text.split('\n');ls.forEach((l,i)=>g.fillText(l,w/2,h/2+(i-(ls.length-1)/2)*(size||56)*1.2));
   const t=new THREE.CanvasTexture(c);return t;
 }
@@ -243,7 +243,7 @@ function labelSprite(text,scale){
     g.clearRect(0,0,512,96);
     g.fillStyle=bg||'rgba(15,10,6,.78)';g.beginPath();g.roundRect?g.roundRect(4,8,504,80,30):g.rect(4,8,504,80);g.fill();
     g.strokeStyle=border||'#d9a94a';g.lineWidth=4;g.stroke();
-    g.fillStyle='#f6ecd2';g.font='bold 40px "Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,50);
+    g.fillStyle='#f6ecd2';g.font='500 40px "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,50);
     tex.needsUpdate=true;
   };
   draw(text);
@@ -514,6 +514,116 @@ function refreshPins(){
 }
 
 /* =====================================================================
+   조사관(플레이어) 이동: 방향키/WASD + 클릭 이동, Space/E 로 조사
+   ===================================================================== */
+const keys=new Set();
+function hero(){
+  const g=new THREE.Group(),skin=0xe9c7a0,coat=0x7a6548;
+  const mkLeg=x=>{const p=new THREE.Group();p.position.set(x,.82,0);p.add(box(.2,.8,.22,0x2b2f3a,0,-.4,0));p.add(box(.24,.12,.36,0x1a1612,0,-.82,.06));g.add(p);return p};
+  g.userData.legL=mkLeg(-.15);g.userData.legR=mkLeg(.15);
+  g.add(cyl(.32,.42,.98,coat,0,1.22,0,9));g.add(cyl(.34,.34,.07,0x3a2c1c,0,1.28,0,9));
+  const hg=new THREE.Group();hg.position.set(0,1.98,0);g.add(hg);
+  hg.add(sph(.28,skin,0,0,0,1,1.08,1));
+  [-.1,.1].forEach(x=>hg.add(sph(.035,0x1a1a1a,x,.03,.26,1,1.3,1,{},0)));
+  hg.add(box(.13,.018,.02,0x8a4a3a,0,-.11,.27));
+  hg.add(cyl(.52,.52,.04,0x3a2a1c,0,.2,0,14));hg.add(cyl(.27,.31,.26,0x4a3626,0,.34,0,12));hg.add(cyl(.315,.315,.06,0x1a120a,0,.25,0,12));
+  const mkArm=x=>{const p=new THREE.Group();p.position.set(x,1.62,0);p.add(box(.14,.62,.14,coat,0,-.28,0));p.add(sph(.08,skin,0,-.62,0,1,1,1,{},0));g.add(p);return p};
+  g.userData.armL=mkArm(-.44);g.userData.armR=mkArm(.44);g.userData.head=hg;
+  g.traverse(m=>{if(m.isMesh)m.castShadow=true});
+  return g;
+}
+const WALK={minX:-9,maxX:9,minZ:-2.2,maxZ:7.5};
+function walkActive(){
+  return !!(CUR&&LOCS[CUR.id]&&!EX&&$('sceneUi').classList.contains('on')&&!$('dlg').classList.contains('on')&&!document.querySelector('.panel.on')&&!traveling&&!$('fade').classList.contains('on'));
+}
+function interactNear(){
+  if(!walkActive()||!CUR.near)return;
+  const a=CUR.near;CUR.go=null;
+  if(a.kind==='hot')examine(CUR.id,a.i);else if(a.kind==='npc')meet(CUR.id);
+}
+addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT')return;
+  const k=e.key.toLowerCase();
+  const dlgOn=$('dlg').classList.contains('on');
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&(walkActive()||dlgOn))e.preventDefault();
+  if(document.activeElement&&document.activeElement.tagName==='BUTTON'&&(k===' '||k==='enter')&&(walkActive()||dlgOn)){document.activeElement.blur()}
+  keys.add(k);
+  if(e.repeat)return;
+  if(k===' '||k==='e'||k==='enter'){
+    if(dlgOn){const b=$('dCh').querySelector('button');if(b)b.click()}
+    else interactNear();
+  }
+  if(k==='escape'&&dlgOn&&!EX)closeDlg();
+  if(k==='h'&&CUR&&LOCS[CUR.id]&&!dlgOn&&!document.querySelector('.panel.on'))hint();
+});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>keys.clear());
+
+function setupWalk(w,k){
+  const L=LOCS[k];
+  const p=hero();p.position.set(0,0,5);p.rotation.y=Math.PI;w.scene.add(p);w.player=p;
+  w.pp={x:0,z:5,face:Math.PI,ph:0};w.go=null;w.follow=true;w.near=null;
+  const gh=new THREE.Mesh(new THREE.PlaneGeometry(90,70),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  gh.rotation.x=-Math.PI/2;gh.position.set(0,.02,0);gh.userData.pick={type:'ground'};w.scene.add(gh);w.pick.push(gh);
+  const obs=[];L.hot.forEach(h=>{if(h.kind==='sign'||h.kind==='stone')obs.push([h.p[0],h.p[2],.65])});obs.push([L.npc[0],L.npc[2],.95]);
+  w.acts=L.hot.map((h,i)=>({kind:'hot',i,x:clamp(h.p[0],WALK.minX,WALK.maxX),z:clamp(h.p[2],WALK.minZ,WALK.maxZ),r:h.kind==='float'?2.8:2.1,rad:h.kind==='float'?0:1.5,label:h.t+' 살펴보기'}));
+  w.acts.push({kind:'npc',x:L.npc[0],z:L.npc[2],r:2.5,rad:1.9,label:WIT[L.w].name+'의 이야기 듣기'});
+  w.followCam=snap=>{const pp=w.pp;setCam(w,[pp.x*.9,L.cam.pos[1]+1.6,pp.z+8.2],[pp.x*.9,L.cam.look[1]-.1,pp.z-2.4],snap)};
+  w.followCam(true);
+  w.upd.push((t,dt)=>{
+    const pp=w.pp;let dx=0,dz=0;
+    if(CUR===w&&walkActive()){
+      if(keys.has('arrowleft')||keys.has('a'))dx-=1;
+      if(keys.has('arrowright')||keys.has('d'))dx+=1;
+      if(keys.has('arrowup')||keys.has('w'))dz-=1;
+      if(keys.has('arrowdown')||keys.has('s'))dz+=1;
+      if(dx||dz)w.go=null;
+      else if(w.go){
+        w.go.t+=dt;const ax=w.go.x-pp.x,az=w.go.z-pp.z,d=Math.hypot(ax,az);
+        if(d<.25||w.go.t>7){const act=d<.6?w.go.act:null;w.go=null;if(act)act()}else{dx=ax/d;dz=az/d}
+      }
+    }
+    const moving=!!(dx||dz);
+    if(moving){
+      const l=Math.hypot(dx,dz);dx/=l;dz/=l;
+      let nx=clamp(pp.x+dx*3.4*dt,WALK.minX,WALK.maxX),nz=clamp(pp.z+dz*3.4*dt,WALK.minZ,WALK.maxZ);
+      obs.forEach(o=>{const ox=nx-o[0],oz=nz-o[1],d=Math.hypot(ox,oz),m=o[2]+.35;if(d<m&&d>0){nx=o[0]+ox/d*m;nz=o[1]+oz/d*m}});
+      pp.x=nx;pp.z=nz;
+      let df=Math.atan2(dx,dz)-pp.face;df=Math.atan2(Math.sin(df),Math.cos(df));pp.face+=df*Math.min(1,dt*12);
+      pp.ph+=dt*10;
+    }
+    const sw=moving?Math.sin(pp.ph):0,u=p.userData;
+    u.legL.rotation.x=sw*.8;u.legR.rotation.x=-sw*.8;u.armL.rotation.x=-sw*.6;u.armR.rotation.x=sw*.6;
+    p.position.set(pp.x,moving?Math.abs(Math.cos(pp.ph))*.06:0,pp.z);p.rotation.y=pp.face;
+    u.head.position.y=1.98+Math.sin(t*1.8)*.01;
+    // 감귤이 뒤따라온다
+    const g=w.gam;
+    if(g&&g.visible){const k2=Math.min(1,dt*2.6);g.position.x+=(pp.x-1.2-g.position.x)*k2;g.position.z+=(pp.z+1.0-g.position.z)*k2}
+    // 가까운 조사 대상 찾기
+    let best=null,bd=1e9;
+    if(CUR===w&&walkActive())w.acts.forEach(a=>{const d=Math.hypot(a.x-pp.x,a.z-pp.z);if(d<=a.r&&d<bd){bd=d;best=a}});
+    w.near=best;
+    const pr=$('prompt');
+    if(CUR===w){if(best){pr.innerHTML=`<b>Space</b> / <b>E</b> &nbsp;${best.label}`;pr.classList.add('on')}else pr.classList.remove('on')}
+    if(w.follow)w.followCam(false);
+  });
+  w.onPick=pk=>{
+    if(!walkActive())return;
+    const go=(x,z,rad,act)=>{
+      const dx=w.pp.x-x,dz=w.pp.z-z,d=Math.hypot(dx,dz)||1;
+      w.go={x:clamp(x+dx/d*Math.min(d,rad),WALK.minX,WALK.maxX),z:clamp(z+dz/d*Math.min(d,rad),WALK.minZ,WALK.maxZ),act,t:0};
+    };
+    if(pk.type==='ground'){w.go={x:clamp(pk.point.x,WALK.minX,WALK.maxX),z:clamp(pk.point.z,WALK.minZ,WALK.maxZ),act:null,t:0}}
+    else if(pk.type==='hot'||pk.type==='npc'){
+      const a=pk.type==='hot'?w.acts[pk.i]:w.acts[w.acts.length-1];
+      const act=()=>a.kind==='hot'?examine(k,a.i):meet(k);
+      if(Math.hypot(a.x-w.pp.x,a.z-w.pp.z)<=a.r)act();else go(a.x,a.z,a.rad,act);
+    }
+    else if(pk.type==='gam')hint();
+  };
+}
+
+/* =====================================================================
    월드 3: 장소 장면 4개
    ===================================================================== */
 function buildLoc(k){
@@ -580,9 +690,9 @@ function buildLoc(k){
   const lab=labelSprite(WIT[L.w].name,3.4);lab.position.set(0,2.75,0);npc.add(lab);npc.userData.lab=lab;
   w.scene.add(npc);w.pick.push(npc);w.npc=npc;w.talk=false;
   w.upd.push(t=>animPerson(npc,t,w.talk));
-  addGam(w,-2.3,0,5.4,.9,.35);
-  setCam(w,L.cam.pos,L.cam.look,true);w.sway=.15;
-  w.onPick=p=>{if(p.type==='hot')examine(k,p.i);else if(p.type==='npc')meet(k);else if(p.type==='gam')hint()};
+  addGam(w,-1.2,0,6,.9,.35);
+  w.sway=.05;
+  setupWalk(w,k);
   return w;
 }
 
@@ -668,10 +778,10 @@ function travel(k){
 function enter(k){
   fadeTo(()=>{
     if(!WORLDS[k])buildLoc(k);
-    const w=WORLDS[k];w.talk=false;setCam(w,LOCS[k].cam.pos,LOCS[k].cam.look,true);
+    const w=WORLDS[k];w.talk=false;w.follow=true;w.go=null;w.player.visible=true;w.gam.visible=true;w.followCam(true);keys.clear();
     showWorld(k,true);showUi(['sceneUi']);$('sceneName').textContent=LOCS[k].name;updHud();closeDlg();
     if(!S.seen)S.seen={};
-    if(!S.seen[k]){S.seen[k]=true;gamSay('반짝이는 것을 눌러 자료를 찾고, 인물을 눌러 이야기를 들어 보세요. 저(🍊)를 누르면 힌트를 드려요!',[{l:'알겠어',f:gamHide}],9000)}
+    if(!S.seen[k]){S.seen[k]=true;gamSay('방향키(WASD)로 걸어 다니다가 반짝이는 것이나 인물 가까이에서 Space를 눌러 조사해요. 클릭으로 이동해도 돼요. 막히면 H키나 저를 눌러 주세요!',[{l:'알겠어',f:gamHide}],12000)}
   });
 }
 function examine(k,i){
@@ -771,6 +881,7 @@ function startExam(w){
   EX.k=k;
   // 카메라를 인물 앞으로
   const dir=V3(L.cam.pos[0]-np.x,0,L.cam.pos[2]-np.z).normalize();
+  W3.follow=false;W3.go=null;W3.player.visible=false;W3.gam.visible=false;$('prompt').classList.remove('on');
   setCam(W3,[np.x+dir.x*3.1+.3,1.75,np.z+dir.z*3.1],[np.x,1.62,np.z]);
   W3.drag=false;W3.tyaw=0;W3.tpit=0;
   W3.npc.userData.lab.visible=false;
@@ -834,8 +945,8 @@ function checkClear(){
 }
 function leaveExam(){
   if(!EX)return;const W3=WORLDS[EX.k];clearInterval(etype);W3.talk=false;
-  setCam(W3,LOCS[EX.k].cam.pos,LOCS[EX.k].cam.look);W3.drag=true;W3.npc.userData.lab.visible=true;
-  EX=null;showUi(['sceneUi']);closeDlg();updHud();
+  W3.follow=true;W3.player.visible=true;W3.gam.visible=true;W3.drag=true;W3.npc.userData.lab.visible=true;
+  EX=null;keys.clear();showUi(['sceneUi']);closeDlg();updHud();
 }
 function retry(){S.lives=4;persist();closeP('pOver');updHud()}
 
@@ -846,7 +957,7 @@ function finish(){
   const prev=profile.cases.c1;
   if(!prev||xp>(prev.xp||0)){profile.xp+=xp-(prev?prev.xp:0);profile.cases.c1={grade,xp,mistakes:S.mistakes,hints:S.hints,date:new Date().toISOString().slice(0,10)}}
   persist();
-  const W3=WORLDS[EX.k];W3.drag=true;W3.npc.userData.lab.visible=true;setCam(W3,LOCS[EX.k].cam.pos,LOCS[EX.k].cam.look);EX=null;closeP('pEvid');
+  const W3=WORLDS[EX.k];W3.drag=true;W3.npc.userData.lab.visible=true;W3.follow=true;W3.player.visible=true;W3.gam.visible=true;EX=null;closeP('pEvid');
   fadeTo(()=>{
     const w=WORLDS.office;showWorld('office',true);showUi([]);
     w.door.rotation.y=-1.45;w.doorGlow.intensity=0;
@@ -875,25 +986,26 @@ document.querySelectorAll('.gav').forEach(e=>e.innerHTML=GAV);
 
 /* ===== 여행 코스 추천 (규칙 기반. 나중에 서버 AI가 자유 조건을 받아 같은 형식으로 생성) ===== */
 const STOPS={
- hamdeok:{n:'함덕 해변',r:'N',o:1,easy:1,tags:['sea','photo','walk'],story:'관곶과 같은 조천읍 바닷가예요. 이야기를 떠올리며 쉬어 가기 좋아요.'},
- gwangot:{n:'조천 관곶',r:'N',o:2,easy:1,core:1,tags:['sea','myth','photo'],story:'속옷 한 통이 모자라 끝내 놓지 못한 다리 이야기가 전해지는 바닷가예요.'},
- stone:{n:'제주돌문화공원',r:'N',o:3,easy:1,core:1,tags:['myth','walk','nature'],story:'설문대할망 이야기를 주제로 한 전시와 돌 조형을 볼 수 있어요. 이야기를 정리하기 좋아요.'},
- jeolmul:{n:'절물자연휴양림',r:'N',o:4,easy:1,tags:['nature','walk'],story:'물장오리와 같은 봉개동 일대의 숲길이에요. 오름과 숲을 느긋하게 걸어요.'},
- mul:{n:'물장오리오름',r:'N',o:5,easy:0,core:1,tags:['myth','nature'],story:'밑 없는 못 이야기가 전해지는 오름이에요.',warn:'탐방 가능 구간과 통제 여부를 방문 전 공식 안내에서 꼭 확인하세요.'},
- youngsil:{n:'한라산 영실',r:'S',o:1,easy:0,core:1,tags:['myth','nature','photo'],story:'오백장군 기암이 줄지어 선 곳이에요.',warn:'입산 시간·통제 정보를 확인하고, 산행 준비를 갖춰 가세요.'},
- sanbang:{n:'산방산 · 산방굴사',r:'S',o:2,easy:1,core:1,tags:['myth','photo','nature'],story:'한라산 봉우리가 뽑혀 와 산방산이 되었다는 이야기가 전해져요.'},
- yongmeori:{n:'용머리해안',r:'S',o:3,easy:1,tags:['sea','photo','walk'],story:'산방산 아래 해안 절벽 길이에요.',warn:'기상·물때에 따라 탐방이 제한될 수 있으니 확인하세요.'}
+ hamdeok:{n:'함덕 해변',r:'N',o:1,easy:1,tags:['sea','photo','walk'],e:'🏖️',g:'#4fb3c4,#1f6f86',say:'에메랄드빛 바다가 예뻐서 일단 가면 기분 좋아지는 곳! 관곶 가기 전후에 잠깐 쉬어 가기 딱이야.',tip:'해 질 녘에 가면 사진이 제일 잘 나와'},
+ gwangot:{n:'조천 관곶',r:'N',o:2,easy:1,core:1,tags:['sea','myth','photo'],e:'🌊',g:'#3d6a73,#1d3a40',say:'우리 사건의 첫 현장! 설문대할망이 속옷 한 통이 모자라 다리를 못 놓았다는 바로 그 바닷가야.',tip:'바다 쪽 바위를 보며 이야기를 떠올려 봐'},
+ stone:{n:'제주돌문화공원',r:'N',o:3,easy:1,core:1,tags:['myth','walk','nature'],e:'🗿',g:'#8a8f94,#4a4f54',say:'설문대할망 이야기가 통째로 전시돼 있어! 지금까지 모은 단서를 여기서 한 번에 정리할 수 있어.',tip:'걷는 곳이 넓으니 편한 신발은 필수'},
+ jeolmul:{n:'절물자연휴양림',r:'N',o:4,easy:1,tags:['nature','walk'],e:'🌲',g:'#5f8f4f,#2b5230',say:'쭉쭉 뻗은 숲길을 천천히 걷는 코스야. 물장오리 가기 전에 숲 분위기에 먼저 젖어 보자.',tip:'여름에도 시원해서 아이랑 가기 좋아'},
+ mul:{n:'물장오리오름',r:'N',o:5,easy:0,core:1,tags:['myth','nature'],e:'💧',g:'#4f6b49,#26391f',say:'밑이 없다는 신비한 못 이야기가 전해지는 오름이야. 할망의 마지막 이야기가 여기서 끝나.',warn:'탐방 가능 구간과 통제 여부를 방문 전 공식 안내에서 꼭 확인하세요.',tip:'오르기 전에 날씨부터 확인!'},
+ youngsil:{n:'한라산 영실',r:'S',o:1,easy:0,core:1,tags:['myth','nature','photo'],e:'⛰️',g:'#6b6a79,#33323f',say:'오백 명의 아들이 바위가 됐다는 오백장군 기암이 쭉 늘어선 곳! 풍경이 진짜 압도적이야.',warn:'입산 시간·통제 정보를 확인하고, 산행 준비를 갖춰 가세요.',tip:'아침 일찍 출발하면 여유로워'},
+ sanbang:{n:'산방산 · 산방굴사',r:'S',o:2,easy:1,core:1,tags:['myth','photo','nature'],e:'🏔️',g:'#9a6a3e,#53361a',say:'한라산 봉우리가 뽑혀 날아와서 산방산이 됐다는 이야기! 눈앞에서 보면 정말 그럴듯해.',tip:'굴사 안에서 바라보는 바다 뷰가 숨은 포인트'},
+ yongmeori:{n:'용머리해안',r:'S',o:3,easy:1,tags:['sea','photo','walk'],e:'🐉',g:'#c28f4a,#7a4f22',say:'산방산 바로 아래 절벽 해안길이야. 켜켜이 쌓인 바위 결이 정말 멋있어.',warn:'기상·물때에 따라 탐방이 제한될 수 있으니 확인하세요.',tip:'산방산이랑 묶어서 한 번에 돌자'}
 };
 let CP={days:'2',who:'friend',tags:['myth']};
 const COPT={
- days:[['1','당일'],['2','1박 2일'],['3','2박 3일']],
- who:[['solo','혼자'],['friend','친구·연인'],['kid','아이와 함께'],['parent','부모님과']],
- tags:[['myth','신화·이야기'],['nature','자연·숲'],['sea','바다·해안'],['photo','풍경·사진'],['walk','가벼운 산책']]
+ days:[['1','☀️ 당일'],['2','🌙 1박 2일'],['3','🌙🌙 2박 3일']],
+ who:[['solo','🚶 혼자'],['friend','👫 친구·연인'],['kid','🧒 아이와 함께'],['parent','👪 부모님과']],
+ tags:[['myth','📜 신화·이야기'],['nature','🌿 자연·숲'],['sea','🌊 바다·해안'],['photo','📷 풍경·사진'],['walk','👟 가벼운 산책']]
 };
 function openCourse(){renderCourseForm();$('courseOut').innerHTML='';$('pCourse').classList.add('on')}
 function renderCourseForm(){
   const row=(k,t,multi)=>`<b>${t}</b><div class="chips">${COPT[k].map(([v,l])=>{const on=multi?CP.tags.includes(v):CP[k]===v;return `<button class="chip ${on?'on':''}" onclick="setC('${k}','${v}')">${l}</button>`}).join('')}</div>`;
-  $('courseForm').innerHTML=`<p class="muted lt">감귤이 사건 속 장소를 중심으로 코스를 짜 드려요. 조건을 골라 주세요.</p>${row('days','일정')}${row('who','누구와')}${row('tags','관심사 (여러 개)',true)}`;
+  $('courseForm').innerHTML=`<div class="say"><span class="gav"></span><p>사건 해결 고생했어! 🍊 이제 우리가 다녀온 곳, 진짜로 가 볼래? 몇 가지만 골라 주면 내가 코스 짜 줄게!</p></div>${row('days','며칠 갈 거야?')}${row('who','누구랑 가?')}${row('tags','뭐가 끌려? (여러 개 OK)',true)}`;
+  document.querySelectorAll('#courseForm .gav').forEach(e=>e.innerHTML=GAV);
 }
 function setC(k,v){
   if(k==='tags'){const i=CP.tags.indexOf(v);if(i>=0){if(CP.tags.length>1)CP.tags.splice(i,1)}else CP.tags.push(v)}
@@ -914,17 +1026,22 @@ function makeCourse(){
   if(n===1)plan.push(pick(sum('N')>=sum('S')?'N':'S',4));
   if(n>=2){plan.push(pick('N',3));plan.push(pick('S',3))}
   if(n===3)plan.push(pick('*',3));
-  const dayNames=['첫째 날','둘째 날','셋째 날'];
-  const desc={N:'제주시 · 북동쪽 이야기 길',S:'서귀포 · 남서쪽 이야기 길','*':'여유로운 날'};
-  let h='';
+  const dayNames=['DAY 1','DAY 2','DAY 3'];
+  const desc={N:'제주시 · 북동쪽 이야기 길 🧭','S':'서귀포 · 남서쪽 이야기 길 🧭','*':'여유롭게 즐기는 날 ☕'};
+  const whoTxt={solo:'혼자서도 충분히 재밌을 거야!',friend:'친구랑 가면 사진 찍을 곳이 가득해!',kid:'아이랑 걷기 편한 곳 위주로 골랐어!',parent:'부모님 모시고 무리 없는 곳 위주로 골랐어!'}[CP.who];
+  let h=`<div class="say"><span class="gav"></span><p>짜잔! 🎉 ${whoTxt} 사건에서 만난 이야기 순서대로 돌아보면 더 재밌어.</p></div>`;
   plan.forEach((d,i)=>{
     if(!d.length)return;
     const reg=i===2&&n===3?'*':d[0].r;
-    h+=`<div class="day"><h3>${n===1?'당일 코스':dayNames[i]} · ${desc[reg]}</h3>${d.map(s=>`<div class="stop"><b>${s.n}</b> — ${s.story}${s.warn?`<br><span class="muted lt">⚠ ${s.warn}</span>`:''}</div>`).join('')}</div>`;
+    h+=`<div class="day2"><div class="dhead"><span class="dbadge">${n===1?'DAY':dayNames[i]}</span><b>${desc[reg]}</b></div>
+    <div class="route">${d.map((s,j)=>`${j?'<span class="arr">➜</span>':''}<span class="rs">${s.e} ${s.n}</span>`).join('')}</div>
+    <div class="cards">${d.map((s,j)=>`<div class="scard"><div class="simg" style="background:linear-gradient(150deg,${s.g.split(',')[0]},${s.g.split(',')[1]})"><span class="num">${j+1}</span><span class="big-e">${s.e}</span><i>AI 이미지 자리</i></div><div class="sbody"><b>${s.n}</b><p>${s.say}</p><div class="tip">💡 ${s.tip}</div>${s.warn?`<div class="warn2">⚠️ ${s.warn}</div>`:''}</div></div>`).join('')}</div></div>`;
   });
-  if(skipped.length)h+=`<p class="muted lt">🍊 ${skipped.map(s=>s.n).join('·')}은(는) 탐방 난이도 때문에 이번 코스에서 뺐어요. 대신 이야기는 제주돌문화공원 등에서 쉽게 만날 수 있어요.</p>`;
-  h+=`<p class="muted lt">※ 이동 시간·운영 시간·입장 정보는 변동될 수 있으니 방문 전 공식 안내를 확인하세요. 지금은 규칙 기반 추천이며, 이후 AI 에이전트가 더 자유로운 조건을 반영할 예정입니다.</p>`;
-  $('courseOut').innerHTML=h||'<p class="muted">조건에 맞는 코스를 만들지 못했어요. 조건을 바꿔 보세요.</p>';
+  if(skipped.length)h+=`<div class="say"><span class="gav"></span><p>${skipped.map(s=>s.n).join('·')}은(는) 걷기 힘들 수 있어서 이번엔 뺐어. 대신 이야기는 제주돌문화공원에서 편하게 만나자!</p></div>`;
+  h+=`<p class="muted lt">※ 이동 시간·운영 시간·입장 정보는 바뀔 수 있으니 가기 전에 꼭 공식 안내를 확인해 줘. 지금은 규칙 기반 추천이고, 이후 AI 에이전트가 더 자유로운 조건을 반영할 예정이야.</p>`;
+  $('courseOut').innerHTML=h;
+  document.querySelectorAll('#courseOut .gav').forEach(e=>e.innerHTML=GAV);
+  $('courseOut').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 /* ===== 시작 ===== */

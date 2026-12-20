@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>탐라 수사국 – 메뉴 구조도 · 이용 흐름도</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ink:#2a1f16;--paper:#f3e8cb;--stamp:#a8322a;--wood:#2a1d14}
+*{box-sizing:border-box}
+body{margin:0;background:#1a120c;color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif;font-weight:300;padding:24px 16px 40px}
+.wrap{max-width:1280px;margin:0 auto}
+h1{margin:0 0 4px;color:#f4dca0;font-weight:600;font-size:1.5rem;letter-spacing:.02em}
+.sub{margin:0 0 14px;color:#cdb98a;font-size:.9rem}
+.board{border:10px solid #5a3b22;border-radius:6px;box-shadow:0 14px 40px #000a,inset 0 0 40px #0006;background:
+ radial-gradient(circle at 20% 10%,#c99a62 0,#b5834c 60%,#a5733f 100%);overflow:hidden}
+svg{display:block;width:100%;height:auto}
+text{font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif}
+.why{margin-top:18px;background:linear-gradient(#f6ecd0,#ecdcb0);border:1px solid #a98f5a;border-left:10px solid var(--stamp);padding:16px 22px;box-shadow:0 8px 24px #000a;line-height:1.75}
+.why h2{margin:0 0 6px;font-size:1.05rem;font-weight:600}
+.why p{margin:0}
+.why b{font-weight:600}
+.note{margin-top:10px;color:#cdb98a;font-size:.82rem}
+
+.sec2{margin-top:44px}
+.sec2 h2{margin:0 0 4px;color:#f4dca0;font-weight:600;font-size:1.35rem}
+.board2{border:10px solid #5a3b22;border-radius:6px;box-shadow:0 14px 40px #000a,inset 0 0 30px #0004;background:#f1e6c8;overflow:hidden}
+.stuck{margin-top:16px;background:linear-gradient(#f6ecd0,#ecdcb0);border:1px solid #a98f5a;border-left:10px solid #d0201a;padding:14px 22px 10px;box-shadow:0 8px 24px #000a}
+.stuck h3{margin:0 0 8px;font-size:1.05rem;font-weight:600;color:#a8200f}
+.stuck ol{margin:0;padding:0;list-style:none}
+.stuck li{display:grid;grid-template-columns:2em 9.5em 1fr;gap:.4em .6em;padding:.45em 0;border-top:1px dotted #a98f5a;line-height:1.55;font-size:.93rem}
+.stuck li:first-child{border-top:none}
+.stuck .n{width:1.7em;height:1.7em;border-radius:50%;background:#d0201a;color:#fff;display:grid;place-items:center;font-weight:600;font-size:.85rem}
+.stuck b{font-weight:600}
+.stuck small{display:block;color:#5b4a38;font-size:.88em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>탐라 수사국 · 메뉴 구조도</h1>
+  <p class="sub">핵심 페르소나 민준(43, 아이와 가는 가족 여행)을 기준으로 한 '꼭 필요' 기능 4개의 위치 · 근거: docs/기능목록.md</p>
+  <div class="board"><svg id="svg" viewBox="0 0 1280 590" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="탐라 수사국 메뉴 구조도"></svg></div>
+
+  <div class="why">
+    <h2>왜 이렇게 구성했나</h2>
+    <p><b>탐정 사건 보드(코르크판과 붉은 실) 모양</b>으로 그렸습니다. 이 게임이 "사건을 수사한다"는 이야기라서, 메뉴도 사무소 → 현장 수사 → 사건 파일 → 여행 수첩으로 <b>붉은 실을 따라가는 한 판의 흐름</b>으로 구성했습니다.</p>
+    <p>'꼭 필요' 기능 4개는 별도 메뉴로 빼지 않고 <b>민준이 이미 보고 있는 화면 안에 자동으로 보이게</b> 넣었습니다. 날씨 대안·걷기 난이도는 코스 카드에, 확인 날짜·출처는 증거와 코스 카드에, 가족 학습 모드는 시작할 때 한 번 고르게 합니다. 메뉴는 5개로 줄였습니다.</p>
+    <p>'있으면 좋음' 기능(점선)은 같은 화면에 붙일 수 있게 자리만 잡아 두었습니다. 나중에 넣어도 메뉴 구조는 바뀌지 않습니다.</p>
+  </div>
+
+  <section class="sec2">
+    <h2>이용 흐름도 · 심심해서 게임을 찾아본 민준</h2>
+    <p class="sub">저녁 먹고 심심해서 "재밌는 게임 없나?" 하고 찾다가 이 앱을 연 상황부터, 사건을 해결하고 끝낼 때까지. 마름모는 선택 지점, <b style="color:#ff8f84;font-weight:600">빨간색은 헤맬 만한 지점</b>입니다.</p>
+    <div class="board2"><svg id="svg2" viewBox="0 0 1280 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="이용 흐름도"></svg></div>
+    <div class="stuck">
+      <h3>헤맬 만한 지점 8곳 (빨간 번호)</h3>
+      <ol>
+        <li><span class="n">1</span><b>타이틀</b><span>"조사관 이름" 칸이 꼭 써야 하는 것처럼 보이고, "사무소 문 열기"가 무슨 뜻인지 모를 수 있습니다.<small>지금 장치: 이름을 비워도 "이름 없는 조사관"으로 시작합니다.</small></span></li>
+        <li><span class="n">2</span><b>처음 본 지도</b><span>접수증을 읽고 지도가 나왔을 때 무엇을 눌러야 하는지, 화면을 어떻게 돌리는지 모를 수 있습니다.<small>지금 장치: 하단 조작 안내, 깃발 빛기둥, 45초 동안 가만히 있으면 감귤이 말을 겁니다.</small></span></li>
+        <li><span class="n">3</span><b>장소 고르기</b><span>4곳 중 어디부터 가야 하는지 순서 힌트가 없습니다.<small>지금 장치: "자료 미확보 / 심문 차례 / 완료" 색 표시. 순서 추천은 없음.</small></span></li>
+        <li><span class="n">4</span><b>장소에서 증거 찾기</b><span>걷는 방법을 모르거나, 반짝이는 것을 놓쳐 증거가 모자란 채 인물에게 가게 될 수 있습니다.<small>지금 장치: 처음 들어갈 때 감귤 안내 말풍선, 가까이 가면 "Space 조사" 표시, 우상단 증거 n/6.</small></span></li>
+        <li><span class="n">5</span><b>심문: 어떤 말이 거짓?</b><span>거짓·사실·이본(전승 차이) 중 무엇인지 판단하기가 가장 어렵습니다.<small>지금 장치: 접수증 설명, "추궁한다"로 단서 얻기, 감귤 힌트(답은 알려 주지 않음).</small></span></li>
+        <li><span class="n">6</span><b>증거 제시</b><span>증거 카드가 여러 장 나열되는데 어느 것이 맞는지 알기 어렵고, 증거가 0개면 아예 내밀 수 없습니다.<small>지금 장치: 증거마다 출처·설명, 증거 0개면 안내 알림.</small></span></li>
+        <li><span class="n">7</span><b>오답과 신뢰도</b><span>이본을 거짓으로 몰았을 때 억울하게 느끼고, 신뢰도가 0이 되면 흐름이 끊깁니다.<small>지금 장치: 오답 이유 알림, 2번 연속 틀리면 감귤이 힌트 제안, "다시 도전"으로 신뢰도 회복.</small></span></li>
+        <li><span class="n">8</span><b>마무리 전환</b><span>마지막 거짓을 바로잡은 직후 화면이 자동으로 사무소로 넘어가서, 끝났다는 것을 모르고 놀랄 수 있습니다. 영실 해설사처럼 안 만나도 되는 인물이 있어 "남았나?" 하고 불안할 수 있습니다.<small>지금 장치: 지도 하단 "바로잡은 거짓 n / 7". 끝남을 미리 알려 주는 표시는 없음.</small></span></li>
+      </ol>
+    </div>
+  </section>
+  <p class="note">숫자 도장은 docs/기능목록.md의 기능 번호입니다. 설문 숫자는 점검용 테스트 데이터라 우선순위의 확정 근거가 아닙니다.</p>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('svg');
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const txt=(s,x,y,size,w,fill,extra,p)=>{const t=el('text',Object.assign({x,y,'font-size':size,'font-weight':w,fill},extra||{}),p);t.textContent=s;return t};
+
+/* 배경 장식: 코르크 점 */
+for(let i=0;i<260;i++){el('circle',{cx:(i*137)%1280,cy:(i*89)%590,r:1+(i%3)*.6,fill:'#8a5a2c',opacity:.18})}
+
+/* 카드 종류 */
+const W=190,H=56;
+const T={
+  old:{fill:'#f3ead2',stroke:'#8a7a58',sw:1.2,dash:null,tc:'#5b4a38',sc:'#7a6a50'},
+  must:{fill:'#ffe97a',stroke:'#2a1f16',sw:2.4,dash:null,tc:'#2a1f16',sc:'#4a3a28'},
+  nice:{fill:'#f3ead2',stroke:'#6a5a3c',sw:1.8,dash:'7 5',tc:'#5b4a38',sc:'#7a6a50'}
+};
+const pos={};
+function card(id,x,y,k,title,sub,no,w,h){
+  w=w||W;h=h||H;const t=T[k];pos[id]={x,y,w,h};
+  const rot=((id.length*7+x)%5-2)*.5;
+  const g=el('g',{transform:`rotate(${rot} ${x+w/2} ${y+h/2})`});
+  if(k!=='nice')el('rect',{x:x+3,y:y+4,width:w,height:h,fill:'#000',opacity:.28,rx:2},g);
+  el('rect',{x,y,width:w,height:h,fill:k==='nice'?'#f3ead2':t.fill,'fill-opacity':k==='nice'?.55:1,stroke:t.stroke,'stroke-width':t.sw,'stroke-dasharray':t.dash||'none',rx:2},g);
+  txt(title,x+(no?40:12),y+23,14.5,k==='old'?500:600,t.tc,null,g);
+  txt(sub,x+(no?40:12),y+43,11.5,300,t.sc,null,g);
+  if(no){
+    el('circle',{cx:x+22,cy:y+h/2,r:13,fill:'none',stroke:'#a8322a','stroke-width':2.4,'stroke-dasharray':k==='nice'?'4 3':'none'},g);
+    txt(no,x+22,y+h/2+5,14,600,'#a8322a',{'text-anchor':'middle'},g);
+  }
+  el('circle',{cx:x+w/2,cy:y+1,r:5,fill:'#c33',stroke:'#600','stroke-width':1},g);
+  el('circle',{cx:x+w/2-1.5,cy:y-.5,r:1.6,fill:'#fff',opacity:.6},g);
+}
+function string(a,b,dashed,mode){
+  const A=pos[a],B=pos[b];let d;
+  if(mode==='h'){const x1=A.x+A.w,y1=A.y+A.h/2,x2=B.x,y2=B.y+B.h/2;d=`M${x1} ${y1} L${x2} ${y2}`}
+  else{const x1=A.x+A.w,y1=A.y+A.h/2,x2=B.x,y2=B.y+B.h/2,c=(x2-x1)*.5;d=`M${x1} ${y1} C${x1+c} ${y1} ${x2-c} ${y2} ${x2} ${y2}`}
+  el('path',{d,fill:'none',stroke:'#b32222','stroke-width':dashed?1.8:2.4,'stroke-dasharray':dashed?'6 5':'none','stroke-linecap':'round',opacity:dashed?.75:.95});
+}
+
+/* 데이터: 메뉴 5개와 화면/기능 카드 */
+const COLX=[455,660,865,1070];
+const menus=[
+ {id:'m1',y:36,t:'① 사무소',s:'의뢰 듣기 · 시작',rows:[[
+   ['old','의뢰 듣기','지아·하준의 사연'],
+   ['must','가족 학습 모드','쉬운 말 · 숙제 한 장 저장','4']]]},
+ {id:'m2',y:116,t:'② 현장 수사',s:'지도 → 장소 → 심문',rows:[[
+   ['old','제주 지도','깃발을 눌러 이동'],
+   ['old','장소 걷기·조사','방향키로 증거 찾기'],
+   ['old','증인 심문','틀린 말에 증거 제시'],
+   ['old','감귤 조수','막히면 힌트']]]},
+ {id:'m3',y:196,t:'③ 사건 파일',s:'모은 증거·증인',rows:[[
+   ['old','증거 폴라로이드','찾은 증거 모아 보기'],
+   ['must','확인 날짜·출처','증거마다 표시','2'],
+   ['old','증인 명단','면담 상태 도장']]]},
+ {id:'m4',y:320,t:'④ 여행 수첩',s:'감귤이 짜 주는 코스',rows:[[
+   ['old','조건 고르기','며칠·누구와·관심사'],
+   ['must','날씨 대안 코스','비 오면 실내 B안','1'],
+   ['must','걷기 난이도','쉬움/어려움 + 대체','3'],
+   ['must','확인 날짜·출처','장소 정보마다 표시','2']],
+  [
+   ['nice','한 줄 안내','예약·결제·요금','5'],
+   ['nice','주차 정보','가까운 주차장','6'],
+   ['nice','결과 공유 카드','친구에게 한 장','7']]]},
+ {id:'m5',y:446,t:'⑤ 내 기록·설정',s:'등급 · 경험치',rows:[[
+   ['old','내 기록','사건별 등급'],
+   ['nice','큰 글씨 모드','글자 크게 · 클릭 위주','8']]]}
+];
+const MH=64,MW=190,MX=225;
+
+/* 루트 */
+card('root',22,236,'old','탐라 수사국','시작 화면',null,150,80);
+/* 메뉴와 줄 */
+menus.forEach(m=>{
+  const rowsH=m.rows.length===2?(56+14+56):56;
+  m.cy=m.y+(m.rows.length===2?(56+14+56)/2:28);
+  card(m.id,MX,m.cy-MH/2,'old',m.t,m.s,null,MW,MH);
+});
+/* 카드 먼저 그리면 실이 카드 위로 올라가므로, 실을 먼저 그리도록 순서를 맞춘다 */
+</script>
+<script>
+/* 재그리기: 실 → 카드 순서 */
+svg.querySelectorAll('g,path').forEach(n=>n.remove());
+const posKeep=JSON.parse(JSON.stringify(pos));
+Object.keys(pos).forEach(k=>delete pos[k]);
+/* 위치만 먼저 계산 */
+function reg(id,x,y,w,h){pos[id]={x,y,w:w||W,h:h||H}}
+reg('root',22,236,150,80);
+menus.forEach(m=>{reg(m.id,MX,m.cy-MH/2,MW,MH);
+  m.rows.forEach((r,ri)=>r.forEach((c,ci)=>{c.id=m.id+'_'+ri+'_'+ci;reg(c.id,COLX[ci],m.y+ri*70,W,H)}))});
+/* 실 */
+menus.forEach(m=>{
+  string('root',m.id,false);
+  m.rows.forEach((r,ri)=>{
+    const dashedRow=r[0][0]==='nice';
+    r.forEach((c,ci)=>{
+      if(ci===0)string(m.id,c.id,c[0]==='nice');
+      else string(r[ci-1].id,c.id,c[0]==='nice'||r[ci-1][0]==='nice','h');
+    });
+  });
+});
+/* 카드 */
+card('root',22,236,'old','탐라 수사국','시작 화면',null,150,80);
+menus.forEach(m=>{
+  card(m.id,MX,pos[m.id].y,'old',m.t,m.s,null,MW,MH);
+  m.rows.forEach((r,ri)=>r.forEach(c=>card(c.id,pos[c.id].x,pos[c.id].y,c[0],c[1],c[2],c[3])));
+});
+/* 범례 */
+const lx=22,ly=520;
+el('rect',{x:lx,y:ly-4,width:760,height:56,rx:4,fill:'#2a1d14',opacity:.82});
+function leg(x,k,label){
+  const t=T[k];
+  el('rect',{x,y:ly+6,width:34,height:22,fill:k==='nice'?'#f3ead2':t.fill,'fill-opacity':k==='nice'?.55:1,stroke:t.stroke==='#2a1f16'?'#2a1f16':t.stroke,'stroke-width':t.sw,'stroke-dasharray':t.dash||'none',rx:2});
+  txt(label,x+44,ly+23,13,400,'#f3e8cf');
+}
+leg(40,'old','지금 있는 화면');
+leg(220,'must','꼭 필요 (4개 · 노란 메모)');
+leg(480,'nice','있으면 좋음 (점선)');
+txt('붉은 실 = 화면 이동 순서 · 동그라미 숫자 = docs/기능목록.md 번호',40,ly+48,11.5,300,'#cdb98a');
+</script>
+
+<script>
+/* ===== 이용 흐름도 ===== */
+(function(){
+const NS='http://www.w3.org/2000/svg',S2=document.getElementById('svg2');
+const E=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||S2).appendChild(e);return e};
+const TX=(s,x,y,size,w,fill,anchor,p)=>{const t=E('text',{x,y,'font-size':size,'font-weight':w,fill,'text-anchor':anchor||'middle'},p);t.textContent=s;return t};
+const defs=E('defs',{});
+['#5b4a38','#d0201a'].forEach((c,i)=>{const m=E('marker',{id:'ar'+i,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:8,markerHeight:8,orient:'auto-start-reverse'},defs);E('path',{d:'M0 0L10 5L0 10z',fill:c},m)});
+const C=[125,355,585,815,1045],R={1:95,2:290,3:500,4:700,5:880};
+const N={};
+function node(id,type,cx,cy,t,s,red,num,w){
+  w=w||170;const h=type==='d'?96:type==='o'?60:64;
+  N[id]={cx,cy,hw:w/2,hh:h/2};
+  const stroke=red?'#d0201a':'#5b4a38',fill=red?'#ffe1dc':(type==='d'?'#fff6d8':type==='o'?'#d9e8d0':'#fffdf0');
+  const sw=red?3.4:1.6;
+  if(type==='d')E('polygon',{points:`${cx},${cy-h/2} ${cx+w/2},${cy} ${cx},${cy+h/2} ${cx-w/2},${cy}`,fill,stroke,'stroke-width':sw});
+  else E('rect',{x:cx-w/2,y:cy-h/2,width:w,height:h,rx:type==='o'?30:8,fill,stroke,'stroke-width':sw});
+  const lines=t.split('\n');
+  if(s){TX(lines[0],cx,cy-3,type==='d'?13:14.5,600,'#2a1f16');TX(s,cx,cy+16,11,300,'#5b4a38')}
+  else lines.forEach((l,i)=>TX(l,cx,cy+5+(i-(lines.length-1)/2)*16,type==='d'?13:14.5,600,'#2a1f16'));
+  if(red){E('circle',{cx:cx-w/2+4,cy:cy-h/2+4,r:13,fill:'#d0201a',stroke:'#fff','stroke-width':2});TX(num,cx-w/2+4,cy-h/2+9,13,600,'#fff')}
+}
+const side=(id,s)=>{const n=N[id];return {t:[n.cx,n.cy-n.hh],b:[n.cx,n.cy+n.hh],l:[n.cx-n.hw,n.cy],r:[n.cx+n.hw,n.cy]}[s]};
+function edge(pts,label,lp,opt){
+  opt=opt||{};const red=opt.red;
+  E('path',{d:'M'+pts.map(p=>p.join(' ')).join(' L'),fill:'none',stroke:red?'#d0201a':'#5b4a38','stroke-width':opt.w||2,'stroke-dasharray':opt.dash?'6 5':'none','stroke-linejoin':'round','marker-end':`url(#ar${red?1:0})`});
+  if(label){const x=lp[0],y=lp[1];const w=label.length*11.5+10;E('rect',{x:x-w/2,y:y-11,width:w,height:17,rx:3,fill:'#f1e6c8',opacity:.95});TX(label,x,y+2,11.5,500,red?'#d0201a':'#2a1f16')}
+}
+/* 노드 */
+node('n1','o',C[0],R[1],'심심한 저녁','"게임 없나?" 검색');
+node('n2','b',C[1],R[1],'앱 열기 · 타이틀','탐라 수사국 첫 화면',true,1);
+node('n3','d',C[2],R[1],'무엇을 누르지?');
+node('n3b','b',C[2],195,'내 기록 · 이어하기',null,false,null,150);
+node('n4','b',C[3],R[1],'사무소 · 의뢰 듣기','지아와 하준의 사연');
+node('n5','b',C[4],R[1],'사건 접수증','"수사 시작" 누르기');
+node('n6','b',C[4],R[2],'지도 화면','깃발·시점 돌리기',true,2);
+node('n7','d',C[3],R[2],'어느 장소부터?',null,true,3);
+node('n8','b',C[2],R[2],'장소 · 걸어서 조사','증거 찾기 (n/6)',true,4);
+node('n9','b',C[1],R[2],'인물에게 말 걸기','심문 시작');
+node('n10','b',C[0],R[2],'심문 · 진술 읽기','넘겨 보며 확인');
+node('n11','d',C[0],R[3],'이 진술은?',null,true,5);
+node('n12','b',C[1],R[3],'증거 제시','증거 카드 고르기',true,6);
+node('n13','d',C[2],R[3],'맞는 증거?');
+node('n14','b',C[3],R[3],'"잠깐!" 정정','거짓 바로잡기');
+node('n15','d',C[4],R[3],'거짓 7개\n모두?');
+node('n16','b',C[2],R[4],'신뢰도 −1','이유 알림 표시',true,7);
+node('n17','d',C[1],R[4],'신뢰도 0?');
+node('n18','b',C[0],R[4],'게임 오버','"다시 도전"');
+node('n19','b',C[4],R[4],'사무소 · 결말 대화','자동으로 장면 전환',true,8);
+node('n20','b',C[3],R[4],'결과 화면','등급 · 경험치');
+node('n21','d',C[3],R[5],'여행 코스\n받을까?');
+node('n22','b',C[2],R[5],'감귤 여행 수첩','맞춤 코스 확인');
+node('n23','o',C[1],R[5],'끝 · 타이틀로');
+/* 엣지 */
+const P=side;
+edge([P('n1','r'),P('n2','l')]);
+edge([P('n2','r'),P('n3','l')]);
+edge([P('n3','r'),P('n4','l')],'문 열기',[700,R[1]-52]);
+edge([P('n4','r'),P('n5','l')]);
+edge([P('n5','b'),P('n6','t')]);
+edge([P('n6','l'),P('n7','r')]);
+edge([P('n7','l'),P('n8','r')],'깃발 클릭',[700,R[2]-14]);
+edge([P('n8','l'),P('n9','r')],'Space로 말 걸기',[470,R[2]-52]);
+edge([P('n9','l'),P('n10','r')]);
+edge([P('n10','b'),P('n11','t')]);
+edge([P('n11','r'),P('n12','l')],'거짓이다!',[240,R[3]-14]);
+edge([P('n12','r'),P('n13','l')]);
+edge([P('n13','r'),P('n14','l')],'예',[700,R[3]-14]);
+edge([P('n14','r'),P('n15','l')]);
+edge([P('n15','t'),[C[4],R[2]+32+4]],'아니오 · 계속 수사',[C[4]+3,(R[2]+R[3])/2+10]);
+edge([P('n13','b'),P('n16','t')],'아니오',[C[2]+30,(R[3]+R[4])/2],{red:true});
+edge([P('n16','l'),P('n17','r')],null,null,{red:true});
+edge([P('n17','l'),P('n18','r')],'예',[240,R[4]-14]);
+edge([[C[1],R[4]-48],[C[1],R[3]+32+4]],'아니오 · 다시 고르기',[C[1]+55,(R[3]+R[4])/2+14]);
+edge([P('n18','t'),[C[0],R[3]+48+4]],'다시 도전',[C[0]+40,(R[3]+R[4])/2+16]);
+edge([P('n15','b'),P('n19','t')],'예',[C[4]+22,(R[3]+R[4])/2]);
+edge([P('n19','l'),P('n20','r')]);
+edge([P('n20','b'),P('n21','t')]);
+edge([P('n21','l'),P('n22','r')],'받기',[700,R[5]-14]);
+edge([P('n22','l'),P('n23','r')]);
+edge([P('n21','b'),[C[3],955],[C[1],955],[C[1],R[5]+30]],'안 받아도 됨',[600,968]);
+/* 기록 가지 */
+edge([[C[2],R[1]+48],[C[2],175]],'기록 보기',[C[2]+30,148]);
+/* 감귤 안내 메모 */
+E('rect',{x:960,y:830,width:290,height:100,fill:'#ffe97a',stroke:'#b45a00','stroke-width':1.5,transform:'rotate(-1 1105 880)'});
+TX('🍊 막히면 언제든 감귤 조수',1105,858,13.5,600,'#4a2400');
+TX('H 키 · 감귤 버튼 → 단계별 힌트',1105,880,12,400,'#4a2400');
+TX('(답은 바로 알려 주지 않음)',1105,898,11.5,300,'#4a2400');
+TX('2번~7번에서 가장 도움이 됩니다',1105,918,11.5,300,'#4a2400');
+/* 범례 */
+E('rect',{x:20,y:20,width:0,height:0});
+E('rect',{x:20,y:935,width:300,height:46,rx:5,fill:'#2a1d14',opacity:.9});
+E('rect',{x:34,y:948,width:28,height:18,rx:3,fill:'#fffdf0',stroke:'#5b4a38','stroke-width':1.6});TX('화면',92,962,12,400,'#f3e8cf');
+E('rect',{x:124,y:948,width:28,height:18,rx:3,fill:'#ffe1dc',stroke:'#d0201a','stroke-width':3});TX('헤맬 지점',190,962,12,400,'#f3e8cf');
+E('polygon',{points:'250,947 264,957 250,967 236,957',fill:'#fff6d8',stroke:'#5b4a38','stroke-width':1.6});TX('선택',290,962,12,400,'#f3e8cf');
+})();
+</script>
+</body>
+</html>
