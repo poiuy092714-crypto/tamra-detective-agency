@@ -3,13 +3,15 @@
    탐라 수사국 – 3D 추리 웹게임 프로토타입 (Three.js r149, 전역 THREE)
    ===================================================================== */
 const $=id=>document.getElementById(id);
+const TOUCH=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window);
+if(TOUCH)document.body.classList.add('touch');
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 /* ===== 저장 서비스: 지금은 localStorage, 나중에 로그인·서버 저장으로 교체 ===== */
 const SaveService={
-  key:'tamra_save_v3',
+  key:'tamra_save_v4',
   async load(){try{return JSON.parse(localStorage.getItem(this.key))}catch(e){return null}},
   async save(d){try{localStorage.setItem(this.key,JSON.stringify(d));return true}catch(e){return false}}
 };
@@ -39,7 +41,11 @@ const EV={
  E2b:{t:'오름의 수는 전승마다 다르다',x:'삼백예순여덟 개라는 이야기가 널리 알려져 있으나, 오름의 수는 이본마다 다르게 전한다.',s:'구전 설화 비교 정리'},
  E3:{t:'물장오리의 위치',x:'물장오리는 한라산 북쪽, 제주시 쪽에 있는 산정의 못이다. 밑 없는 못이라는 전승이 있다.',s:'구전 설화·지명 자료'},
  E4:{t:'영실의 오백장군',x:'오백장군 바위는 한라산 영실의 기암 지대에 있다고 전한다.',s:'구전 설화(오백장군 전승)'},
- E5:{t:'산방산의 유래',x:'할망이 한라산 봉우리를 뽑아 던져 산방산이 되었다는 이야기. 이본에 따라 주인공이 다르기도 하다.',s:'구전 설화(산방산 유래)'}
+ E5:{t:'산방산의 유래',x:'할망이 한라산 봉우리를 뽑아 던져 산방산이 되었다는 이야기. 이본에 따라 주인공이 다르기도 하다.',s:'구전 설화(산방산 유래)'},
+ W1:{t:'어부의 증언',x:'열흘 전 한도현 해설사가 관곶에서 도록 교정본을 보다 얼굴이 굳었다. 도록에는 "속옷은 열 통이면 족했고 다리는 완성되었다"고 적혀 있었고, 후원사가 시원한 결말을 원한다는 소문이 돌았다.',s:'증언 청취(가상 인물)'},
+ W2:{t:'오름 지킴이의 증언',x:'한 해설사는 사흘 밤낮 노인의 집에 묵으며 도록을 한 줄씩 짚었다. 그런데 마을 사람들은 벌써 도록 내용을 그대로 말하고 다녔다. 도록이 마을마다 돌아 오류가 퍼지고 있었다.',s:'증언 청취(가상 인물)'},
+ W3:{t:'영실 해설사의 증언',x:'닷새 전 한 해설사가 영실에서 도록의 "오백장군 바위가 산방산 옆" 대목을 보고 말이 없었다. 진짜 교정쇄 원본은 바다 쪽 믿을 사람에게 맡겼다는 말을 남기고 안개 속으로 떠났다.',s:'증언 청취(가상 인물)'},
+ W4:{t:'해녀 할머니의 증언',x:'이틀 전 아침, 한 해설사가 붉은 연필 메모가 가득한 교정쇄 원본을 맡기고 쉼터 뒷방에서 쉬고 있다. 원본 끝 장에는 도록을 고친 사람의 서명 "민"이 있었다.',s:'증언 청취(가상 인물)'}
 };
 
 /* 장소: base=기본 카메라, hot=조사 지점(3D 좌표) */
@@ -63,29 +69,40 @@ const LOCS={
         {kind:'float',p:[6,1.4,3.6],t:'해안 바위',d:'바닷바람이 짠 내를 실어 온다. 산 아래 바다에는 오늘도 파도가 친다.'}]}
 };
 
-/* type: T 사실 · F 거짓(ev로 반박) · N 이본 차이(모순 아님) */
+/* 사건: 「사라진 해설사」. 증인은 단서를 주는 사람. key:true 인 진술이 수첩에 적을 단서(증언 카드). 나머지는 이본·배경 이야기(적어도 벌점 없음) */
 const WIT={
- fish:{name:'조천 바닷가 어부',role:'관곶 앞바다에서 평생 일한 어부',loc:'gwangot',st:[
-  {ty:'T',t:'할망은 제주를 만든 거인 여신이라오. 한라산을 베개 삼아 누웠다고도 하지.',p:'산이 워낙 크니, 그걸 베고 누울 만한 분이라고 옛사람들이 상상한 게지.'},
-  {ty:'F',ev:'E1',t:'속옷을 지어 주면 다리를 놓아 준다기에, 열 통이면 족할 명주를 다 못 모아 다리를 못 놓았수다.',p:'어… 열 통이었나, 스무 통이었나. 아무튼 그쯤이었수다.',fix:'열 통이 아니라 백 통이 필요했수다. 아흔아홉 통까지 모았는데 한 통이 모자랐지.'},
-  {ty:'F',ev:'E1',t:'그래도 다리는 끝내 완성되었소. 지금도 그 다리로 육지까지 건너다닌다오.',p:'아, 그게… 어릴 적 그렇게 들었는데 말이오.',fix:'아니, 다리는 끝내 놓이지 못했소. 내가 말이 앞섰구려.'},
-  {ty:'N',t:'할망의 최후는 물장오리가 아니라 죽솥이라고 하는 이도 있소.',p:'이야기가 여러 갈래로 전해지니 그런 게요. 이 사람 저 사람 다르게 들었지.'}]},
- elder:{name:'오름 지킴이 노인',role:'물장오리 아래 마을의 안내인',loc:'mul',st:[
-  {ty:'F',ev:'E2',t:'오름은 할망이 한라산 흙을 삽으로 퍼서 일부러 쌓아 만든 것이오.',p:'삽이었나, 곡괭이였나… 뭐, 그렇게 열심히 쌓았다 이 말이오.',fix:'치마폭에 흙을 담아 나르다 치마가 해져 구멍이 났소. 그 구멍으로 흘러 오름이 되었다고들 하오.'},
-  {ty:'F',ev:'E3',t:'물장오리는 한라산 남쪽 서귀포 쪽에 있는 못이오.',p:'남쪽… 이었던가? 하도 오래돼서 방향이 헷갈리오.',fix:'북쪽, 제주시 쪽이오. 내가 방향을 헷갈렸구려.'},
-  {ty:'T',t:'그 못은 밑이 없다고 전하지. 깊이를 재려 들어간 할망이 나오지 못했다는 이야기라오.',p:'그래서 물장오리를 밑 없는 못이라 부르는 것이오.'},
-  {ty:'F',ev:'E2b',t:'오름은 정확히 삼백예순여덟 개이고, 어느 전승이든 그 수는 똑같소.',p:'어느 마을에서든 다 그렇게 말한다오. 틀림없소.',fix:'수는 전승마다 다르게 전하오. 삼백예순여덟이라는 얘기가 널리 퍼졌을 뿐이오.'}]},
- oh:{name:'영실 탐방 해설사',role:'영실 탐방로에서 일하는 해설사',loc:'youngsil',st:[
-  {ty:'T',t:'오백 형제가 있었다고 하오. 흉년이 든 해에 어머니는 형제들을 먹이려 죽을 끓였지요.',p:'그 어머니의 마음을 생각하면 지금도 짠하답니다.'},
-  {ty:'N',t:'그 어머니를 설문대할망이라 전하는 이도 있습니다.',p:'그렇게 전하는 이도, 아닌 이도 있어요. 이야기란 입에서 입으로 다르게 가는 법이니까요.'},
-  {ty:'T',t:'솥에 빠진 어머니를 모르고 죽을 먹은 형제들이 나중에 알고 통곡하다 바위가 되었다고 합니다.',p:'지금 영실에 줄지어 선 기암들이 그 형제들이라고 전하지요.'}]},
- sea:{name:'산방산 아래 해녀 할머니',role:'평생 이 바다에서 물질한 해녀',loc:'sanbang',st:[
-  {ty:'T',t:'산방산은 할망이 한라산 꼭대기를 뽑아 던진 것이 떨어진 산이라 하오.',p:'이야기마다 주인공이 달라지기도 하지만, 한라산 봉우리라는 건 같소.'},
-  {ty:'F',ev:'E5',t:'그때 뽑아 던진 봉우리가 떨어져 성산 일출봉이 되었다오.',p:'일출봉도 모양이 비슷하지 않소? 아무튼 그렇소.',fix:'…산방산이지. 말이 헛나갔소.'},
-  {ty:'F',ev:'E4',t:'영실의 오백장군 바위는 이 산방산 바로 옆에 줄지어 서 있소.',p:'오백 개나 되니 가까이 모여 있어야 어울리지 않겠소?',fix:'영실은 한라산 쪽 기암 지대요. 여기가 아니오.'},
-  {ty:'T',t:'오백장군은 할망의 아들들이라고도 하오. 어머니를 잃고 바위가 되었다는 얘기가 있지.',p:'이 이야기도 전하는 이마다 조금씩 다르오.'}]}
+ fish:{name:'조천 바닷가 어부',role:'관곶 앞바다에서 평생 일한 어부',loc:'gwangot',clue:'W1',st:[
+  {t:'할망은 제주를 만든 거인 여신이라오. 한라산을 베개 삼아 누웠다고도 하지.',p:'산이 워낙 크니, 그걸 베고 누울 만한 분이라고 옛사람들이 상상한 게지.'},
+  {key:1,t:'열흘 전쯤 한 선생이 여길 왔었수다. 전시 도록 교정본을 펴 들고 속옷 이야기 대목을 읽더니 얼굴이 하얘졌지. 거기엔 열 통이면 족했고 다리가 완성됐다고 적혀 있었다던가.',p:'내가 알던 이야기랑 달라서 나도 놀랐수다. 듣자니 후원사가 시원한 결말을 원한다고들 하더이다.'},
+  {t:'할망의 최후는 물장오리가 아니라 죽솥이라고 하는 이도 있소.',p:'이야기가 여러 갈래로 전해지니 그런 게요. 이 사람 저 사람 다르게 들었지. 이건 틀린 게 아니라 이본이라 하오.'}]},
+ elder:{name:'오름 지킴이 노인',role:'물장오리 아래 마을의 안내인',loc:'mul',clue:'W2',st:[
+  {t:'그 못은 밑이 없다고 전하지. 깊이를 재려 들어간 할망이 나오지 못했다는 이야기라오.',p:'그래서 물장오리를 밑 없는 못이라 부르는 것이오.'},
+  {key:1,t:'한 선생이 사흘 밤낮 우리 집에 묵으며 도록 문구를 한 줄씩 짚었소. 그런데 동네 사람들은 벌써 도록 내용을 그대로 말하고 다닙디다. 오름을 삽으로 쌓았다느니, 물장오리가 남쪽이라느니.',p:'도록이 마을마다 돌았으니 다들 그걸 진짜로 믿기 시작한 게요. 한 선생은 그게 제일 무섭다고 했소.'},
+  {t:'오름이 삼백예순여덟 개라는 얘기가 널리 퍼졌지만, 마을마다 다르게 전하오.',p:'전하는 이마다 수가 다르오. 이것도 틀린 게 아니라 이본의 차이지.'}]},
+ oh:{name:'영실 탐방 해설사',role:'영실 탐방로에서 일하는 해설사',loc:'youngsil',clue:'W3',st:[
+  {t:'오백 형제가 있었다고 하오. 흉년이 든 해에 어머니는 형제들을 먹이려 죽을 끓였지요.',p:'그 어머니의 마음을 생각하면 지금도 짠하답니다.'},
+  {t:'그 어머니를 설문대할망이라 전하는 이도 있습니다.',p:'그렇게 전하는 이도, 아닌 이도 있어요. 이야기란 입에서 입으로 다르게 가는 법이니까요.'},
+  {key:1,t:'닷새 전 한 선생이 여기 오셨어요. 도록에 오백장군 바위가 산방산 옆에 있다고 적힌 걸 보고 한참 말이 없더니, 진짜 교정쇄 원본은 바다 쪽 믿을 사람에게 맡겼다고 하셨죠. 그러고는 안개 속으로 떠나셨어요.',p:'많이 지쳐 보이셨어요. 누군가에게 쫓기는 사람처럼 자꾸 뒤를 돌아보셨고요.'},
+  {t:'솥에 빠진 어머니를 모르고 죽을 먹은 형제들이 나중에 알고 통곡하다 바위가 되었다고 합니다.',p:'지금 영실에 줄지어 선 기암들이 그 형제들이라고 전하지요.'}]},
+ sea:{name:'산방산 아래 해녀 할머니',role:'평생 이 바다에서 물질한 해녀',loc:'sanbang',clue:'W4',st:[
+  {t:'산방산은 할망이 한라산 꼭대기를 뽑아 던진 것이 떨어진 산이라 하오.',p:'이야기마다 주인공이 달라지기도 하지만, 한라산 봉우리라는 건 같소.'},
+  {key:1,t:'이틀 전 아침에 한 선생이 우리 쉼터로 왔소. 붉은 연필 메모가 가득한 교정쇄 원본을 맡기고, 몸이 안 좋아 뒷방에서 쉬고 있지. 원본 끝 장에는 도록을 고친 사람의 서명이 있었는데 민이라고 적혀 있었소.',p:'어제는 웬 양복 입은 사람들이 선생을 찾아 이 근처를 돌았소. 내가 모른다고 했지.'},
+  {t:'오백장군은 할망의 아들들이라고도 하오. 어머니를 잃고 바위가 되었다는 얘기가 있지.',p:'이 이야기도 전하는 이마다 조금씩 다르오.'}]}
 };
-const TOTAL_F=Object.values(WIT).reduce((a,w)=>a+w.st.filter(s=>s.ty==='F').length,0);
+/* 단서 두 장을 이어 붙이면 풀리는 연결 5개 */
+const LINKS=[
+ {id:'L1',a:'E1',b:'W1',tag:'무엇이 바뀌었나',t:'도록의 속옷 대목이 일부러 고쳐졌다',x:'전승은 명주 백 통이 필요했는데 한 통이 모자라 다리가 끝내 놓이지 못했다고 전합니다. 도록은 "열 통·다리 완성"으로 바뀌어 있습니다. 실수가 아니라 누군가 시원한 결말로 고쳐 쓴 흔적입니다.'},
+ {id:'L2',a:'E2',b:'W2',tag:'어떻게 퍼졌나',t:'바뀐 이야기가 마을에 퍼지고 있다',x:'전승은 치마폭의 흙이 터진 구멍으로 새어 오름이 되었다고 합니다. 도록은 "삽으로 쌓았다"고 적었고, 마을 사람들이 벌써 그 말을 따라 합니다. 한 해설사가 서둘러 맞선 까닭입니다.'},
+ {id:'L3',a:'E3',b:'E2b',tag:'한 해설사의 생각',t:'도록은 이본을 하나로 단정했다',x:'물장오리는 한라산 북쪽에 있는데 도록은 남쪽이라 적었고, 전승마다 다른 오름의 수는 하나로 못 박았습니다. 한 해설사는 틀린 것은 바로잡되 이본은 지우지 말고 함께 싣자고 했을 것입니다.'},
+ {id:'L4',a:'E4',b:'W3',tag:'원본은 어디에',t:'진짜 교정쇄 원본은 바다 쪽에 있다',x:'영실의 오백장군 바위는 한라산 쪽 기암 지대인데, 도록은 산방산 옆으로 옮겨 적었습니다. 한 해설사는 이를 확인하고 원본을 바다 쪽 믿을 사람에게 맡긴 뒤 몸을 숨겼습니다.'},
+ {id:'L5',a:'E5',b:'W4',tag:'누가 고쳤나',t:'원본 서명 "민" — 도록을 승인한 사람',x:'도록은 산방산의 유래도 엉뚱하게 바꿨습니다. 해녀가 보관한 교정쇄 원본의 끝 장에는 고친 사람의 서명 "민"이 있고, 한 해설사는 그 바다 쪽 쉼터 뒷방에서 쉬고 있습니다.'}
+];
+/* 마지막 범인 지목: 누가·왜·어디 */
+const ACCUSE=[
+ {q:'누가 도록을 고쳤나요?',o:['민 이사 · 전시 기획 총괄, 도록 최종 승인','오 편집자 · 도록 교정 담당, 한 해설사와 20년 지기','백 팀장 · 후원사 홍보 담당, 완성된 도록을 받아 보기만 함'],a:0,why:'교정쇄 원본 끝 장의 서명 "민"은 도록을 최종 승인한 전시 기획 총괄, 민 이사의 것입니다.'},
+ {q:'왜 이야기를 바꿨나요?',o:['후원사가 원하는 시원한 결말로 바꿔 전시를 띄우려고','한 해설사에 대한 개인적인 원한 때문에','전시를 취소시키고 이야기를 숨기려고'],a:0,why:'"다리 완성"처럼 시원한 결말로 고치고 이본을 하나로 단정했습니다. 이야기를 지우려던 게 아니라 팔기 좋게 바꾸려던 것입니다.'},
+ {q:'한 해설사는 어디에 있나요?',o:['영실 안개 속 대피소','관곶 어부의 창고','산방산 아래 해녀 쉼터'],a:2,why:'교정쇄 원본을 맡긴 해녀의 쉼터 뒷방입니다. 영실에서 바다 쪽 믿을 사람에게 맡겼다는 말과 이어집니다.'}
+];
 const FACTS=[
  '설문대할망은 제주를 만든 거인 여신으로 전해집니다.',
  '치마폭에 담아 나르던 흙이 터진 구멍으로 새어 오름이 되었다고 합니다. 오름의 수는 전승마다 다릅니다.',
@@ -97,30 +114,30 @@ const FACTS=[
 
 /* 의뢰 도입부 대사: who='나'는 플레이어(조사관) */
 const INTRO=[
- {who:'지아',t:'저… 여기가 탐라 수사국 맞나요? 비가 와서 문이 닫혀 있을까 봐 걱정했어요.',btn:'어서 오세요. 무슨 일이시죠?'},
- {who:'지아',t:'저는 지아라고 해요. 제 조카 하준이가 이번 방학 숙제로 「제주의 신화」 발표를 해야 하거든요. 주제는 설문대할망이에요.',btn:'설문대할망이요?'},
- {who:'지아',t:'제주를 만든 거인 여신 이야기예요. 한라산을 베고 누울 만큼 커서, 오름도 만들고 산도 옮겼다고 해요. 하준이가 그 이야기에 푹 빠졌어요.',btn:'그런데 무엇이 문제인가요?'},
- {who:'지아',t:'숙제를 도우려고 제주에 사는 어르신 네 분께 이야기를 들었어요. 그런데 이상해요. 숫자도, 장소도, 심지어 같은 이야기의 결말까지 서로 달라요.',btn:'어느 쪽이 맞는지 가려 달라는 말씀이군요.'},
- {who:'지아',t:'네! 틀린 이야기를 그대로 발표하면 하준이가 속상할 거예요. 한 번만 확인해 주실래요?',btn:'맡겠습니다. 다만 먼저 알아 두세요.'},
- {who:'나',t:'이야기에는 두 종류가 있습니다. 하나는 자료와 어긋나는 \'틀린 말\', 다른 하나는 전하는 사람마다 조금씩 다른 \'이본\'이에요. 이본은 틀린 게 아닙니다.',btn:'(고개를 끄덕인다)'},
- {who:'감귤 조수',t:'안녕하세요, 조사관님! 조수 감귤이에요. 막히면 언제든 저를 불러 주세요. 힌트는 드리지만, 정답은 조사관님이 직접 찾으셔야 해요. 힌트를 쓴 횟수는 기록에 남는답니다!',btn:'든든하군. 잘 부탁해.'},
- {who:'지아',t:'다르게 전해지는 것과 틀린 건 다르다는 거죠? 아하! 그럼 믿고 맡길게요. 제주 곳곳을 돌아보고, 증거로 하나하나 확인해 주세요.',btn:'수사를 시작한다'}
+ {who:'지아',t:'여기가… 탐라 수사국 맞죠? 제발 도와주세요. 아빠가 사흘 전부터 연락이 안 돼요.',btn:'진정하시고, 처음부터 말씀해 주세요.'},
+ {who:'지아',t:'저는 한지아예요. 아빠 한도현은 30년 동안 제주의 신화를 모아 온 해설사고요. 나흘 뒤 열리는 「설문대할망」 특별전의 자문위원이기도 해요.',btn:'그런데요?'},
+ {who:'지아',t:'사흘 전 밤에 전화가 왔어요. "도록에 누가 손을 댔다. 이야기가 달라졌다." 그러고는 전화가 끊겼어요. 휴대폰은 꺼져 있고, 집에는 이 노트만 남아 있었어요.',btn:'노트를 보여 주시겠습니까?'},
+ {who:'지아',t:'노트에는 제주 네 곳의 이름만 있어요. 조천 관곶, 물장오리오름, 한라산 영실, 산방산. 그리고 마지막 장에 이렇게 적혀 있어요. "이야기를 지우는 사람이 있다."',btn:'(노트를 받아 든다)'},
+ {who:'나',t:'이야기를 지우는 사람이라… 아버님이 그 네 곳에서 만난 분들이 있을 겁니다. 현장 증거와 증언을 모아 사건 보드에 이어 붙이면 누가, 왜, 어디로 사라졌는지 보일 거예요.',btn:'(고개를 끄덕인다)'},
+ {who:'감귤 조수',t:'안녕하세요, 조사관님! 조수 감귤이에요. 단서 카드 두 장을 이어서 숨은 사실을 풀어 보세요. 틀려도 벌점은 없어요. 막히면 힌트를 드릴게요. 쓴 횟수는 기록에 남는답니다!',btn:'든든하군. 잘 부탁해.'},
+ {who:'지아',t:'개막까지 나흘뿐이에요. 아빠를 꼭 찾아 주세요. 그리고 그 사람이 누구든… 이야기를 바꾼 이유를 알고 싶어요.',btn:'수사를 시작한다'}
 ];
 const OUTRO=[
- {who:'지아',t:'정말 고마워요! 어르신들 이야기 속 틀린 부분이 이렇게 많았다니… 이제 하준이에게 제대로 알려 줄 수 있겠어요.',btn:'정리한 내용을 발표 자료로 드리겠습니다.'},
- {who:'지아',t:'그리고 이야기를 알고 나니까 직접 가 보고 싶어졌어요. 하준이랑 이야기 속 장소들을 돌아봐야겠어요!',btn:'발표 자료와 여행 코스를 받는다'}
+ {who:'지아',t:'아빠! … 정말 해녀 할머니 쉼터에 계셨어요. 교정쇄 원본도 무사하고요. 몸이 많이 상하셨지만 괜찮대요.',btn:'다행입니다.'},
+ {who:'지아',t:'민 이사님은 후원사 눈치를 보다 이야기를 시원하게 고쳤대요. 아빠는 이본까지 그대로 싣자고 했고요. 전시 문구는 전승 그대로 되돌리기로 했어요.',btn:'이야기는 지워지지 않았군요.'},
+ {who:'지아',t:'이야기가 이렇게 소중한 거였다니. 아빠가 걸어 다닌 곳들을 저도 직접 가 보고 싶어요!',btn:'결과와 여행 코스를 받는다'}
 ];
 
 /* =====================================================================
    상태
    ===================================================================== */
 let S,profile;
-function freshRun(){return {ev:[],lives:4,fixed:{},hints:0,mistakes:0,hot:{},hl:{},loc:null,solved:false,intro:false}}
+function freshRun(){return {ev:[],links:[],hints:0,mistakes:0,hot:{},hl:{},heard:{},loc:null,solved:false,intro:false}}
 S=freshRun();profile={name:'',xp:0,cases:{}};
 function persist(){return SaveService.save({profile,run:S})}
-function fixedCount(){return Object.values(S.fixed).reduce((a,b)=>a+b.length,0)}
-function hasF(w){return WIT[w].st.some(s=>s.ty==='F')}
-function witDone(w){return (S.fixed[w]||[]).length>=WIT[w].st.filter(s=>s.ty==='F').length}
+const ALL=()=>Object.keys(EV).length;
+function hasF(){return true}
+function witDone(w){return S.ev.includes(WIT[w].clue)}
 
 /* =====================================================================
    3D 기반: 렌더러, 월드, 카메라 리그, 피킹
@@ -131,8 +148,15 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 root.insertBefore(renderer.domElement,root.firstChild);
 const canvas=renderer.domElement;
-function resize(){const w=root.clientWidth,h=root.clientHeight;renderer.setSize(w,h,false);Object.values(WORLDS).forEach(x=>{x.cam.aspect=w/h;x.cam.updateProjectionMatrix()})}
-window.addEventListener('resize',resize);
+function resize(){
+  const w=root.clientWidth,h=root.clientHeight,a=w/h;renderer.setSize(w,h,false);
+  /* 세로 화면에서는 가로 시야를 유지하도록 세로 시야각을 넓힌다 */
+  Object.values(WORLDS).forEach(x=>{
+    const b=x.fovBase||55,f=a<16/9?Math.min(100,2*Math.atan(Math.tan(b*Math.PI/360)*(16/9)/a)*180/Math.PI):b;
+    x.cam.aspect=a;x.cam.fov=f;x.cam.updateProjectionMatrix();
+  });
+}
+window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,200));
 
 const WORLDS={};let CUR=null;
 function mkWorld(id,bg,fog){
@@ -194,12 +218,24 @@ function pickAt(cx,cy){
   return null;
 }
 canvas.style.touchAction='none';
-canvas.addEventListener('pointerdown',e=>{pointer.down=true;pointer.moved=false;pointer.sx=pointer.lx=pointer.x=e.clientX;pointer.sy=pointer.ly=pointer.y=e.clientY;canvas.setPointerCapture(e.pointerId)});
+const ptrs=new Map();let pinch0=0,zoom0=1;
+canvas.addEventListener('pointerdown',e=>{
+  pointer.down=true;pointer.moved=false;pointer.sx=pointer.lx=pointer.x=e.clientX;pointer.sy=pointer.ly=pointer.y=e.clientY;try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)||1;zoom0=(CUR&&CUR.zoom)||1;pointer.moved=true}
+});
 canvas.addEventListener('pointermove',e=>{
+  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){ /* 두 손가락 확대·축소 (지도) */
+    if(CUR&&CUR.orbit){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1;CUR.zoom=clamp(zoom0*pinch0/d,.5,1.3)}
+    return;
+  }
   if(pointer.down&&CUR&&CUR.drag){
     const dx=e.clientX-pointer.sx,dy=e.clientY-pointer.sy;
     if(Math.abs(dx)+Math.abs(dy)>5)pointer.moved=true;
-    if(CUR.orbit){
+    if(CUR.fp&&CUR.follow){
+      if(pointer.moved){CUR.fy+=(e.clientX-pointer.lx)*.006;CUR.fpit=clamp(CUR.fpit-(e.clientY-pointer.ly)*.004,-.6,.6);canvas.style.cursor='grabbing'}
+    }else if(CUR.orbit){
       // 지도: 놓아도 그대로 유지되는 넓은 회전 (좌우 약 ±90°, 위아래 틸트)
       if(pointer.moved){CUR.tyaw=clamp(CUR.tyaw-(e.clientX-pointer.lx)*.008,-6.4,6.4);CUR.tpit=clamp(CUR.tpit+(e.clientY-pointer.ly)*.005,-.5,.45);canvas.style.cursor='grabbing'}
     }else{CUR.tyaw=clamp(-dx*.004,-.6,.6);CUR.tpit=clamp(dy*.003,-.25,.25)}
@@ -210,7 +246,9 @@ canvas.addEventListener('wheel',e=>{
   if(!CUR||!CUR.orbit)return;e.preventDefault();
   CUR.zoom=clamp((CUR.zoom||1)*(e.deltaY>0?1.08:.92),.5,1.3);
 },{passive:false});
+canvas.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);pointer.down=false});
 canvas.addEventListener('pointerup',e=>{
+  const wasPinch=ptrs.size>=2;ptrs.delete(e.pointerId);if(wasPinch){pointer.down=false;pointer.moved=true;return}
   pointer.down=false;if(CUR&&CUR.orbit)canvas.style.cursor='grab';
   if(!pointer.moved){const p=pickAt(e.clientX,e.clientY);if(p&&CUR&&CUR.onPick)CUR.onPick(p)}
 });
@@ -532,26 +570,21 @@ function hero(){
   g.traverse(m=>{if(m.isMesh)m.castShadow=true});
   return g;
 }
-const WALK={minX:-9,maxX:9,minZ:-2.2,maxZ:7.5};
 function walkActive(){
   return !!(CUR&&LOCS[CUR.id]&&!EX&&$('sceneUi').classList.contains('on')&&!$('dlg').classList.contains('on')&&!document.querySelector('.panel.on')&&!traveling&&!$('fade').classList.contains('on'));
 }
-function interactNear(){
-  if(!walkActive()||!CUR.near)return;
-  const a=CUR.near;CUR.go=null;
-  if(a.kind==='hot')examine(CUR.id,a.i);else if(a.kind==='npc')meet(CUR.id);
-}
+function interactNear(){}
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   const k=e.key.toLowerCase();
   const dlgOn=$('dlg').classList.contains('on');
-  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&(walkActive()||dlgOn))e.preventDefault();
-  if(document.activeElement&&document.activeElement.tagName==='BUTTON'&&(k===' '||k==='enter')&&(walkActive()||dlgOn)){document.activeElement.blur()}
+  if(k===' '&&(walkActive()||dlgOn||EX))e.preventDefault();
+  if(document.activeElement&&document.activeElement.tagName==='BUTTON'&&(k===' '||k==='enter')&&(walkActive()||dlgOn||EX)){document.activeElement.blur()}
+  if(EX&&(k===' '||k==='enter')){e.preventDefault();if(!e.repeat)finishExTyping();return}
   keys.add(k);
   if(e.repeat)return;
   if(k===' '||k==='e'||k==='enter'){
-    if(dlgOn){const b=$('dCh').querySelector('button');if(b)b.click()}
-    else interactNear();
+    if(dlgOn){if(finishTyping())return;const b=$('dCh').querySelector('button');if(b)b.click()}
   }
   if(k==='escape'&&dlgOn&&!EX)closeDlg();
   if(k==='h'&&CUR&&LOCS[CUR.id]&&!dlgOn&&!document.querySelector('.panel.on'))hint();
@@ -560,67 +593,39 @@ addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>keys.clear());
 
 function setupWalk(w,k){
+  /* 고정 시점 + 핫스팟: 카메라는 장소마다 정해진 각도에 두고, 조사 대상을 누르면 가까이 다가가 살펴본다 */
   const L=LOCS[k];
-  const p=hero();p.position.set(0,0,5);p.rotation.y=Math.PI;w.scene.add(p);w.player=p;
-  w.pp={x:0,z:5,face:Math.PI,ph:0};w.go=null;w.follow=true;w.near=null;
-  const gh=new THREE.Mesh(new THREE.PlaneGeometry(90,70),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
-  gh.rotation.x=-Math.PI/2;gh.position.set(0,.02,0);gh.userData.pick={type:'ground'};w.scene.add(gh);w.pick.push(gh);
-  const obs=[];L.hot.forEach(h=>{if(h.kind==='sign'||h.kind==='stone')obs.push([h.p[0],h.p[2],.65])});obs.push([L.npc[0],L.npc[2],.95]);
-  w.acts=L.hot.map((h,i)=>({kind:'hot',i,x:clamp(h.p[0],WALK.minX,WALK.maxX),z:clamp(h.p[2],WALK.minZ,WALK.maxZ),r:h.kind==='float'?2.8:2.1,rad:h.kind==='float'?0:1.5,label:h.t+' 살펴보기'}));
-  w.acts.push({kind:'npc',x:L.npc[0],z:L.npc[2],r:2.5,rad:1.9,label:WIT[L.w].name+'의 이야기 듣기'});
-  w.followCam=snap=>{const pp=w.pp;setCam(w,[pp.x*.9,L.cam.pos[1]+1.6,pp.z+8.2],[pp.x*.9,L.cam.look[1]-.1,pp.z-2.4],snap)};
+  w.player={visible:false};w.follow=true;w.drag=false;w.near=null;w.focused=false;
+  w.followCam=snap=>{setCam(w,L.cam.pos,L.cam.look,snap);w.focused=false};
+  w.focus=(x,y,z)=>{
+    const t=V3(x,y,z),c=V3(...L.cam.pos),d=c.clone().sub(t);d.y=0;
+    if(d.length()<.01)d.set(0,0,1);d.normalize();
+    const dist=y>6?9:4.6;
+    setCam(w,[t.x+d.x*dist,Math.max(1.5,Math.min(t.y+1,3.2)),t.z+d.z*dist],[t.x,Math.max(1,Math.min(t.y,3)),t.z]);w.focused=true;
+  };
   w.followCam(true);
-  w.upd.push((t,dt)=>{
-    const pp=w.pp;let dx=0,dz=0;
-    if(CUR===w&&walkActive()){
-      if(keys.has('arrowleft')||keys.has('a'))dx-=1;
-      if(keys.has('arrowright')||keys.has('d'))dx+=1;
-      if(keys.has('arrowup')||keys.has('w'))dz-=1;
-      if(keys.has('arrowdown')||keys.has('s'))dz+=1;
-      if(dx||dz)w.go=null;
-      else if(w.go){
-        w.go.t+=dt;const ax=w.go.x-pp.x,az=w.go.z-pp.z,d=Math.hypot(ax,az);
-        if(d<.25||w.go.t>7){const act=d<.6?w.go.act:null;w.go=null;if(act)act()}else{dx=ax/d;dz=az/d}
-      }
-    }
-    const moving=!!(dx||dz);
-    if(moving){
-      const l=Math.hypot(dx,dz);dx/=l;dz/=l;
-      let nx=clamp(pp.x+dx*3.4*dt,WALK.minX,WALK.maxX),nz=clamp(pp.z+dz*3.4*dt,WALK.minZ,WALK.maxZ);
-      obs.forEach(o=>{const ox=nx-o[0],oz=nz-o[1],d=Math.hypot(ox,oz),m=o[2]+.35;if(d<m&&d>0){nx=o[0]+ox/d*m;nz=o[1]+oz/d*m}});
-      pp.x=nx;pp.z=nz;
-      let df=Math.atan2(dx,dz)-pp.face;df=Math.atan2(Math.sin(df),Math.cos(df));pp.face+=df*Math.min(1,dt*12);
-      pp.ph+=dt*10;
-    }
-    const sw=moving?Math.sin(pp.ph):0,u=p.userData;
-    u.legL.rotation.x=sw*.8;u.legR.rotation.x=-sw*.8;u.armL.rotation.x=-sw*.6;u.armR.rotation.x=sw*.6;
-    p.position.set(pp.x,moving?Math.abs(Math.cos(pp.ph))*.06:0,pp.z);p.rotation.y=pp.face;
-    u.head.position.y=1.98+Math.sin(t*1.8)*.01;
-    // 감귤이 뒤따라온다
-    const g=w.gam;
-    if(g&&g.visible){const k2=Math.min(1,dt*2.6);g.position.x+=(pp.x-1.2-g.position.x)*k2;g.position.z+=(pp.z+1.0-g.position.z)*k2}
-    // 가까운 조사 대상 찾기
-    let best=null,bd=1e9;
-    if(CUR===w&&walkActive())w.acts.forEach(a=>{const d=Math.hypot(a.x-pp.x,a.z-pp.z);if(d<=a.r&&d<bd){bd=d;best=a}});
-    w.near=best;
-    const pr=$('prompt');
-    if(CUR===w){if(best){pr.innerHTML=`<b>Space</b> / <b>E</b> &nbsp;${best.label}`;pr.classList.add('on')}else pr.classList.remove('on')}
-    if(w.follow)w.followCam(false);
-  });
   w.onPick=pk=>{
     if(!walkActive())return;
-    const go=(x,z,rad,act)=>{
-      const dx=w.pp.x-x,dz=w.pp.z-z,d=Math.hypot(dx,dz)||1;
-      w.go={x:clamp(x+dx/d*Math.min(d,rad),WALK.minX,WALK.maxX),z:clamp(z+dz/d*Math.min(d,rad),WALK.minZ,WALK.maxZ),act,t:0};
-    };
-    if(pk.type==='ground'){w.go={x:clamp(pk.point.x,WALK.minX,WALK.maxX),z:clamp(pk.point.z,WALK.minZ,WALK.maxZ),act:null,t:0}}
-    else if(pk.type==='hot'||pk.type==='npc'){
-      const a=pk.type==='hot'?w.acts[pk.i]:w.acts[w.acts.length-1];
-      const act=()=>a.kind==='hot'?examine(k,a.i):meet(k);
-      if(Math.hypot(a.x-w.pp.x,a.z-w.pp.z)<=a.r)act();else go(a.x,a.z,a.rad,act);
-    }
+    if(pk.type==='hot')openSpot(k,pk.i);
+    else if(pk.type==='npc')openSpot(k,'npc');
     else if(pk.type==='gam')hint();
   };
+}
+function spotTarget(k,i){
+  const L=LOCS[k];
+  if(i==='npc')return[L.npc[0],1.5,L.npc[2]];
+  const h=L.hot[i];return[h.p[0],h.kind==='float'?3:1.4,h.p[2]];
+}
+function openSpot(k,i){
+  const w=WORLDS[k];if(!w||!walkActive())return;
+  const t=spotTarget(k,i);w.focus(...t);
+  setTimeout(()=>{if(i==='npc')meet(k);else examine(k,i)},450);
+}
+function renderSpots(k){
+  const L=LOCS[k],box=$('spots');if(!box)return;
+  box.innerHTML='';
+  L.hot.forEach((h,i)=>{const b=document.createElement('button');b.className='spot'+(S.hot[k+i]?' done':'');b.innerHTML=`<span>${S.hot[k+i]?'✔':'🔍'}</span> ${h.t}`;b.onclick=()=>openSpot(k,i);box.appendChild(b)});
+  const n=document.createElement('button');n.className='spot npc'+(witDone(L.w)?' done':'');n.innerHTML=`<span>${witDone(L.w)?'✔':'💬'}</span> ${WIT[L.w].name}`;n.onclick=()=>openSpot(k,'npc');box.appendChild(n);
 }
 
 /* =====================================================================
@@ -703,24 +708,26 @@ function showUi(ids){['title','mapUi','sceneUi','examUi'].forEach(i=>$(i).classL
 function closeP(id){$(id).classList.remove('on')}
 function toast(t){const e=$('toast');e.innerHTML=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
 function updHud(){
+  const n=ALL();
   document.querySelectorAll('.evN').forEach(e=>e.textContent=S.ev.length);
-  const h=[0,1,2,3].map(i=>`<i class="${i<S.lives?'on':''}">♥</i>`).join('');
-  ['heartsM','heartsS','heartsE'].forEach(i=>$(i).innerHTML=h);
-  $('progM').textContent=`바로잡은 거짓 ${fixedCount()} / ${TOTAL_F}`;
+  document.querySelectorAll('.evT').forEach(e=>e.textContent=n);
+  ['heartsM','heartsS','heartsE'].forEach(i=>{const e=$(i);if(e)e.innerHTML=`연결 <b>${S.links.length}</b>/${LINKS.length}`});
+  $('progM').textContent=`단서 ${S.ev.length} / ${n} · 연결 ${S.links.length} / ${LINKS.length}`;
 }
 function fadeTo(fn,delay){
   $('fade').classList.add('on');
   setTimeout(()=>{fn();setTimeout(()=>$('fade').classList.remove('on'),delay||150)},470);
 }
-let typer;
+let typer=null,typeFull='',typeEl=null;
+function finishTyping(){if(typer){clearInterval(typer);typer=null;if(typeEl)typeEl.textContent=typeFull;return true}return false}
 function say(who,text,src,choices,me){
   const d=$('dlg');d.classList.add('on');const wh=$('dWho');wh.textContent=who;wh.className='who'+(me?' me':'')+(who==='감귤 조수'?' gam':'');$('dSrc').textContent=src?'출처: '+src:'';
-  const el=$('dTxt');el.textContent='';let i=0;clearInterval(typer);
-  typer=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length)clearInterval(typer)},20);
+  const el=$('dTxt');el.textContent='';let i=0;clearInterval(typer);typeFull=text;typeEl=el;
+  typer=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(typer);typer=null}},20);
   $('dCh').innerHTML='';
   (choices||[]).forEach(c=>{const b=document.createElement('button');b.textContent=c.l;b.onclick=c.f;$('dCh').appendChild(b)});
 }
-function closeDlg(){clearInterval(typer);$('dlg').classList.remove('on')}
+function closeDlg(){clearInterval(typer);typer=null;$('dlg').classList.remove('on');if(CUR&&CUR.focused&&!EX)CUR.followCam(false)}
 function runSeq(lines,done,world){
   let i=0;
   const next=()=>{
@@ -778,10 +785,10 @@ function travel(k){
 function enter(k){
   fadeTo(()=>{
     if(!WORLDS[k])buildLoc(k);
-    const w=WORLDS[k];w.talk=false;w.follow=true;w.go=null;w.player.visible=true;w.gam.visible=true;w.followCam(true);keys.clear();
+    const w=WORLDS[k];w.talk=false;w.follow=true;w.gam.visible=true;w.followCam(true);keys.clear();renderSpots(k);
     showWorld(k,true);showUi(['sceneUi']);$('sceneName').textContent=LOCS[k].name;updHud();closeDlg();
     if(!S.seen)S.seen={};
-    if(!S.seen[k]){S.seen[k]=true;gamSay('방향키(WASD)로 걸어 다니다가 반짝이는 것이나 인물 가까이에서 Space를 눌러 조사해요. 클릭으로 이동해도 돼요. 막히면 H키나 저를 눌러 주세요!',[{l:'알겠어',f:gamHide}],12000)}
+    if(!S.seen[k]){S.seen[k]=true;gamSay('반짝이는 곳이나 인물을 눌러 조사해요. 아래 목록 버튼으로도 갈 수 있어요. 막히면 저(🍊)를 누르거나 H키를 눌러 주세요!',[{l:'알겠어',f:gamHide}],12000)}
   });
 }
 function examine(k,i){
@@ -789,68 +796,71 @@ function examine(k,i){
   say('조사 · '+h.t,h.d,h.e?EV[h.e].s:'',[{l:'닫기',f:closeDlg}]);
   markHotDone(WORLDS[k].hots[k+i]);
   if(h.e&&!S.ev.includes(h.e)){S.ev.push(h.e);sfx('ding');toast('📁 증거 확보 · 사건 파일에 철했습니다<br>'+EV[h.e].t)}
-  persist();updHud();
+  persist();updHud();renderSpots(k);
 }
 function meet(k){
   const w=LOCS[k].w,W=WIT[w];
-  if(hasF(w)&&witDone(w)){say(W.name,'이제 제 이야기는 바로잡혔소. 조사관 덕분이오.','',[{l:'닫기',f:closeDlg}]);return}
-  say(W.name,`${W.role}입니다. 설문대할망 이야기라면 제가 좀 알지요. 한번 들어 보시겠소?`,'',[
-    {l:'진술을 듣는다 (심문 시작)',f:()=>startExam(w)},{l:'나중에',f:closeDlg}]);
+  if(witDone(w)){say(W.name,'제가 아는 건 다 말씀드렸소. 한 선생을 꼭 찾아 주시오.','',[{l:'닫기',f:closeDlg},{l:'다시 듣는다',f:()=>startExam(w)}]);return}
+  say(W.name,`${W.role}입니다. 한 선생 일이라면 아는 대로 말씀드리지요. 들어 보시겠소?`,'',[
+    {l:'이야기를 듣는다',f:()=>startExam(w)},{l:'나중에',f:closeDlg}]);
 }
 
 /* ===== 증거 파일 / 힌트 ===== */
-const EVIC={E1:'🧵',E2:'🧺',E2b:'⛰️',E3:'💧',E4:'🗿',E5:'🏔️'};
-const PH={E1:'#a8794a,#6e4a2a',E2:'#7a9a5a,#4a6a3a',E2b:'#6f9a6a,#3f6a4a',E3:'#4a8aa0,#1f4a64',E4:'#8a8f94,#4a4f54',E5:'#9a7a5a,#5a4632'};
+const EVIC={E1:'🧵',E2:'🧺',E2b:'⛰️',E3:'💧',E4:'🗿',E5:'🏔️',W1:'🎣',W2:'🧓',W3:'🧭',W4:'🌊'};
+const PH={E1:'#a8794a,#6e4a2a',E2:'#7a9a5a,#4a6a3a',E2b:'#6f9a6a,#3f6a4a',E3:'#4a8aa0,#1f4a64',E4:'#8a8f94,#4a4f54',E5:'#9a7a5a,#5a4632',W1:'#6a8aa0,#2f4a5f',W2:'#8a9a6a,#46552f',W3:'#9a8aa8,#4d4258',W4:'#4a8a96,#1f4a55'};
 function openEvid(){
   const ids=Object.keys(EV);
   $('evCnt').textContent=`(${S.ev.length}/${ids.length} 확보)`;
   $('evidBody').innerHTML=ids.map((id,i)=>{
-    const r=((i*37)%7-3)*.9;
-    if(!S.ev.includes(id))return `<div class="pola lock" style="--r:${r}deg"><div><div class="q">?</div><div class="no">증거 No.${i+1}</div>미확보</div></div>`;
+    const r=((i*37)%7-3)*.9,isW=id[0]==='W';
+    if(!S.ev.includes(id))return `<div class="pola lock" style="--r:${r}deg"><div><div class="q">?</div><div class="no">${isW?'증언':'증거'} No.${i+1}</div>미확보</div></div>`;
     const e=EV[id];
-    return `<div class="pola" style="--r:${r}deg"><div class="ph" style="background:linear-gradient(135deg,${PH[id].split(',')[0]},${PH[id].split(',')[1]})">${EVIC[id]}</div><div class="no">증거 No.${i+1}</div><b>${e.t}</b><p>${e.x}</p><small>출처: ${e.s}</small></div>`;
+    return `<div class="pola" style="--r:${r}deg"><div class="ph" style="background:linear-gradient(135deg,${PH[id].split(',')[0]},${PH[id].split(',')[1]})">${EVIC[id]}</div><div class="no">${isW?'증언':'증거'} No.${i+1}</div><b>${e.t}</b><p>${e.x}</p><small>출처: ${e.s}</small></div>`;
   }).join('');
   $('witBody').innerHTML=Object.entries(WIT).map(([k,W])=>{
-    const n=W.st.filter(s=>s.ty==='F').length,f=(S.fixed[k]||[]).length;
-    let st,cls;
-    if(n===0){st=S.heard&&S.heard[k]?'청취 완료':'미면담';cls=S.heard&&S.heard[k]?'ok':'todo'}
-    else if(f>=n){st='정정 완료';cls='ok'}
-    else if(S.heard&&S.heard[k]){st=`정정 ${f}/${n}`;cls='ing'}
-    else{st='미면담';cls='todo'}
-    return `<div class="wrow"><span class="nm">${W.name}<small>${W.role}</small></span><span class="st ${cls}">${st}</span></div>`;
+    const ok=witDone(k);
+    return `<div class="wrow"><span class="nm">${W.name}<small>${W.role}</small></span><span class="st ${ok?'ok':'todo'}">${ok?'면담 완료':'미면담'}</span></div>`;
   }).join('');
   $('pEvid').classList.add('on');
 }
 /* ===== 감귤 조수 (지금은 규칙 기반 힌트. 나중에 서버의 AI 응답으로 교체: Assistant.hint) ===== */
 const evLoc={};Object.entries(LOCS).forEach(([k,L])=>L.hot.forEach(h=>{if(h.e)evLoc[h.e]=L.name}));
 const Assistant={
-  /* ctx: 현재 화면과 진행 상태. 반환: {text, key, level}. 정답을 직접 말하지 않고 단계별로만 좁혀 준다. */
+  /* 반환: {text, lv}. 정답을 직접 말하지 않고 단계별로만 좁혀 준다. */
   hint(){
     const bump=key=>{S.hl[key]=Math.min(3,(S.hl[key]||0)+1);return S.hl[key]};
+    const board=$('pBoard').classList.contains('on');
+    if(board){
+      const open=LINKS.filter(l=>!S.links.includes(l.id));
+      if(!open.length){return {lv:3,text:'모든 단서가 이어졌어요! 위쪽의 "범인 지목하기" 버튼을 눌러요.'}}
+      const ready=open.filter(l=>S.ev.includes(l.a)&&S.ev.includes(l.b));
+      if(!ready.length){const l=open[0],need=[l.a,l.b].filter(i=>!S.ev.includes(i))[0];const lv=bump('bn');
+        return {lv,text:lv===1?'이어 볼 수 있는 카드가 아직 모자라요. 가 보지 않은 곳이나 안 만난 분이 있을 거예요.':`'${LOCNAME[need]||'다른 곳'}'에서 얻을 수 있는 카드가 아직 없어요.`}}
+      const l=ready[0],lv=bump('b'+l.id);
+      if(lv===1)return {lv,text:'같은 이야기를 가리키는 카드끼리 이어져요. 증거 한 장과 증언 한 장이 짝인 경우가 많아요!'};
+      if(lv===2)return {lv,text:`'${EV[l.a].t}' 카드는 어떤 카드와 이어질까요? 같은 주제를 말하는 카드를 찾아 봐요.`};
+      return {lv,text:`'${EV[l.a].t}' 카드와 '${EV[l.b].t}' 카드를 이어 보세요.`};
+    }
     if(EX){
-      const W=WIT[EX.w],left=W.st.map((s,i)=>({s,i})).filter(o=>o.s.ty==='F'&&!stmtOk(EX.w,o.i));
-      if(!left.length){
-        const lv=bump('x'+EX.w);
-        return {lv,text:hasF(EX.w)?'이분 이야기는 이제 다 바로잡았어요! 다른 분께 가 봐요.':'이분은 거짓말보다 \'이본\'이 섞인 이야기를 해요. 틀린 게 아니니 증거를 내밀면 신뢰도가 깎여요. 잘 들어 두고 넘어가요!'};
-      }
-      const o=left[0],key='x'+EX.w+o.i,lv=bump(key);
-      if(lv===1)return {lv,text:`이분 진술 중 자료와 어긋나는 게 아직 ${left.length}개 남았어요. 의심스러우면 '추궁한다'로 반응을 봐요!`};
-      if(lv===2)return {lv,text:`${o.i+1}번째 진술이 수상해요. 추궁했을 때 얼버무리지 않는지 보세요.`};
-      const need=EV[o.s.ev];
-      return {lv,text:S.ev.includes(o.s.ev)?`${o.i+1}번째 진술은 '${need.t}' 카드와 비교해 보세요.`:`${o.i+1}번째 진술을 반박할 자료가 아직 없어요. ${evLoc[o.s.ev]}에서 찾을 수 있을 것 같아요.`};
+      const W=WIT[EX.w],ki=W.st.findIndex(s=>s.key);
+      if(S.ev.includes(W.clue))return {lv:3,text:'이분에게서 필요한 단서는 다 적었어요. 다른 곳으로 가 봐요!'};
+      const lv=bump('x'+EX.w);
+      if(lv===1)return {lv,text:'한 선생님의 행적이 담긴 말이 있어요. 진술을 넘기면서 되물어 보면 힌트가 나올 거예요.'};
+      if(lv===2)return {lv,text:`${ki+1}번째 진술이 수상해요. 한 선생님이 직접 등장하는 말이에요.`};
+      return {lv,text:`${ki+1}번째 진술을 '수첩에 적는다'로 기록해 보세요.`};
     }
     if(CUR&&LOCS[CUR.id]){
       const k=CUR.id,L=LOCS[k],miss=L.hot.filter(h=>h.e&&!S.ev.includes(h.e));
       if(miss.length){const lv=bump('s'+k);
-        return {lv,text:lv===1?'이곳에 아직 못 찾은 자료 카드가 있는 것 같아요. 반짝이는 것을 눌러 봐요!':`'${miss[0].t}'을(를) 살펴보면 좋을 것 같아요.`}}
-      if(hasF(L.w)&&!witDone(L.w)){bump('s'+k);return {lv:1,text:`이제 ${WIT[L.w].name}의 이야기를 들어 볼 차례예요. 인물을 눌러 심문해 봐요!`}}
+        return {lv,text:lv===1?'이곳에 아직 못 찾은 증거가 있는 것 같아요. 반짝이는 것을 살펴봐요!':`'${miss[0].t}'을(를) 살펴보면 좋을 것 같아요.`}}
+      if(!witDone(L.w)){bump('s'+k);return {lv:1,text:`이제 ${WIT[L.w].name}에게 말을 걸어 볼 차례예요. 한 선생님을 본 사람일지도 몰라요!`}}
     }
-    const miss=Object.values(LOCS).find(l=>l.hot.some(h=>h.e&&!S.ev.includes(h.e)));
-    if(miss){const lv=bump('m');return {lv,text:lv===1?'아직 가 보지 않은 곳, 또는 자료를 다 못 찾은 곳이 있어요. 지도를 다시 살펴봐요.':`${miss.name}에 아직 못 찾은 자료가 있어요.`}}
-    const rest=Object.keys(WIT).filter(w=>hasF(w)&&!witDone(w));
-    return {lv:1,text:rest.length?`자료는 다 모였어요! 아직 바로잡지 못한 분: ${rest.map(w=>WIT[w].name).join(', ')}. 만나서 심문해 봐요.`:'거의 다 끝났어요!'};
+    const missL=Object.values(LOCS).find(l=>l.hot.some(h=>h.e&&!S.ev.includes(h.e))||!witDone(l.w));
+    if(missL){const lv=bump('m');return {lv,text:lv===1?'아직 증거나 증언을 다 모으지 못한 곳이 있어요. 지도에서 빛나는 곳을 찾아봐요.':`${missL.name}에 아직 할 일이 남았어요.`}}
+    return {lv:1,text:S.links.length<LINKS.length?'단서가 다 모였어요! 위쪽 "사건 보드"에서 카드를 두 장씩 이어 봐요.':'거의 다 끝났어요! 사건 보드에서 범인을 지목해 봐요.'};
   }
 };
+const LOCNAME={};Object.values(LOCS).forEach(l=>{l.hot.forEach(h=>{if(h.e)LOCNAME[h.e]=l.name});LOCNAME[WIT[l.w].clue]=WIT[l.w].name});
 let gTimer,lastAct=Date.now(),wrongStreak=0;
 function gamSay(text,btns,ttl){
   $('gTxt').textContent=text;$('gBtns').innerHTML='';
@@ -866,98 +876,146 @@ function hint(){
 }
 document.addEventListener('pointerdown',()=>{lastAct=Date.now()});
 setInterval(()=>{
-  if(!CUR||CUR.id==='office'||traveling||$('pRes').classList.contains('on')||$('pOver').classList.contains('on'))return;
-  if(Date.now()-lastAct<45000||$('gbub').classList.contains('on'))return;
+  if(!CUR||CUR.id==='office'||traveling||$('pRes').classList.contains('on')||$('pBoard').classList.contains('on'))return;
+  if(profile.noNudge||Date.now()-lastAct<75000||$('gbub').classList.contains('on'))return;
   lastAct=Date.now();
-  gamSay(EX?'고민이 깊으세요? 막히셨다면 힌트를 드릴게요!':'한참 가만히 계시네요. 도움이 필요하면 말씀하세요!',[{l:'힌트 받기',f:hint},{l:'괜찮아',f:gamHide}]);
+  gamSay(EX?'고민이 깊으세요? 막히셨다면 힌트를 드릴게요!':'한참 가만히 계시네요. 도움이 필요하면 말씀하세요!',[{l:'힌트 받기',f:hint},{l:'괜찮아',f:gamHide},{l:'이제 그만 알려 줘',f:()=>{profile.noNudge=true;persist();gamHide();toast('알림을 껐어요. 힌트는 감귤 버튼으로 언제든 받을 수 있어요.')}}]);
 },3000);
 
-/* ===== 심문 (3D 클로즈업) ===== */
-let EX=null,etype;
+/* ===== 증언 청취 (3D 클로즈업): 진술을 넘겨 보다가 단서가 되는 말을 수첩에 적는다 ===== */
+let EX=null,etype=null;
 function startExam(w){
-  closeDlg();EX={w,i:0};(S.heard=S.heard||{})[w]=true;persist();
+  closeDlg();EX={w,i:0};S.heard[w]=true;persist();
   const k=WIT[w].loc,W3=WORLDS[k],L=LOCS[k];
   const np=W3.npc.position;
   EX.k=k;
-  // 카메라를 인물 앞으로
   const dir=V3(L.cam.pos[0]-np.x,0,L.cam.pos[2]-np.z).normalize();
-  W3.follow=false;W3.go=null;W3.player.visible=false;W3.gam.visible=false;$('prompt').classList.remove('on');
+  W3.follow=false;W3.focused=false;W3.gam.visible=false;
   setCam(W3,[np.x+dir.x*3.1+.3,1.75,np.z+dir.z*3.1],[np.x,1.62,np.z]);
   W3.drag=false;W3.tyaw=0;W3.tpit=0;
   W3.npc.userData.lab.visible=false;
-  $('exName').textContent='심문 · '+WIT[w].name;$('exWho').textContent=WIT[w].name;
+  $('exName').textContent='증언 청취 · '+WIT[w].name;$('exWho').textContent=WIT[w].name;
   showUi(['examUi']);updHud();renderStmt();
+  if(!S.seenExam){S.seenExam=true;persist();
+    gamSay('한 선생님의 행적이 담긴 말을 골라 "수첩에 적는다"를 눌러요. 헷갈리면 "되묻는다"로 더 캐물어 봐요. 배경 이야기는 적지 않아도 괜찮아요!',[{l:'알겠어',f:gamHide}],16000)}
 }
-const stmtOk=(w,i)=>(S.fixed[w]||[]).includes(i);
+const keyTaken=w=>S.ev.includes(WIT[w].clue);
+let exFull='';
+function finishExTyping(){
+  if(!etype)return false;clearInterval(etype);etype=null;$('exTxt').textContent=exFull;
+  if(EX)WORLDS[EX.k].talk=false;return true;
+}
 function typeTxt(text,cls){
-  const el=$('exTxt');el.className='stmt '+(cls||'');el.textContent='';let i=0;clearInterval(etype);
+  const el=$('exTxt');el.className='stmt '+(cls||'');el.textContent='';let i=0;clearInterval(etype);exFull=text;
   const W3=WORLDS[EX.k];W3.talk=true;
-  etype=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(etype);W3.talk=false}},18);
+  etype=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(etype);etype=null;W3.talk=false}},18);
 }
 function renderStmt(){
   const W=WIT[EX.w],s=W.st[EX.i];
-  $('exDots').innerHTML=`<span style="font-size:.85em;margin-right:.4em">진술</span>`+W.st.map((x,i)=>`<span class="dot2 ${i===EX.i?'cur':''} ${stmtOk(EX.w,i)?'ok':''}"></span>`).join('');
-  if(stmtOk(EX.w,EX.i))typeTxt('✔ 정정: '+s.fix,'fixed');else typeTxt('“'+s.t+'”');
+  $('exDots').innerHTML=`<span style="font-size:.85em;margin-right:.4em">진술</span>`+W.st.map((x,i)=>`<span class="dot2 ${i===EX.i?'cur':''} ${x.key&&keyTaken(EX.w)?'ok':''}"></span>`).join('');
+  typeTxt((s.key&&keyTaken(EX.w)?'📝 ':'')+'“'+s.t+'”',s.key&&keyTaken(EX.w)?'fixed':'');
 }
 function stepS(d){const n=WIT[EX.w].st.length;EX.i=(EX.i+d+n)%n;renderStmt()}
-function pressS(){
-  const s=WIT[EX.w].st[EX.i];
-  if(stmtOk(EX.w,EX.i)){typeTxt('이미 바로잡은 진술이오.','fixed');return}
-  typeTxt('(추궁) '+s.p,'press');
-}
+function pressS(){typeTxt('(되묻는다) '+WIT[EX.w].st[EX.i].p,'press')}
 function cut(txt,bad){
   const c=$('cutin');$('cutTxt').textContent=txt;$('cutTxt').className=bad?'bad':'';c.classList.add('on');
   setTimeout(()=>c.classList.remove('on'),900);
 }
-function openPresent(){
-  if(stmtOk(EX.w,EX.i)){toast('이미 바로잡은 진술입니다.');return}
-  if(!S.ev.length){toast('내밀 증거가 없습니다. 먼저 자료를 찾으세요.');return}
-  $('presBody').innerHTML=`<p class="muted">“${WIT[EX.w].st[EX.i].t}”</p><div class="egrid">${S.ev.map(id=>`<button class="evc" onclick="present('${id}')"><b>${EV[id].t}</b>${EV[id].x}<br><small>출처: ${EV[id].s}</small></button>`).join('')}</div>`;
-  $('pPresent').classList.add('on');
+function noteS(){
+  const W=WIT[EX.w],s=W.st[EX.i];
+  if(!s.key){toast('이건 이야기의 배경이에요. 한 선생님의 행적이 담긴 말을 찾아봐요.');return}
+  if(keyTaken(EX.w)){toast('이미 수첩에 적은 단서예요.');return}
+  S.ev.push(W.clue);persist();updHud();sfx('ding');cut('단서!');
+  setTimeout(()=>{toast('📝 증언 카드 확보 · 사건 파일에 철했습니다<br>'+EV[W.clue].t);renderStmt();nudgeBoard()},950);
 }
-function present(id){
-  closeP('pPresent');
-  const W=WIT[EX.w],s=W.st[EX.i],W3=WORLDS[EX.k];
-  if(s.ty==='F'&&s.ev===id){
-    (S.fixed[EX.w]=S.fixed[EX.w]||[]).push(EX.i);persist();wrongStreak=0;
-    sfx('hit');cut('잠깐!');W3.shake=.18;
-    setTimeout(()=>{sfx('ok');renderStmt();checkClear()},950);
-    return;
-  }
-  let why;
-  if(s.ty==='T')why='이 진술은 증거와 어긋나지 않습니다. 사실인 이야기에 증거를 들이밀었습니다.';
-  else if(s.ty==='N')why='전승이 갈리는 경우는 모순이 아닙니다. 이본의 차이를 거짓으로 몰았습니다.';
-  else why='이 증거로는 이 진술의 오류를 밝힐 수 없습니다.';
-  S.lives--;S.mistakes++;persist();updHud();
-  sfx('bad');cut('이의 기각',true);W3.shake=.35;
-  wrongStreak++;
-  setTimeout(()=>{toast('신뢰도 −1 · '+why);
-    if(S.lives<=0)setTimeout(()=>$('pOver').classList.add('on'),900);
-    else if(wrongStreak>=2){wrongStreak=0;setTimeout(()=>gamSay('두 번 연속 빗나갔어요! 잠깐 숨 고르고, 도움이 필요하면 말씀하세요.',[{l:'힌트 받기',f:hint},{l:'괜찮아',f:gamHide}]),1200)}
-  },900);
-}
-function checkClear(){
-  const w=EX.w;
-  if(witDone(w)){
-    if(Object.keys(WIT).every(witDone)){setTimeout(finish,900);return}
-    toast(WIT[w].name+'의 이야기를 모두 바로잡았습니다!');
-  }
+function nudgeBoard(){
+  if(S.links.length===0&&S.ev.length>=4&&!S.boardHint){S.boardHint=true;persist();
+    gamSay('단서가 꽤 모였어요! 위쪽 "사건 보드"에서 카드를 두 장씩 이어 볼까요?',[{l:'보드 열기',f:()=>{gamHide();openBoard()}},{l:'나중에',f:gamHide}],15000)}
 }
 function leaveExam(){
   if(!EX)return;const W3=WORLDS[EX.k];clearInterval(etype);W3.talk=false;
-  W3.follow=true;W3.player.visible=true;W3.gam.visible=true;W3.drag=true;W3.npc.userData.lab.visible=true;
-  EX=null;keys.clear();showUi(['sceneUi']);closeDlg();updHud();
+  W3.follow=true;W3.gam.visible=true;W3.drag=false;W3.npc.userData.lab.visible=true;W3.followCam(false);
+  EX=null;keys.clear();showUi(['sceneUi']);closeDlg();updHud();renderSpots(W3.id);
 }
-function retry(){S.lives=4;persist();closeP('pOver');updHud()}
+
+/* ===== 사건 보드: 단서 카드 두 장을 붉은 실로 이어 숨은 사실을 푼다 ===== */
+let BSEL=null,BDET=null,ACC=null;
+function openBoard(){ACC=null;BSEL=null;renderBoard();$('pBoard').classList.add('on')}
+function linkedSet(){const u=new Set();S.links.forEach(id=>{const L=LINKS.find(l=>l.id===id);u.add(L.a);u.add(L.b)});return u}
+function renderBoard(){
+  const ids=Object.keys(EV),used=linkedSet();
+  $('bCards').innerHTML=ids.map((id,i)=>{
+    const r=((i*53)%7-3)*.8;
+    if(!S.ev.includes(id))return `<div class="bcard lock" style="--r:${r}deg"><div class="q">?</div><small>미확보</small></div>`;
+    const e=EV[id],w=id[0]==='W';
+    return `<button class="bcard ${w?'wit':'ev'} ${used.has(id)?'used':''} ${BSEL===id?'sel':''}" data-id="${id}" style="--r:${r}deg" onclick="pickCard('${id}')"><span class="ic">${EVIC[id]}</span><b>${e.t}</b><small>${w?'증언':'증거'}</small></button>`;
+  }).join('');
+  const d=BDET&&S.ev.includes(BDET)?EV[BDET]:null;
+  $('bDetail').innerHTML=d?`<b>${d.t}</b><p>${d.x}</p><small>출처: ${d.s}</small>`:'<p class="muted">카드를 누르면 내용이 여기에 보여요. 이어 볼 카드를 두 장 고르세요.</p>';
+  $('bProg').textContent=S.links.length;
+  $('bConc').innerHTML=S.links.length?S.links.map(id=>{const L=LINKS.find(l=>l.id===id);return `<div class="conc"><i>${L.tag}</i><b>${L.t}</b><p>${L.x}</p></div>`}).join(''):'<p class="muted">아직 이어진 단서가 없어요.</p>';
+  $('bAccBtn').style.display=S.links.length>=LINKS.length&&!S.solved?'':'none';
+  renderAcc();
+  requestAnimationFrame(drawStrings);
+}
+function drawStrings(){
+  const cork=$('bCork'),svg=$('bStr');if(!cork||!cork.offsetWidth)return;
+  const cr=cork.getBoundingClientRect();svg.setAttribute('width',cr.width);svg.setAttribute('height',cr.height);
+  let h='';
+  S.links.forEach(id=>{
+    const L=LINKS.find(l=>l.id===id),A=cork.querySelector(`[data-id="${L.a}"]`),B=cork.querySelector(`[data-id="${L.b}"]`);if(!A||!B)return;
+    const a=A.getBoundingClientRect(),b=B.getBoundingClientRect();
+    const x1=a.left-cr.left+a.width/2,y1=a.top-cr.top+10,x2=b.left-cr.left+b.width/2,y2=b.top-cr.top+10,my=Math.max(y1,y2)+34;
+    h+=`<path d="M${x1} ${y1} Q${(x1+x2)/2} ${my} ${x2} ${y2}" fill="none" stroke="#b32222" stroke-width="3" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="5" fill="#c33"/><circle cx="${x2}" cy="${y2}" r="5" fill="#c33"/>`;
+  });
+  svg.innerHTML=h;
+}
+function pickCard(id){
+  BDET=id;
+  if(linkedSet().has(id)){BSEL=null;renderBoard();return}
+  if(!BSEL){BSEL=id;renderBoard();return}
+  if(BSEL===id){BSEL=null;renderBoard();return}
+  tryLink(BSEL,id);
+}
+function tryLink(a,b){
+  const L=LINKS.find(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a));
+  BSEL=null;
+  if(L&&!S.links.includes(L.id)){
+    S.links.push(L.id);persist();updHud();sfx('hit');cut('연결!');
+    renderBoard();
+    setTimeout(()=>toast('🔗 '+L.t),950);
+    if(S.links.length>=LINKS.length)setTimeout(()=>gamSay('모든 단서가 이어졌어요! 위쪽의 "범인 지목하기" 버튼을 눌러요.',[{l:'알겠어',f:gamHide}],12000),1800);
+  }else{
+    S.mistakes++;persist();sfx('bad');renderBoard();
+    toast('이 둘은 이어지지 않아요. 같은 이야기를 가리키는 카드끼리 이어 보세요.');
+  }
+}
+function startAccuse(){ACC={i:0};renderBoard()}
+function renderAcc(){
+  const el=$('bAcc');
+  if(!ACC){el.classList.remove('on');el.innerHTML='';return}
+  const Q=ACCUSE[ACC.i];
+  el.classList.add('on');
+  el.innerHTML=`<div class="accbox"><span class="stamp">범인 지목 ${ACC.i+1}/${ACCUSE.length}</span><h3>${Q.q}</h3>${Q.o.map((t,j)=>`<button class="btn" onclick="answerAcc(${j})">${t}</button>`).join('')}<p style="margin:.6em 0 0"><button class="btn dark" onclick="ACC=null;renderBoard()">보드로 돌아가기</button></p></div>`;
+}
+function answerAcc(j){
+  const Q=ACCUSE[ACC.i];
+  if(j!==Q.a){S.mistakes++;persist();sfx('bad');toast('단서와 맞지 않아요. 연결된 결론을 다시 읽어 보세요.');return}
+  sfx('ok');toast('✔ '+Q.why);
+  ACC.i++;
+  if(ACC.i>=ACCUSE.length){ACC=null;setTimeout(()=>{closeP('pBoard');finish()},1600);renderBoard();return}
+  renderAcc();
+}
 
 /* ===== 종결: 사무소로 돌아와 의뢰인에게 보고 ===== */
 function finish(){
   S.solved=true;
-  const l=S.lives,grade=l>=4?'S':l>=3?'A':'B',xp={S:300,A:200,B:120}[grade];
+  const pt=S.mistakes+S.hints,grade=pt<=2?'S':pt<=5?'A':'B',xp={S:300,A:200,B:120}[grade];
   const prev=profile.cases.c1;
   if(!prev||xp>(prev.xp||0)){profile.xp+=xp-(prev?prev.xp:0);profile.cases.c1={grade,xp,mistakes:S.mistakes,hints:S.hints,date:new Date().toISOString().slice(0,10)}}
   persist();
-  const W3=WORLDS[EX.k];W3.drag=true;W3.npc.userData.lab.visible=true;W3.follow=true;W3.player.visible=true;W3.gam.visible=true;EX=null;closeP('pEvid');
+  if(EX){const W3=WORLDS[EX.k];W3.drag=false;W3.npc.userData.lab.visible=true;W3.follow=true;W3.gam.visible=true;W3.followCam(false);EX=null}
+  closeP('pEvid');gamHide();
   fadeTo(()=>{
     const w=WORLDS.office;showWorld('office',true);showUi([]);
     w.door.rotation.y=-1.45;w.doorGlow.intensity=0;
@@ -967,16 +1025,16 @@ function finish(){
   });
 }
 function showResult(grade,xp){
-  $('rTitle').textContent={S:'완벽한 심문',A:'날카로운 지적',B:'사건 해결'}[grade];
+  $('rTitle').textContent={S:'완벽한 추리',A:'날카로운 추리',B:'사건 해결'}[grade];
   $('rFacts').innerHTML=FACTS.map(f=>`<li>${f}</li>`).join('');
-  $('rMeta').textContent=`등급 ${grade} · 오답 ${S.mistakes}회 · 힌트 ${S.hints}회 · 획득 경험치 ${xp}`;
+  $('rMeta').textContent=`등급 ${grade} · 헛짚기 ${S.mistakes}회 · 힌트 ${S.hints}회 · 획득 경험치 ${xp}`;
   persist().then(ok=>$('rSave').textContent=ok?'기록이 이 브라우저에 저장되었습니다.':'저장에 실패했습니다.');
   $('pRes').classList.add('on');
 }
 function toTitle(){closeP('pRes');closeP('pRec');fadeTo(()=>{initTitle();$('btnCont').style.display=S.solved?'none':(S.intro?'':'none')})}
 function openRecord(){
   const c=profile.cases.c1;
-  $('recBody').innerHTML=`<p><b>${profile.name||'이름 없는 조사관'}</b> 조사관 · 경험치 ${profile.xp}</p><p>${c?`사건 제1호 「하준이의 숙제」 해결 — 등급 <b>${c.grade}</b> · 오답 ${c.mistakes}회 · 힌트 ${c.hints}회 · ${c.date}`:'아직 해결한 사건이 없습니다.'}</p><p class="muted lt">현재는 이 브라우저에만 저장됩니다. 로그인 기능이 생기면 기기와 상관없이 기록이 이어집니다.</p>`;
+  $('recBody').innerHTML=`<p><b>${profile.name||'이름 없는 조사관'}</b> 조사관 · 경험치 ${profile.xp}</p><p>${c?`사건 제1호 「사라진 해설사」 해결 — 등급 <b>${c.grade}</b> · 헛짚기 ${c.mistakes}회 · 힌트 ${c.hints}회 · ${c.date}`:'아직 해결한 사건이 없습니다.'}</p><p class="muted lt">현재는 이 브라우저에만 저장됩니다. 로그인 기능이 생기면 기기와 상관없이 기록이 이어집니다.</p>`;
   $('pRec').classList.add('on');
 }
 
@@ -995,50 +1053,106 @@ const STOPS={
  sanbang:{n:'산방산 · 산방굴사',r:'S',o:2,easy:1,core:1,tags:['myth','photo','nature'],e:'🏔️',g:'#9a6a3e,#53361a',say:'한라산 봉우리가 뽑혀 날아와서 산방산이 됐다는 이야기! 눈앞에서 보면 정말 그럴듯해.',tip:'굴사 안에서 바라보는 바다 뷰가 숨은 포인트'},
  yongmeori:{n:'용머리해안',r:'S',o:3,easy:1,tags:['sea','photo','walk'],e:'🐉',g:'#c28f4a,#7a4f22',say:'산방산 바로 아래 절벽 해안길이야. 켜켜이 쌓인 바위 결이 정말 멋있어.',warn:'기상·물때에 따라 탐방이 제한될 수 있으니 확인하세요.',tip:'산방산이랑 묶어서 한 번에 돌자'}
 };
-let CP={days:'2',who:'friend',tags:['myth']};
+/* 장소별 보강 정보 — 프로토타입 샘플 값(대략). 공개 전에 공식 안내로 확인해 날짜와 출처를 채워야 한다.
+   wk: 걷기 난이도 1 쉬움 / 2 보통 / 3 힘듦,  min: 둘러보는 시간(분),  rain: in 실내 / part 일부 실내 / out 야외 */
+const STOPX={
+ hamdeok:{wk:1,min:40,rain:'out',walkTxt:'해변 산책로, 평지'},
+ gwangot:{wk:1,min:30,rain:'out',walkTxt:'해안 평지, 짧게 걸어요'},
+ stone:{wk:2,min:90,rain:'part',walkTxt:'공원이 넓어 걷는 거리가 길어요 (전시관은 실내)'},
+ jeolmul:{wk:2,min:70,rain:'out',walkTxt:'숲길 산책, 길이를 골라 걸을 수 있어요'},
+ mul:{wk:3,min:90,rain:'out',walkTxt:'오름 탐방로, 오르막 있음'},
+ youngsil:{wk:3,min:150,rain:'out',walkTxt:'산길 구간이 있어 체력이 필요해요'},
+ sanbang:{wk:2,min:60,rain:'out',walkTxt:'굴사까지 계단 오르막이 있어요'},
+ yongmeori:{wk:2,min:60,rain:'out',walkTxt:'해안 절벽길, 약 1km 안팎 (확인 필요)'}
+};
+Object.keys(STOPX).forEach(k=>Object.assign(STOPS[k],STOPX[k]));
+Object.assign(STOPS,{
+ museum:{n:'국립제주박물관',r:'N',o:2.5,easy:1,tags:['myth','walk'],e:'🏛️',g:'#8a7a5a,#4a3f2a',wk:1,min:70,rain:'in',walkTxt:'실내 관람, 평지',say:'제주의 역사와 생활, 신앙 이야기를 실내에서 천천히 볼 수 있어. 비 오는 날 첫 번째 후보야!',tip:'비 오는 날이나 더운 낮에 쉬어 가기 좋아',alt:1},
+ natural:{n:'제주민속자연사박물관',r:'N',o:2.6,easy:1,tags:['myth','nature'],e:'🐚',g:'#6a8a8a,#2f4a4a',wk:1,min:60,rain:'in',walkTxt:'실내 관람, 평지',say:'제주 사람들의 옛 살림과 자연 이야기가 한곳에 모여 있어. 설화 속 장면을 상상하기 좋아.',tip:'아이랑 가도 부담 없는 전시',alt:1}
+});
+const SRC_NOTE='프로토타입 샘플 정보 · 공식 확인 전';
+let CP={start:'',days:'2',who:'friend',move:'car',walk:'mid',tags:['myth']};
 const COPT={
  days:[['1','☀️ 당일'],['2','🌙 1박 2일'],['3','🌙🌙 2박 3일']],
- who:[['solo','🚶 혼자'],['friend','👫 친구·연인'],['kid','🧒 아이와 함께'],['parent','👪 부모님과']],
+ who:[['solo','🚶 혼자'],['friend','👫 친구·연인'],['kid','🧒 아이와 함께'],['parent','👪 부모님과'],['slow','🐢 이동이 불편한 가족과']],
+ move:[['car','🚗 렌터카·자차'],['bus','🚌 버스'],['taxi','🚕 택시·투어']],
+ walk:[['high','👟 많이 걸어도 좋아'],['mid','🙂 보통이면 돼'],['low','🪑 조금만 걸을래']],
  tags:[['myth','📜 신화·이야기'],['nature','🌿 자연·숲'],['sea','🌊 바다·해안'],['photo','📷 풍경·사진'],['walk','👟 가벼운 산책']]
 };
 function openCourse(){renderCourseForm();$('courseOut').innerHTML='';$('pCourse').classList.add('on')}
 function renderCourseForm(){
   const row=(k,t,multi)=>`<b>${t}</b><div class="chips">${COPT[k].map(([v,l])=>{const on=multi?CP.tags.includes(v):CP[k]===v;return `<button class="chip ${on?'on':''}" onclick="setC('${k}','${v}')">${l}</button>`}).join('')}</div>`;
-  $('courseForm').innerHTML=`<div class="say"><span class="gav"></span><p>사건 해결 고생했어! 🍊 이제 우리가 다녀온 곳, 진짜로 가 볼래? 몇 가지만 골라 주면 내가 코스 짜 줄게!</p></div>${row('days','며칠 갈 거야?')}${row('who','누구랑 가?')}${row('tags','뭐가 끌려? (여러 개 OK)',true)}`;
+  $('courseForm').innerHTML=`<div class="say"><span class="gav"></span><p>사건 해결 고생했어! 🍊 이제 우리가 다녀온 곳, 진짜로 가 볼래? 여행 조건을 골라 주면 내가 맞춤 코스를 짜 줄게!</p></div>
+  <b>언제 가? <small class="muted">(안 정해도 돼)</small></b><div class="chips"><input type="date" id="cStart" class="dateIn" value="${CP.start}" onchange="CP.start=this.value"></div>
+  ${row('days','며칠 갈 거야?')}${row('who','누구랑 가?')}${row('move','어떻게 이동해?')}${row('walk','얼마나 걸을 수 있어?')}${row('tags','뭐가 끌려? (여러 개 OK)',true)}`;
   document.querySelectorAll('#courseForm .gav').forEach(e=>e.innerHTML=GAV);
 }
 function setC(k,v){
   if(k==='tags'){const i=CP.tags.indexOf(v);if(i>=0){if(CP.tags.length>1)CP.tags.splice(i,1)}else CP.tags.push(v)}
-  else CP[k]=v;
+  else{CP[k]=v;if(k==='who'&&v==='slow')CP.walk='low'}
   renderCourseForm();
 }
+function clueOf(id){
+  const L=LOCS[id];if(!L)return null;
+  const es=L.hot.map(h=>h.e).filter(Boolean);
+  return es.length?es.map(e=>EV[e].t):null;
+}
+const WKB={1:['쉬움','#4a8a4a'],2:['보통','#c28a2a'],3:['힘듦','#b0442e']};
+function seasonNote(d){
+  if(!d)return '';
+  const m=new Date(d).getMonth()+1;
+  if(isNaN(m))return '';
+  if(m===6||m===7)return '장마철일 수 있어요. 비 오는 날 대안 코스를 꼭 챙겨 두세요.';
+  if(m===8||m===9)return '무더위와 태풍 영향이 있을 수 있어요. 야외 장소는 이른 시간에 돌고, 출발 전 기상 특보를 확인하세요.';
+  if(m>=12||m<=2)return '바람이 강하고 눈이 오면 산길이 통제될 수 있어요. 한라산 쪽은 출발 전 통제 정보를 꼭 확인하세요.';
+  return '일교차와 안개가 있을 수 있어요. 오름·산 쪽은 아침 날씨를 확인하고 가세요.';
+}
 function makeCourse(){
-  const kidOnly=CP.who==='kid'||CP.who==='parent',n=+CP.days;
-  const all=Object.entries(STOPS).map(([id,s])=>({id,...s,sc:s.tags.filter(t=>CP.tags.includes(t)).length+(s.core?1.2:0)}));
-  const pool=all.filter(s=>!(kidOnly&&!s.easy)),skipped=all.filter(s=>kidOnly&&!s.easy);
+  const n=+CP.days,slow=CP.who==='slow';
+  const maxWk=slow||CP.walk==='low'?1:(CP.who==='kid'||CP.who==='parent'||CP.walk==='mid')?2:3;
+  const maxMin={low:240,mid:360,high:480}[slow?'low':CP.walk];
+  const maxN=slow||CP.move==='bus'?2:CP.move==='taxi'?3:4;
+  const all=Object.entries(STOPS).filter(([,s])=>!s.alt).map(([id,s])=>({id,...s,sc:s.tags.filter(t=>CP.tags.includes(t)).length+(s.core?1.2:0)}));
+  const pool=all.filter(s=>s.wk<=maxWk),skipped=all.filter(s=>s.wk>maxWk);
   const used=new Set();
-  const pick=(region,max)=>{
-    const c=pool.filter(s=>!used.has(s.id)&&(region==='*'||s.r===region)).sort((a,b)=>b.sc-a.sc).slice(0,max);
-    c.forEach(s=>used.add(s.id));return c.sort((a,b)=>a.r===b.r?a.o-b.o:a.r<b.r?-1:1);
+  const pick=(region,cap)=>{
+    const c=pool.filter(s=>!used.has(s.id)&&(region==='*'||s.r===region)).sort((a,b)=>b.sc-a.sc);
+    const out=[];let t=0;
+    for(const s of c){if(out.length>=cap)break;if(t+s.min+(out.length?30:0)>maxMin)continue;t+=s.min+(out.length?30:0);out.push(s)}
+    out.forEach(s=>used.add(s.id));return out.sort((a,b)=>a.r===b.r?a.o-b.o:a.r<b.r?-1:1);
   };
   const sum=r=>pool.filter(s=>s.r===r).reduce((a,s)=>a+s.sc,0);
   const plan=[];
-  if(n===1)plan.push(pick(sum('N')>=sum('S')?'N':'S',4));
-  if(n>=2){plan.push(pick('N',3));plan.push(pick('S',3))}
-  if(n===3)plan.push(pick('*',3));
+  if(n===1)plan.push(pick(sum('N')>=sum('S')?'N':'S',maxN));
+  if(n>=2){plan.push(pick('N',Math.min(maxN,3)));plan.push(pick('S',Math.min(maxN,3)))}
+  if(n===3)plan.push(pick('*',Math.min(maxN,3)));
   const dayNames=['DAY 1','DAY 2','DAY 3'];
   const desc={N:'제주시 · 북동쪽 이야기 길 🧭','S':'서귀포 · 남서쪽 이야기 길 🧭','*':'여유롭게 즐기는 날 ☕'};
-  const whoTxt={solo:'혼자서도 충분히 재밌을 거야!',friend:'친구랑 가면 사진 찍을 곳이 가득해!',kid:'아이랑 걷기 편한 곳 위주로 골랐어!',parent:'부모님 모시고 무리 없는 곳 위주로 골랐어!'}[CP.who];
-  let h=`<div class="say"><span class="gav"></span><p>짜잔! 🎉 ${whoTxt} 사건에서 만난 이야기 순서대로 돌아보면 더 재밌어.</p></div>`;
+  const whoTxt={solo:'혼자서도 충분히 재밌을 거야!',friend:'친구랑 가면 사진 찍을 곳이 가득해!',kid:'아이랑 걷기 편한 곳 위주로 골랐어!',parent:'부모님 모시고 무리 없는 곳 위주로 골랐어!',slow:'천천히, 힘들지 않게 다닐 수 있는 곳만 골랐어!'}[CP.who];
+  const label=k=>COPT[k].find(x=>x[0]===CP[k])[1];
+  let h=`<div class="say"><span class="gav"></span><p>짜잔! 🎉 ${whoTxt} 사건에서 만난 이야기 순서대로 돌아보면 더 재밌어.</p></div>
+  <div class="cond">${CP.start?`<span>📅 ${CP.start}</span>`:''}<span>${label('days')}</span><span>${label('who')}</span><span>${label('move')}</span><span>${label('walk')}</span></div>`;
+  const sn=seasonNote(CP.start);if(sn)h+=`<div class="warn2">🌦️ ${sn}</div>`;
+  if(CP.move==='bus')h+=`<div class="warn2">🚌 버스는 노선과 배차 간격에 따라 이동이 오래 걸릴 수 있어서 하루 장소를 줄였어. 가기 전에 노선과 시간표를 꼭 확인해 줘.</div>`;
+  const altPool=Object.entries(STOPS).filter(([,s])=>s.alt&&s.wk<=maxWk).map(([id,s])=>({id,...s}));
   plan.forEach((d,i)=>{
     if(!d.length)return;
     const reg=i===2&&n===3?'*':d[0].r;
-    h+=`<div class="day2"><div class="dhead"><span class="dbadge">${n===1?'DAY':dayNames[i]}</span><b>${desc[reg]}</b></div>
+    const vis=d.reduce((a,s)=>a+s.min,0),tm=vis+(d.length-1)*30,hh=Math.floor(tm/60),mm=tm%60;
+    const outdoor=d.filter(s=>s.rain==='out');
+    const alt=altPool.slice(0,2);
+    h+=`<div class="day2"><div class="dhead"><span class="dbadge">${n===1?'DAY':dayNames[i]}</span><b>${desc[reg]}</b><small class="muted">머무는 시간 약 ${hh?hh+'시간 ':''}${mm?mm+'분':''} (이동 시간 별도)</small></div>
     <div class="route">${d.map((s,j)=>`${j?'<span class="arr">➜</span>':''}<span class="rs">${s.e} ${s.n}</span>`).join('')}</div>
-    <div class="cards">${d.map((s,j)=>`<div class="scard"><div class="simg" style="background:linear-gradient(150deg,${s.g.split(',')[0]},${s.g.split(',')[1]})"><span class="num">${j+1}</span><span class="big-e">${s.e}</span><i>AI 이미지 자리</i></div><div class="sbody"><b>${s.n}</b><p>${s.say}</p><div class="tip">💡 ${s.tip}</div>${s.warn?`<div class="warn2">⚠️ ${s.warn}</div>`:''}</div></div>`).join('')}</div></div>`;
+    <div class="cards">${d.map((s,j)=>{const cl=clueOf(s.id),wb=WKB[s.wk];
+      return `<div class="scard"><div class="simg" style="background:linear-gradient(150deg,${s.g.split(',')[0]},${s.g.split(',')[1]})"><span class="num">${j+1}</span><span class="big-e">${s.e}</span><i>AI 이미지 자리</i></div><div class="sbody"><b>${s.n}</b>
+      <div class="badges"><span class="wkb" style="background:${wb[1]}">걷기 ${wb[0]}</span><span class="tmb">약 ${s.min}분</span>${s.rain==='in'?'<span class="rnb">☔ 실내</span>':s.rain==='part'?'<span class="rnb">☔ 일부 실내</span>':''}</div>
+      <p>${s.say}</p><div class="walkt">👟 ${s.walkTxt}</div>${cl?`<div class="cluet">🧩 사건 단서와 연결: ${cl.join(' · ')}</div>`:''}<div class="tip">💡 ${s.tip}</div>${s.warn?`<div class="warn2">⚠️ ${s.warn}</div>`:''}</div></div>`}).join('')}</div>
+    ${outdoor.length&&alt.length?`<div class="rainbox">☔ <b>비 오는 날 대안</b> — ${outdoor.map(s=>s.n).join('·')} 대신 ${alt.map(s=>`${s.e} ${s.n}`).join(' 또는 ')}. 이동 거리는 지도 앱으로 확인해 줘.</div>`:''}</div>`;
   });
-  if(skipped.length)h+=`<div class="say"><span class="gav"></span><p>${skipped.map(s=>s.n).join('·')}은(는) 걷기 힘들 수 있어서 이번엔 뺐어. 대신 이야기는 제주돌문화공원에서 편하게 만나자!</p></div>`;
-  h+=`<p class="muted lt">※ 이동 시간·운영 시간·입장 정보는 바뀔 수 있으니 가기 전에 꼭 공식 안내를 확인해 줘. 지금은 규칙 기반 추천이고, 이후 AI 에이전트가 더 자유로운 조건을 반영할 예정이야.</p>`;
+  const got=plan.filter(d=>d.length).length;
+  if(got<n)h+=`<div class="warn2">🐢 걷는 부담이 적은 장소가 아직 부족해서 ${got}일 코스만 만들었어. 남는 날은 숙소 근처에서 쉬거나, 장소 데이터가 늘어나면 다시 짜 줄게!</div>`;
+  if(skipped.length)h+=`<div class="say"><span class="gav"></span><p>${skipped.map(s=>s.n).join('·')}은(는) 걷는 부담이 커서 이번엔 뺐어. 대신 이야기는 국립제주박물관이나 제주돌문화공원 전시관에서 편하게 만날 수 있어!</p></div>`;
+  h+=`<p class="muted lt">※ ${SRC_NOTE}. 걷는 거리·소요 시간·운영 시간·입장 정보는 대략적인 값이고 바뀔 수 있으니 가기 전에 꼭 공식 안내를 확인해 줘. 지금은 규칙 기반 추천이고, 이후 AI 에이전트가 더 자유로운 조건을 반영할 예정이야.</p>`;
   $('courseOut').innerHTML=h;
   document.querySelectorAll('#courseOut .gav').forEach(e=>e.innerHTML=GAV);
   $('courseOut').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -1051,3 +1165,6 @@ initTitle();
 SaveService.load().then(d=>{if(d&&d.profile){profile=d.profile;if(d.run)S=Object.assign(freshRun(),d.run);$('nickIn').value=profile.name||'';$('btnCont').style.display=d.run&&d.run.intro&&!d.run.solved?'':'none'}});
 requestAnimationFrame(loop);
 resize();
+
+$('dlg').addEventListener('click',e=>{if(!e.target.closest('button'))finishTyping()});
+$('exTxt').addEventListener('click',finishExTyping);

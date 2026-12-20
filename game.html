@@ -15,7 +15,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font-weight:300;font-family:var(--serif);background:#0d0a07;color:var(--ink);display:flex;align-items:center;justify-content:center;overflow:hidden}
-#game{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;background:#000;overflow:hidden;user-select:none;font-size:clamp(11px,1.45vw,16px)}
+#game{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;background:#000;overflow:hidden;user-select:none;font-size:clamp(13px,1.45vw,16px)}
 #game canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;cursor:pointer}
 b,strong{font-weight:600}
@@ -31,7 +31,7 @@ b,strong{font-weight:600}
 .btn:disabled{opacity:.4;pointer-events:none}
 .pill{pointer-events:auto;font-family:var(--type);font-weight:500;font-size:.9em;color:var(--ink);background:linear-gradient(#ecd48c,#c9a64e);border:1px solid #6b4f1a;border-radius:3px;padding:.2em .85em;box-shadow:inset 0 1px 0 #fff8,1px 2px 0 #0008}
 .pill b{color:#7a1f16}
-.pill.lt{font-size:.82em}
+.pill.lt{font-size:.9em}
 .hearts{letter-spacing:.12em;color:#a8322a}
 .hearts::before{content:'신뢰도 ';letter-spacing:0;color:var(--ink);font-size:.9em}
 .hearts i{font-style:normal;opacity:.22}.hearts i.on{opacity:1}
@@ -97,13 +97,13 @@ b,strong{font-weight:600}
 @keyframes cut{from{transform:scale(2.4) rotate(-10deg);opacity:0}}
 .cutin span.bad{background:#444;box-shadow:none}
 
-#prompt{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);display:none;background:linear-gradient(#fdf1c8,#ecd790);border:2px solid var(--ink);padding:.45em 1.3em;font-weight:500;box-shadow:2px 4px 0 #000a;pointer-events:none;white-space:nowrap}
+#prompt{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);display:none;cursor:pointer;background:linear-gradient(#fdf1c8,#ecd790);border:2px solid var(--ink);padding:.45em 1.3em;font-weight:500;box-shadow:2px 4px 0 #000a;pointer-events:auto;white-space:nowrap}
 #prompt.on{display:block;animation:up .2s}
 #prompt b{font-family:var(--type);background:var(--ink);color:var(--paper);padding:0 .45em;border-radius:3px}
 /* ===== 감귤 조수: 노란 포스트잇 ===== */
 .gbtn{display:flex;align-items:center;gap:.4em}
 .gav{width:1.7em;height:1.7em;display:inline-block;vertical-align:middle}
-#gbub{position:absolute;left:3%;bottom:36%;width:33%;background:linear-gradient(#fff6ae,#ffe97a);border:none;padding:.9em .9em .8em 4.4em;box-shadow:3px 6px 18px #000b;display:none;z-index:14;color:var(--ink);pointer-events:auto;transform:rotate(-1.2deg)}
+#gbub{position:absolute;left:3%;bottom:36%;width:33%;background:linear-gradient(#fff6ae,#ffe97a);border:none;padding:.9em .9em .8em 4.4em;box-shadow:3px 6px 18px #000b;display:none;z-index:26;color:var(--ink);pointer-events:auto;transform:rotate(-1.2deg)}
 #gbub::before{content:'';position:absolute;left:50%;top:-.7em;width:5em;height:1.4em;margin-left:-2.5em;background:rgba(255,255,255,.5);box-shadow:0 1px 3px #0004;transform:rotate(2deg)}
 #gbub.on{display:block;animation:up .25s}
 #gbub .gav{position:absolute;left:.7em;top:.8em;width:3.1em;height:3.1em}
@@ -134,20 +134,20 @@ b,strong{font-weight:600}
 .fhead small{font-family:var(--type);color:var(--ink2)}
 .fcols{display:grid;grid-template-columns:1.7fr 1fr;gap:1.3em}
 .polas{display:grid;grid-template-columns:repeat(3,1fr);gap:.9em .8em}
-.pola{position:relative;background:#fdf8e8;padding:.4em .4em .55em;box-shadow:2px 4px 10px #0006;transform:rotate(var(--r,0deg));font-size:.74em}
+.pola{position:relative;background:#fdf8e8;padding:.4em .4em .55em;box-shadow:2px 4px 10px #0006;transform:rotate(var(--r,0deg));font-size:.88em}
 .pola::before{content:'';position:absolute;left:50%;top:-.6em;width:3.4em;height:1.1em;margin-left:-1.7em;background:rgba(240,222,140,.75);box-shadow:0 1px 2px #0003;transform:rotate(-3deg)}
 .pola .ph{height:3.3em;background:linear-gradient(135deg,#8aa07a,#5c7552);display:grid;place-items:center;font-size:2.3em;border:1px solid #0003}
 .pola .no{font-family:var(--type);font-size:.78em;color:var(--stamp);font-weight:500;margin:.35em 0 .1em}
 .pola b{display:block;line-height:1.3}
-.pola p{margin:.2em 0;font-size:.9em;line-height:1.4;color:#3c2f20}
-.pola small{font-family:var(--type);color:var(--ink2);font-size:.75em}
+.pola p{margin:.2em 0;font-size:1em;line-height:1.4;color:#3c2f20}
+.pola small{font-family:var(--type);color:var(--ink2);font-size:.85em}
 .pola.lock{background:transparent;border:2px dashed #7a5a22aa;box-shadow:none;display:grid;place-items:center;text-align:center;min-height:8.6em;color:#7a5a22}
 .pola.lock::before{display:none}
 .pola.lock .q{font-size:3em;line-height:1;font-weight:600;opacity:.55}
 .slip{background:#fbf5e0;border:1px solid #a98f5a;padding:.6em .8em;margin-bottom:.8em;box-shadow:1px 3px 6px #0004;font-size:.9em}
 .wrow{display:flex;justify-content:space-between;align-items:center;gap:.5em;padding:.4em 0;border-bottom:1px dotted #a98f5a}
 .wrow:last-child{border:none}
-.wrow span.nm{font-weight:600}.wrow small{display:block;color:var(--ink2);font-family:var(--type);font-size:.78em}
+.wrow span.nm{font-weight:600}.wrow small{display:block;color:var(--ink2);font-family:var(--type);font-size:.85em}
 .st{font-family:var(--type);font-weight:600;font-size:.78em;border:2px solid;padding:0 .5em;border-radius:3px;transform:rotate(-3deg);white-space:nowrap}
 .st.todo{color:#8a6a1a;border-color:#8a6a1a}.st.ing{color:#2a6ab0;border-color:#2a6ab0}.st.ok{color:#2a8a4a;border-color:#2a8a4a}
 
@@ -190,6 +190,81 @@ button.evc:hover{background:#fff2d8;transform:translateY(-2px)}
 .sbody b{font-size:1.1em}.sbody p{margin:.3em 0;line-height:1.5}
 .tip{background:#fff3c2;padding:.2em .5em;font-size:.88em;margin-top:.3em}
 .warn2{margin-top:.3em;font-size:.8em;color:#7a1f16}
+
+/* 사건 보드 */
+.bwrap{position:relative;width:94%;max-height:93%;display:flex;flex-direction:column;background:#4b3322;border:6px solid #2a1a0e;box-shadow:0 18px 50px #000d;padding:.8em 1em 1em}
+.bhead{display:flex;align-items:center;gap:.8em;margin-bottom:.6em;color:#f3e8cf;flex-wrap:wrap}
+.bhead h2{margin:0;font-size:1.3em;font-weight:600;color:#f4dca0}
+.bhead .bhelp{flex:1;font-size:.88em;color:#cdb98a;min-width:12em}
+.bmain{display:grid;grid-template-columns:1.7fr 1fr;gap:1em;min-height:0;overflow:auto}
+.cork{position:relative;background:radial-gradient(circle at 20% 10%,#c99a62,#a5733f);border:4px solid #6a4a2a;padding:1.4em .9em;box-shadow:inset 0 0 30px #0005;display:flex;align-items:center}
+.cork .bcards{width:100%}
+.cork svg{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
+.bcards{display:grid;grid-template-columns:repeat(5,1fr);gap:.9em .7em;position:relative;z-index:1}
+.bcard{position:relative;background:#fdf8e8;border:none;padding:.6em .45em .5em;box-shadow:2px 4px 8px #0007;transform:rotate(var(--r,0deg));text-align:center;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:.15em;font-size:.98em;line-height:1.35;min-height:9.6em;justify-content:center;transition:transform .12s,box-shadow .12s}
+.bcard::before{content:'';position:absolute;left:50%;top:-.45em;width:.9em;height:.9em;margin-left:-.45em;border-radius:50%;background:#c33;box-shadow:0 1px 2px #0008}
+.bcard .ic{font-size:2.3em}
+.bcard small{font-family:var(--type);color:var(--stamp)}
+.bcard.wit{background:#fff3c2}
+button.bcard:hover{transform:translateY(-3px) rotate(0)}
+.bcard.sel{outline:3px solid #2b6ab0;box-shadow:0 0 0 4px #7ac0ff88,2px 4px 8px #0007;transform:translateY(-4px) rotate(0)}
+.bcard.used{opacity:.62}
+.bcard.lock{background:transparent;border:2px dashed #6a4a2aaa;box-shadow:none;justify-content:center;color:#6a4a2a}
+.bcard.lock::before{display:none}.bcard.lock .q{font-size:2.2em;opacity:.5;font-weight:600}
+.bside{display:flex;flex-direction:column;gap:.6em;min-height:0;overflow:auto;padding-right:.2em}
+.bdetail{background:#fbf5e0;border:1px solid #a98f5a;padding:.6em .8em;font-size:.9em;line-height:1.55;min-height:7em;color:var(--ink)}
+.bdetail p{margin:.3em 0}.bdetail small{color:var(--ink2);font-family:var(--type)}
+.bside h3{margin:.2em 0 0;color:#f4dca0;font-size:.95em;font-weight:600}
+.conc{background:#f3e8cb;border-left:5px solid var(--stamp);padding:.4em .7em;margin-bottom:.4em;font-size:.88em;line-height:1.5;color:var(--ink)}
+.conc i{font-style:normal;font-family:var(--type);color:var(--stamp);font-size:.85em}
+.conc b{display:block}.conc p{margin:.2em 0 0}
+.bside .muted{color:#cdb98a}
+.bacc{position:absolute;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:5}
+.bacc.on{display:flex}
+.accbox{background:linear-gradient(#f6ecd0,#ecdcb0);border:1px solid #a98f5a;border-top:.5em solid var(--stamp);padding:1.2em 1.6em;width:min(40em,90%);display:flex;flex-direction:column;gap:.5em;color:var(--ink);box-shadow:0 12px 40px #000}
+.accbox h3{margin:.2em 0;font-size:1.25em;font-weight:600;font-family:var(--serif)}
+.accbox .btn{text-align:left;font-weight:500}
+
+.tc{display:none}body.touch .tc{display:inline}body.touch .kb{display:none}
+.bcard small{font-size:.9em}.bhead .bhelp{font-weight:400}
+/* 세로 화면(휴대폰·태블릿 세로): 화면 전체를 쓰고 패널을 한 열로 쌓는다 */
+@media (max-aspect-ratio:1/1){
+  body{align-items:stretch}
+  #game{width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;font-size:clamp(13px,3.6vw,19px)}
+  .hud{flex-wrap:wrap;gap:.3em;padding:.4em .6em}
+  .hud .right{flex-wrap:wrap;justify-content:flex-end;gap:.3em}
+  .hud .btn{padding:.3em .6em}
+  .hud .loc::before{content:''}
+  .bottom-bar{flex-direction:column;align-items:stretch;gap:.4em;padding:.5em .6em}
+  .bottom-bar .pill{white-space:normal}
+  .dlg{left:2%;right:2%;bottom:2%;padding:.9em 1em .8em 1em}
+  #gbub{width:92%;left:4%;bottom:45%}
+  .sbox{left:2%;right:2%;bottom:2%}
+  .sheet{width:96%!important;padding:1.2em 1em}
+  .folder{width:96%}.fcols,.res{grid-template-columns:1fr}
+  .polas{grid-template-columns:repeat(2,1fr)}
+  .cards{grid-template-columns:1fr}.egrid{grid-template-columns:1fr}
+  .bwrap{width:98%;max-height:97%;padding:.6em}
+  .bmain{grid-template-columns:1fr}
+  .bcards{grid-template-columns:repeat(3,1fr);gap:.8em .5em}
+  .bcard{min-height:8em}
+  .big{font-size:2.6em}.toast{max-width:92%}
+  .nick{flex-wrap:wrap;justify-content:center}
+  #prompt{bottom:20%}
+}
+
+#spots{position:absolute;left:50%;bottom:9.5%;transform:translateX(-50%);display:flex;gap:.5em;flex-wrap:wrap;justify-content:center;max-width:94%;pointer-events:auto;z-index:6}
+.spot{font:inherit;font-weight:500;font-size:.95em;background:#f6ecd2;color:#3a2616;border:1.5px solid #8a6840;border-radius:.5em;padding:.4em .8em;box-shadow:2px 3px 0 #0007;cursor:pointer}
+.spot:hover{background:#fff6dc}.spot.npc{background:#f6dcc4}.spot.done{opacity:.65}
+@media (max-aspect-ratio:1/1){#spots{bottom:12%}}
+
+.dateIn{font:inherit;padding:.25em .6em;border:1.5px solid var(--ink);border-radius:3px;background:#fffbea;color:var(--ink)}
+.cond{display:flex;flex-wrap:wrap;gap:.4em;margin:.2em 0 .6em}.cond span{background:#fffdf0;border:1px dashed var(--ink);border-radius:999px;padding:.1em .8em;font-size:.9em}
+.badges{display:flex;flex-wrap:wrap;gap:.3em;margin:.3em 0}.badges span{font-size:.8em;padding:.05em .6em;border-radius:999px;color:#fff;background:#6a6a6a}
+.badges .tmb{background:#5a6a8a}.badges .rnb{background:#3a7aa0}
+.walkt,.cluet{font-size:.88em;margin:.25em 0;color:var(--ink2)}.cluet{color:#8a2a1a}
+.rainbox{background:#e3f0f7;border:1.5px dashed #3a7aa0;padding:.5em .8em;margin:.6em 0;border-radius:4px;font-size:.92em}
+@media (max-aspect-ratio:1/1){.cards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -201,7 +276,7 @@ button.evc:hover{background:#fff2d8;transform:translateY(-2px)}
       <div class="seal">耽羅</div>
       <div class="kick">TAMRA DETECTIVE AGENCY · EST. 1926</div>
       <div class="big">탐라 수사국</div>
-      <div>제주 신화 추리 · 사건 제1호 「하준이의 숙제」</div>
+      <div>제주 신화 추리 · 사건 제1호 「사라진 해설사」</div>
       <div class="nick"><input id="nickIn" maxlength="10" placeholder="조사관 이름"><button class="btn red" onclick="beginGame()">사무소 문 열기</button></div>
       <div class="nick" style="margin-top:.3em"><button class="btn" id="btnCont" onclick="continueGame()" style="display:none">이어하기</button><button class="btn" onclick="openRecord()">내 기록</button></div>
       <div class="sub">게스트 기록은 이 브라우저에 저장됩니다 (로그인 기능은 추후 추가)</div>
@@ -209,18 +284,18 @@ button.evc:hover{background:#fff2d8;transform:translateY(-2px)}
   </section>
 
   <section id="mapUi" class="screen">
-    <div class="hud"><div class="loc">제주 현장 지도</div><div class="right"><span class="pill">증거 <b class="evN">0</b>/6</span><span class="pill hearts" id="heartsM"></span><button class="btn" onclick="openEvid()">📁 사건 파일</button><button class="btn" onclick="hint()"><span class="gbtn"><span class="gav"></span>감귤 조수</span></button></div></div>
-    <div class="bottom-bar"><span class="pill lt">드래그: 시점 회전 · 휠: 확대/축소 · 깃발: 이동</span><span class="pill lt"><i class="lg g"></i>자료 미확보<i class="lg b"></i>심문 차례<i class="lg ok"></i>완료 · <span id="progM"></span></span></div>
+    <div class="hud"><div class="loc">제주 현장 지도</div><div class="right"><span class="pill">단서 <b class="evN">0</b>/<span class="evT">10</span></span><span class="pill" id="heartsM"></span><button class="btn" onclick="openBoard()">🧩 사건 보드</button><button class="btn" onclick="openEvid()">📁 사건 파일</button><button class="btn" onclick="hint()"><span class="gbtn"><span class="gav"></span>감귤 조수</span></button></div></div>
+    <div class="bottom-bar"><span class="pill lt"><span class="kb">드래그: 시점 회전 · 휠: 확대/축소 · 깃발: 이동</span><span class="tc">드래그: 시점 회전 · 두 손가락: 확대/축소 · 깃발을 눌러 이동</span></span><span class="pill lt"><i class="lg g"></i>자료 미확보<i class="lg b"></i>심문 차례<i class="lg ok"></i>완료 · <span id="progM"></span></span></div>
   </section>
 
   <section id="sceneUi" class="screen">
-    <div class="hud"><div class="loc" id="sceneName"></div><div class="right"><span class="pill">증거 <b class="evN">0</b>/6</span><span class="pill hearts" id="heartsS"></span><button class="btn" onclick="openEvid()">📁 사건 파일</button><button class="btn" onclick="hint()"><span class="gbtn"><span class="gav"></span>감귤 조수</span></button></div></div>
-    <div class="bottom-bar"><button class="btn" onclick="goMap()">← 지도로</button><span class="pill lt">방향키/WASD 이동 · Space/E 조사 · H 힌트 · 클릭으로도 이동</span></div>
-    <div id="prompt"></div>
+    <div class="hud"><div class="loc" id="sceneName"></div><div class="right"><span class="pill">단서 <b class="evN">0</b>/<span class="evT">10</span></span><span class="pill" id="heartsS"></span><button class="btn" onclick="openBoard()">🧩 사건 보드</button><button class="btn" onclick="openEvid()">📁 사건 파일</button><button class="btn" onclick="hint()"><span class="gbtn"><span class="gav"></span>감귤 조수</span></button></div></div>
+    <div id="spots"></div>
+    <div class="bottom-bar"><button class="btn" onclick="goMap()">← 지도로</button><span class="pill lt">반짝이는 곳이나 인물을 눌러 조사 · 위 목록으로도 이동 · H 힌트</span></div>
   </section>
 
   <section id="examUi" class="screen">
-    <div class="hud"><div class="loc" id="exName"></div><div class="right"><span class="pill hearts" id="heartsE"></span><button class="btn" onclick="openEvid()">📁 사건 파일</button></div></div>
+    <div class="hud"><div class="loc" id="exName"></div><div class="right"><span class="pill" id="heartsE"></span><button class="btn" onclick="openEvid()">📁 사건 파일</button></div></div>
     <div class="sbox">
       <span class="who" id="exWho"></span>
       <div class="stmt" id="exTxt"></div>
@@ -229,9 +304,9 @@ button.evc:hover{background:#fff2d8;transform:translateY(-2px)}
         <div class="nav">
           <button class="btn" onclick="stepS(-1)">◀ 앞</button>
           <button class="btn" onclick="stepS(1)">뒤 ▶</button>
-          <button class="btn" onclick="pressS()">추궁한다</button>
-          <button class="btn red" onclick="openPresent()">증거 제시</button>
-          <button class="btn" onclick="leaveExam()">심문 종료</button>
+          <button class="btn" onclick="pressS()">되묻는다</button>
+          <button class="btn red" onclick="noteS()">📝 수첩에 적는다</button>
+          <button class="btn" onclick="leaveExam()">이야기 마치기</button>
         </div>
       </div>
     </div>
@@ -244,41 +319,47 @@ button.evc:hover{background:#fff2d8;transform:translateY(-2px)}
 
   <!-- 사건 파일 -->
   <div class="panel" id="pEvid"><div class="folder">
-    <div class="ftab">CASE No.001 · 하준이의 숙제</div>
+    <div class="ftab">CASE No.001 · 사라진 해설사</div>
     <div class="fbody">
       <div class="fhead"><h2>📁 사건 파일</h2><span class="stamp">극비</span></div>
       <div class="fcols">
         <div><h3>■ 증거물 <small id="evCnt"></small></h3><div class="polas" id="evidBody"></div></div>
         <div>
-          <div class="slip"><h3>■ 의뢰 메모</h3>의뢰인 <b>지아</b> · 조카 하준이의 방학 숙제.<br>설문대할망 이야기를 들려준 어르신들의 진술 중 <b>틀린 말</b>을 가려낼 것. 전하는 사람마다 다른 <b>이본</b>은 틀린 게 아님.</div>
-          <div class="slip"><h3>■ 증인 명단</h3><div id="witBody"></div></div>
+          <div class="slip"><h3>■ 의뢰 메모</h3>의뢰인 <b>한지아</b> · 아버지 한도현 해설사가 사흘 전 사라짐.<br>전시 도록이 누군가에 의해 <b>바뀐 정황</b>. 현장 증거와 증언을 모아 <b>누가·왜·어디</b>를 밝힐 것.</div>
+          <div class="slip"><h3>■ 만난 사람</h3><div id="witBody"></div></div>
         </div>
       </div>
       <p style="margin:.8em 0 0"><button class="btn dark" onclick="closeP('pEvid')">파일 덮기</button></p>
     </div>
   </div></div>
 
-  <div class="panel" id="pPresent"><div class="sheet"><h2>증거 제시 <small>이 진술과 어긋나는 증거는?</small></h2><div id="presBody"></div><p><button class="btn dark" onclick="closeP('pPresent')">취소</button></p></div></div>
 
+  <div class="panel" id="pBoard"><div class="bwrap">
+    <div class="bhead"><h2>🧩 사건 보드</h2><span class="pill">연결 <b id="bProg">0</b>/5</span><span class="bhelp">단서 카드 두 장을 차례로 눌러 붉은 실로 이어 보세요. 틀려도 벌점은 없어요.</span><button class="btn red" id="bAccBtn" onclick="startAccuse()" style="display:none">🔍 범인 지목하기</button><button class="btn" onclick="hint()"><span class="gbtn"><span class="gav"></span>힌트</span></button><button class="btn dark" style="color:#f3e8cf;border-color:#f3e8cf" onclick="closeP('pBoard')">닫기</button></div>
+    <div class="bmain">
+      <div class="cork" id="bCork"><svg id="bStr"></svg><div class="bcards" id="bCards"></div></div>
+      <div class="bside"><div class="bdetail" id="bDetail"></div><h3>알아낸 것</h3><div id="bConc"></div></div>
+    </div>
+    <div class="bacc" id="bAcc"></div>
+  </div></div>
   <div class="panel" id="pGoals"><div class="sheet" style="width:64%">
     <span class="stamp">의뢰 접수</span>
-    <h2 style="margin-top:.4em">사건 접수증 · 하준이의 숙제</h2>
-    <dl class="form"><dt>사건번호</dt><dd>탐라-001</dd><dt>의뢰인</dt><dd>지아 (조카 하준이의 방학 숙제)</dd><dt>의뢰 내용</dt><dd>설문대할망 이야기 속 틀린 말 확인</dd><dt>담당</dt><dd>조사관 · 조수 감귤</dd></dl>
+    <h2 style="margin-top:.4em">사건 접수증 · 사라진 해설사</h2>
+    <dl class="form"><dt>사건번호</dt><dd>탐라-001</dd><dt>의뢰인</dt><dd>한지아 (실종된 한도현 해설사의 딸)</dd><dt>의뢰 내용</dt><dd>실종 사건 · 전시 도록 변조 의혹</dd><dt>담당</dt><dd>조사관 · 조수 감귤</dd></dl>
     <h3>■ 수사 방침</h3>
-    <ol class="goals"><li>제주 곳곳에서 <b>증거</b>를 모아 사건 파일에 철한다.</li><li>어르신의 진술을 듣고, 증거와 어긋나는 <b>틀린 말</b>에 증거를 내민다.</li><li>전하는 사람마다 다른 <b>이본</b>은 틀린 게 아니다. 잘못 지적하면 신뢰도가 깎인다.</li></ol>
+    <ol class="goals"><li>제주 네 곳을 돌며 <b>증거</b>를 찾고, 만난 사람의 <b>증언</b>을 수첩에 적는다.</li><li><b>사건 보드</b>에서 단서 카드 두 장을 이어 숨은 사실을 푼다. 틀려도 벌점은 없다.</li><li>다 이어지면 <b>누가·왜·어디</b>를 지목해 사건을 끝낸다.</li></ol>
     <button class="btn red" onclick="closeP('pGoals');goMap()">수사 시작</button></div></div>
-  <div class="panel" id="pOver"><div class="sheet" style="width:55%;text-align:center"><span class="stamp">신뢰 상실</span><p style="margin-top:1em">어르신들이 더는 입을 열지 않습니다. 사건 파일을 다시 살펴보고 도전해 보세요.</p><button class="btn red" onclick="retry()">다시 도전</button></div></div>
   <div class="panel" id="pRes"><div class="sheet"><div class="res">
     <div>
       <span class="stamp">사건 종결</span>
       <h2 id="rTitle" style="margin-top:.4em"></h2>
-      <h3>■ 하준이의 발표 자료 · 바로잡은 설문대할망 이야기</h3>
+      <h3>■ 한 해설사의 노트 · 되찾은 설문대할망 이야기</h3>
       <ol class="facts" id="rFacts"></ol>
       <p class="muted lt" id="rMeta"></p><p class="muted lt" id="rSave"></p>
       <p><button class="btn red" onclick="openCourse()">🍊 감귤에게 여행 코스 받기</button> <button class="btn dark" onclick="toTitle()">타이틀로</button> <button class="btn dark" onclick="openRecord()">내 기록</button></p>
     </div>
     <div>
-      <h3>■ 하준이와 떠나는 제주 이야기 여행</h3>
+      <h3>■ 한 해설사가 걸었던 길을 따라</h3>
       <div class="grid4">
         <div class="tile" style="--r:-2deg;background:linear-gradient(160deg,#3d6a73,#1d3a40)">조천 관곶<small>다리 설화의 바닷가</small></div>
         <div class="tile" style="--r:1.5deg;background:linear-gradient(160deg,#4f6b49,#26391f)">물장오리오름<small>밑 없는 못</small></div>
