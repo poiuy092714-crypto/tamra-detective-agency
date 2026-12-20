@@ -9,25 +9,46 @@ const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-/* ===== 저장 서비스: 지금은 localStorage, 나중에 로그인·서버 저장으로 교체 ===== */
+/* ===== 계정·저장 서비스 =====
+   로그인 없이 쓰기(guest): 어디에도 기록을 남기지 않는다.
+   로그인하고 쓰기(user): 서버(server.py)의 JSON 파일에 저장한다. 브라우저에는 아무것도 저장하지 않는다. */
+const AUTH={mode:null,user:null,server:false}; // mode: 'guest' | 'user'
+async function api(method,path,body){
+  try{
+    const r=await fetch(path,{method,credentials:'same-origin',headers:body!==undefined?{'Content-Type':'application/json'}:{},body:body!==undefined?JSON.stringify(body):undefined});
+    const j=await r.json().catch(()=>({}));
+    return Object.assign({ok:r.ok,status:r.status},j);
+  }catch(e){return {ok:false,status:0,error:'network',message:'서버에 연결할 수 없어요.'}}
+}
 const SaveService={
-  key:'tamra_save_v4',
-  async load(){try{return JSON.parse(localStorage.getItem(this.key))}catch(e){return null}},
-  async save(d){try{localStorage.setItem(this.key,JSON.stringify(d));return true}catch(e){return false}}
+  _t:null,
+  async load(){if(AUTH.mode!=='user')return null;const r=await api('GET','/api/run');return r.ok&&r.run?{run:r.run}:null},
+  /* 풀던 사건(run)만 서버에 둔다. 단서를 얻거나 연결할 때마다 0.5초 모아서 한 번에 보낸다. */
+  async save(d){
+    if(AUTH.mode!=='user')return false;
+    const run=d&&d.run;if(!(run&&run.intro&&!run.solved))return true;
+    clearTimeout(this._t);this._t=setTimeout(()=>{api('PUT','/api/run',run).then(r=>{if(!r.ok&&r.status===401)authLost()})},500);
+    return true;
+  }
 };
+function authLost(){AUTH.mode=null;AUTH.user=null;toast('로그인이 풀렸어요. 다시 로그인해 주세요.');showGate('form')}
 
 /* ===== 소리 (간단한 합성음) ===== */
 let AC=null;
+/* 볼륨: 0~100 (기본 50 = 지금까지의 크기, 100 = 두 배). 이 브라우저에만 저장하는 설정이다. */
+const VOL=Object.assign({sfx:50,voice:50,bgm:50},(()=>{try{return JSON.parse(localStorage.getItem('tamra_vol'))||{}}catch(e){return {}}})());
+const vm=k=>Math.max(0,Math.min(100,+VOL[k]||0))/50;
 function sfx(type){
   try{
     AC=AC||new (window.AudioContext||window.webkitAudioContext)();
     const tone=(f,t0,d,v,ty)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.value=f;
-      g.gain.setValueAtTime(0,AC.currentTime+t0);g.gain.linearRampToValueAtTime(v,AC.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t0+d);
+      g.gain.setValueAtTime(0,AC.currentTime+t0);g.gain.linearRampToValueAtTime(Math.max(.0002,v*vm('sfx')),AC.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t0+d);
       o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+.05)};
     if(type==='bell'){tone(1318,0,1.2,.18);tone(1760,.12,1.4,.12)}
     if(type==='ding'){tone(880,0,.35,.15);tone(1320,.08,.45,.12)}
     if(type==='hit'){tone(110,0,.5,.3,'sawtooth');tone(660,.02,.3,.15,'square')}
     if(type==='bad'){tone(160,0,.45,.2,'triangle');tone(120,.12,.5,.2,'triangle')}
+    if(type==='stamp'){tone(90,0,.28,.3,'square');tone(220,.01,.12,.12,'triangle')}
     if(type==='ok'){tone(523,0,.3,.14);tone(659,.12,.3,.14);tone(784,.24,.5,.14)}
   }catch(e){}
 }
@@ -158,7 +179,7 @@ const C2_LOCS={
    cam:{pos:[0,2.5,10.5],look:[0,2.4,0]},
    hot:[{kind:'sign',p:[-3.2,0,3.4],t:'떠나는 길 설명판',d:'포구 곁 설명판에 영등할망이 제주를 떠날 때 우도 쪽으로 나간다는 이야기가 적혀 있다.',e:'E4',txt:'영등할망\n떠나는 길'},
         {kind:'float',p:[6,1.4,3.6],t:'흔들리는 배들',d:'바람에 배들이 삐걱거린다. 새벽 첫 배는 벌써 떠난 뒤다.'}]},
- haenyeo:{name:'해녀박물관 앞 바닷가',tpl:'youngsil',w:'hae',map:[11.2,-4.1],npc:[1.8,0,1.2],
+ haenyeo:{name:'해녀박물관 앞 바닷가',tpl:'youngsil',mood:'sea',w:'hae',map:[11.2,-4.1],npc:[1.8,0,1.2],
    cam:{pos:[0,2.7,10],look:[0,2,0]},
    hot:[{kind:'sign',p:[-4.8,0,3.4],t:'해녀 이야기 안내문',d:'바위 앞에 해녀의 물질과, 할망이 바다에 씨를 뿌린다는 이야기를 적은 안내문이 서 있다.',e:'E5',txt:'바다에 뿌린\n씨앗'},
         {kind:'float',p:[7,2.4,-3],t:'안개 낀 바다',d:'안개 너머로 파도 소리만 들린다. 숨비소리가 들리는 듯하다.'}]}
@@ -221,31 +242,51 @@ const C2_PH={E1:'#7a9ab0,#3f5a70',E2:'#8aa0a8,#4a6068',E2b:'#9a8a6a,#5a4a32',E3:
 const C1_EVIC={E1:'🧵',E2:'🧺',E2b:'⛰️',E3:'💧',E4:'🗿',E5:'🏔️',W1:'🎣',W2:'🧓',W3:'🧭',W4:'🌊'};
 const C1_PH={E1:'#a8794a,#6e4a2a',E2:'#7a9a5a,#4a6a3a',E2b:'#6f9a6a,#3f6a4a',E3:'#4a8aa0,#1f4a64',E4:'#8a8f94,#4a4f54',E5:'#9a7a5a,#5a4632',W1:'#6a8aa0,#2f4a5f',W2:'#8a9a6a,#46552f',W3:'#9a8aa8,#4d4258',W4:'#4a8a96,#1f4a55'};
 /* ===== 사건 목록: 사건별 데이터 묶음. useCase(id)가 전역(EV, LOCS 등)에 연결한다 ===== */
+
+/* 보드 카드 한 줄 요약(GIST)과 연결 결과의 시각 자료(VIS). 카드 속 핵심 사실만 짧게, 서로 비교할 수 있는 말로 적는다 */
+const C1_GIST={E1:'속옷에 명주 백 통, 한 통이 모자라 다리를 못 놓음',E2:'치마폭의 흙이 새어 오름이 됨',E2b:'오름의 수는 이본마다 다름',E3:'물장오리는 한라산 북쪽에 있는 밑 없는 못',E4:'오백장군 바위는 영실 기암 지대',E5:'한라산 봉우리가 산방산이 됨',
+ W1:'도록에는 "열 통이면 족했고 다리 완성"이라 적힘',W2:'마을 사람들이 도록 내용을 그대로 따라 말함',W3:'도록은 오백장군을 산방산 옆이라 적음, 원본은 바다 쪽에 맡김',W4:'교정쇄 원본 끝 장에 고친 사람의 서명 "민"'};
+const C1_VIS={
+ L1:{a:['📜','전승','명주 백 통 · 다리는 못 놓임'],b:['📕','도록','"열 통이면 족했다" · 다리 완성'],op:'≠',mark:'고쳐 쓴 흔적'},
+ L2:{a:['🧺','전승','치마폭 흙이 새어 오름이 됨'],b:['🗣️','마을 사람들','"삽으로 쌓았다" 따라 말함'],op:'➜',mark:'오류가 퍼지는 중'},
+ L3:{a:['📕','도록','물장오리 "남쪽" · 오름 수 하나로 단정'],b:['📜','전승','북쪽 · 오름 수는 이본마다 다름'],op:'≠',mark:'이본을 하나로 단정'},
+ L4:{a:['🗿','도록의 오류','오백장군이 "산방산 옆"'],b:['🌊','진짜 교정쇄 원본','바다 쪽 믿을 사람에게'],op:'➜',mark:'원본을 숨겼다'},
+ L5:{a:['✍️','원본 끝 장 서명','"민"'],b:['👔','도록 최종 승인','민 이사'],op:'=',mark:'고친 사람'}
+};
+const C2_GIST={E1:'음력 2월 초하루 복덕개 포구로 들어와 굿을 올림',E2:'영등할망이 머무는 2월의 거센 바람',E2b:'마을마다 맞이하는 날·제기·절차가 다름',E3:'굿 그릇은 마을 사람들이 대대로 아껴 쓰는 것',E4:'보름께 우도 쪽으로 나가며 바람을 일으킴',E5:'떠나기 전 바다에 소라·전복·미역 씨를 뿌림',
+ W1:'굿 사흘 전 밤 당집의 소라 제기 사라짐, 열쇠는 둘뿐',W2:'서 대표가 바람 부는 철 당집 앞을 서성이며 제기를 촬영',W3:'오늘 새벽 서 대표가 큰 나무 상자를 우도로 옮김',W4:'서 대표가 제기 사진으로 수집가와 값을 흥정'};
+const C2_VIS={
+ L1:{a:['🌬️','전승','초하루 · 포구에서 맞는 굿'],b:['🗝️','사건','굿 전날 밤 · 열쇠 가진 사람은 둘'],op:'➜',mark:'열쇠로 열었다'},
+ L2:{a:['💨','영등바람 철','당집 앞을 서성임'],b:['📸','서 대표','제기를 꺼내 사진 촬영'],op:'➜',mark:'미리 살폈다'},
+ L3:{a:['🐚','마을마다 다른 제기','절차·그릇이 서로 다름'],b:['🏺','굿 그릇','대대로 아껴 쓰는 것'],op:'=',mark:'단 하나뿐인 그릇'},
+ L4:{a:['⛵','영등할망의 출도','우도 쪽으로 나감'],b:['📦','나무 상자','새벽 첫 배로 우도 창고에'],op:'➜',mark:'우도로 갔다'},
+ L5:{a:['🌱','풍요의 상징','소라 · 전복 · 미역'],b:['💰','수집가 흥정','진짜는 팔고 모조품을 씀'],op:'➜',mark:'왜 가져갔나'}
+};
 const CASES={
  c1:{id:'c1',no:1,tag:'CASE 001',code:'탐라-001',title:'사라진 해설사',blurb:'전시 도록이 바뀌고, 해설사가 사라졌다.',
    client:'한지아 (실종된 한도현 해설사의 딸)',req:'실종 사건 · 전시 도록 변조 의혹',
    slip:'의뢰인 <b>한지아</b> · 아버지 한도현 해설사가 사흘 전 사라짐.<br>전시 도록이 누군가에 의해 <b>바뀐 정황</b>. 현장 증거와 증언을 모아 <b>누가·왜·어디</b>를 밝힐 것.',
    places:'제주 네 곳',resNote:'한 해설사의 노트 · 되찾은 설문대할망 이야기',resRoute:'한 해설사가 걸었던 길을 따라',
    topic:'한 선생 일',plead:'한 선생을 꼭 찾아 주시오.',keyHint:'한 선생님의 행적이 담긴 말',seek:'한 선생님을 본 사람일지도 몰라요!',
-   EV:C1_EV,LOCS:C1_LOCS,WIT:C1_WIT,LINKS:C1_LINKS,ACCUSE:C1_ACCUSE,FACTS:C1_FACTS,INTRO:C1_INTRO,OUTRO:C1_OUTRO,EVIC:C1_EVIC,PH:C1_PH},
+   route:['gwangot','mul','youngsil','sanbang'],courseTheme:'설문대할망 이야기 길',courseIntro:'도록이 바뀐 걸 알아챈 한 해설사의 발자취를 사건 순서대로 따라가는 코스야. 단서를 찾던 곳에 직접 서 보면 이야기가 훨씬 또렷해져!',GIST:C1_GIST,VIS:C1_VIS,EV:C1_EV,LOCS:C1_LOCS,WIT:C1_WIT,LINKS:C1_LINKS,ACCUSE:C1_ACCUSE,FACTS:C1_FACTS,INTRO:C1_INTRO,OUTRO:C1_OUTRO,EVIC:C1_EVIC,PH:C1_PH},
  c2:{id:'c2',no:2,tag:'CASE 002',code:'탐라-002',title:'영등할망의 소라',blurb:'굿을 사흘 앞두고, 마을의 소라 제기가 사라졌다. (초안)',
    client:'고은비 (귀덕 마을 영등굿 재현 행사 진행자)',req:'도난 사건 · 영등굿 소라 제기 분실',
    slip:'의뢰인 <b>고은비</b> · 마을 영등굿을 사흘 앞두고 당집의 <b>소라 제기</b>가 사라짐.<br>자물쇠는 멀쩡함. 현장 증거와 증언을 모아 <b>누가·왜·어디</b>를 밝힐 것.',
    places:'제주 네 곳',resNote:'영등할망 이야기 노트 · 되찾은 영등 이야기',resRoute:'영등할망이 걸어간 길을 따라',
    topic:'제기 일',plead:'제기를 꼭 찾아 주시오.',keyHint:'사라진 제기의 행방이 담긴 말',seek:'제기를 본 사람일지도 몰라요!',
-   EV:C2_EV,LOCS:C2_LOCS,WIT:C2_WIT,LINKS:C2_LINKS,ACCUSE:C2_ACCUSE,FACTS:C2_FACTS,INTRO:C2_INTRO,OUTRO:C2_OUTRO,EVIC:C2_EVIC,PH:C2_PH}
+   route:['bokdeok','udo','haenyeo'],courseTheme:'영등할망 바람 길',courseIntro:'영등할망을 맞는 포구에서 시작해, 떠나는 섬을 거쳐, 바다 사람들의 삶을 만나는 코스야. 사건 속 이야기를 따라 걸어 봐!',GIST:C2_GIST,VIS:C2_VIS,EV:C2_EV,LOCS:C2_LOCS,WIT:C2_WIT,LINKS:C2_LINKS,ACCUSE:C2_ACCUSE,FACTS:C2_FACTS,INTRO:C2_INTRO,OUTRO:C2_OUTRO,EVIC:C2_EVIC,PH:C2_PH}
 };
 /* 제3·4호는 자리만 잡아 둠 (업데이트 준비 중) */
 CASES.c3={id:'c3',no:3,tag:'CASE 003',title:'업데이트 준비 중',blurb:'새로운 사건이 곧 찾아옵니다.',soon:true};
 CASES.c4={id:'c4',no:4,tag:'CASE 004',title:'업데이트 준비 중',blurb:'새로운 사건이 곧 찾아옵니다.',soon:true};
 let CASE,EV,LOCS,WIT,LINKS,ACCUSE,FACTS,INTRO,OUTRO,EVIC,PH;
-let LOCNAME={},evLoc={};
+let LOCNAME={},evLoc={},CLOC={};
 var mapBuilt=false;
 function useCase(id){
   CASE=CASES[id]||CASES.c1;
   ({EV,LOCS,WIT,LINKS,ACCUSE,FACTS,INTRO,OUTRO,EVIC,PH}=CASE);
-  LOCNAME={};evLoc={};
-  Object.values(LOCS).forEach(l=>{l.hot.forEach(h=>{if(h.e){LOCNAME[h.e]=l.name;evLoc[h.e]=l.name}});LOCNAME[WIT[l.w].clue]=WIT[l.w].name});
+  LOCNAME={};evLoc={};CLOC={};
+  Object.values(LOCS).forEach(l=>{l.hot.forEach(h=>{if(h.e){LOCNAME[h.e]=l.name;evLoc[h.e]=l.name}});LOCNAME[WIT[l.w].clue]=WIT[l.w].name;CLOC[WIT[l.w].clue]=l.name;l.hot.forEach(h=>{if(h.e)CLOC[h.e]=l.name})});
   const set=(i,h)=>{const e=document.getElementById(i);if(e)e.innerHTML=h};
   const g=document.getElementById('game');if(g)g.style.setProperty('--ctag',`'${CASE.tag} ▸ '`);
   set('fTab',`CASE No.${String(CASE.no).padStart(3,'0')} · ${CASE.title}`);set('slipTxt',CASE.slip);
@@ -260,7 +301,7 @@ useCase('c1');
    상태
    ===================================================================== */
 let S,profile;
-function freshRun(id){return {caseId:id||(typeof CASE!=='undefined'&&CASE?CASE.id:'c1'),ev:[],links:[],hints:0,mistakes:0,hot:{},hl:{},heard:{},loc:null,solved:false,intro:false}}
+function freshRun(id){return {caseId:id||(typeof CASE!=='undefined'&&CASE?CASE.id:'c1'),ev:[],links:[],hints:0,mistakes:0,hot:{},hl:{},heard:{},loc:null,solved:false,intro:false,sec:0}}
 S=freshRun();profile={name:'',xp:0,cases:{}};
 function persist(){return SaveService.save({profile,run:S})}
 const ALL=()=>Object.keys(EV).length;
@@ -280,11 +321,152 @@ function blip(ch,who,n){
     const f=base*voicePitch(who)*(1+((code%7)-3)*.07);  // 글자마다 음이 살짝 달라짐
     const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
     o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.18,t+.045);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.06);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(Math.max(.0002,.035*vm('voice')),t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.06);
     o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.07);
   }catch(e){}
 }
-function toggleVoice(){VOICE_ON=!VOICE_ON;localStorage.setItem('tamra_voice',VOICE_ON?'on':'off');document.querySelectorAll('.vbtn').forEach(b=>b.textContent=VOICE_ON?'🔊 말소리 켜짐':'🔇 말소리 꺼짐');if(VOICE_ON)blip('가','감귤 조수',0)}
+function toggleVoice(){VOICE_ON=!VOICE_ON;localStorage.setItem('tamra_voice',VOICE_ON?'on':'off');renderSettings();if(VOICE_ON)blip('가','감귤 조수',0)}
+
+/* =====================================================================
+   배경음악(BGM): 파일 없이 브라우저가 직접 연주하는 잔잔한 곡. 장소마다 분위기가 다르다.
+   - 소리는 아주 작게(대화·심문 중에는 더 작게), 같은 화음이 천천히 돌아 지루하지 않게 한다.
+   - 장면이 바뀌면 이전 곡이 1.8초에 걸쳐 사라지고 새 곡이 들어온다.
+   ===================================================================== */
+let BGM_ON=localStorage.getItem('tamra_bgm')!=='off';
+const BASE_VOL=.34; // 배경음 전체 크기 (효과음·말소리보다 한참 작게)
+const MOODS={
+ /* 사무실·타이틀: 느린 재즈 느와르 */
+ noir:{bpm:68,root:50,swing:.22,bars:1,sc:[0,3,5,7,10],
+   prog:[[0,3,7,10,14],[5,8,12,15],[8,12,15,19],[7,11,14,17]],
+   pad:{w:'triangle',v:.018,att:.5,cut:900},bass:{p:['r',null,'t',null,'f',null,'t',null],w:'sine',v:.10,oct:-12},hat:.012,bell:{pr:.07,v:.03,oct:24},space:.3},
+ /* 지도: 호기심 가득한 가벼운 걸음 */
+ map:{bpm:98,root:48,bars:1,sc:[0,2,4,7,9],
+   prog:[[0,4,7,12],[9,12,16,19],[5,9,12,17],[7,11,14,19]],
+   pad:{w:'sine',v:.014,att:.3,cut:1400},arp:{p:[0,2,1,2,0,2,1,3],w:'triangle',v:.05,oct:24,dec:.22},bass:{p:['r',null,null,'f',null,null,'r',null],w:'triangle',v:.07,oct:-12},bell:{pr:.05,v:.025,oct:36},space:.25},
+ /* 바닷가: 잔잔한 파도와 하프 */
+ sea:{bpm:60,root:52,bars:1,sc:[0,2,4,7,9],
+   prog:[[0,4,7,11,14],[9,12,16,19],[5,9,12,16],[11,15,18,20]],
+   pad:{w:'sine',v:.022,att:1.4,cut:1200},arp:{p:[0,null,1,null,2,null,3,null],w:'sine',v:.05,oct:24,dec:.9},bass:{p:['r',null,null,null,null,null,null,null],w:'sine',v:.07,oct:-12,len:6},bell:{pr:.05,v:.02,oct:36},sea:true,space:.45},
+ /* 깊은 못: 낮은 울림과 물방울 */
+ deep:{bpm:52,root:45,bars:2,sc:[0,3,5,7,10],
+   prog:[[0,3,7,12],[1,5,8,13],[0,3,7,12],[8,12,15,19]],
+   pad:{w:'sine',v:.024,att:2.2,cut:700},bass:{p:['r',null,null,null,null,null,null,null],w:'sine',v:.09,oct:-12,len:14},drops:{pr:.14,v:.04},bell:{pr:.04,v:.025,oct:36},space:.65},
+ /* 높은 산: 넓은 화음과 먼 뿔피리 */
+ peak:{bpm:64,root:50,bars:2,sc:[0,2,4,7,9],
+   prog:[[0,4,7,12,16],[7,9,14,19],[9,12,16,19],[5,9,12,16]],
+   pad:{w:'sawtooth',v:.011,att:1.6,cut:650},bass:{p:['r',null,null,null,null,null,null,null],w:'sine',v:.08,oct:-12,len:12},mel:{pr:.1,v:.035,oct:12,w:'triangle',len:3},space:.5},
+ /* 굴사·포구: 맑은 통기타·행드럼 느낌 */
+ temple:{bpm:78,root:57,bars:1,sc:[0,3,5,7,10],
+   prog:[[0,3,7,12],[3,7,10,15],[10,14,17,22],[7,10,14,19]],
+   pad:{w:'sine',v:.012,att:.8,cut:1000},arp:{p:[0,1,2,1,3,2,1,2],w:'sine',v:.055,oct:12,dec:.5},bass:{p:['r',null,null,null,'f',null,null,null],w:'sine',v:.06,oct:-12},bell:{pr:.06,v:.025,oct:24},space:.5},
+ /* 증언 청취: 낮은 맥박과 긴장 */
+ inquiry:{bpm:76,root:50,bars:1,sc:[0,3,5,7,10],
+   prog:[[0,3,7,12],[8,12,15],[5,8,12],[7,11,14]],
+   pad:{w:'triangle',v:.011,att:.6,cut:600},bass:{p:['r',null,'r',null,'r',null,'r',null],w:'sine',v:.07,oct:-12,len:1},bell:{pr:.04,v:.022,oct:24},space:.35},
+ /* 사건 해결 */
+ result:{bpm:88,root:53,bars:1,sc:[0,2,4,7,9],
+   prog:[[0,4,7,12,16],[9,12,16],[5,9,12,17],[7,11,14]],
+   pad:{w:'triangle',v:.016,att:.4,cut:1500},arp:{p:[0,1,2,3,2,1,2,1],w:'triangle',v:.045,oct:24,dec:.3},bass:{p:['r',null,'f',null,'r',null,'f',null],w:'triangle',v:.07,oct:-12},bell:{pr:.08,v:.03,oct:36},space:.3}
+};
+const TPLMOOD={gwangot:'sea',mul:'deep',youngsil:'peak',sanbang:'temple'};
+const mf=m=>440*Math.pow(2,(m-69)/12);
+let BG=null; // {master,delay,run:{name,bus,...},step,next,timer,noise}
+function moodWanted(){
+  const r=$('pRes');if(r&&r.classList.contains('on'))return 'result';
+  if(typeof EX!=='undefined'&&EX)return 'inquiry';
+  if(!CUR)return 'noir';
+  if(CUR.id==='office')return 'noir';
+  if(CUR.id==='map')return 'map';
+  const L=LOCS[CUR.id];return L?(L.mood||TPLMOOD[L.tpl||CUR.id]||'map'):'map';
+}
+function bgmInit(){
+  if(BG)return;
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const master=AC.createGain();master.gain.value=0;
+  const comp=AC.createDynamicsCompressor();comp.threshold.value=-24;comp.ratio.value=4;
+  master.connect(comp);comp.connect(AC.destination);
+  const dl=AC.createDelay(1.5);dl.delayTime.value=.42;const fb=AC.createGain();fb.gain.value=.4;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;
+  dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(master);
+  const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  BG={master,delay:dl,run:null,step:0,next:0,noise:nb,timer:setInterval(bgmTick,90)};
+}
+function bgmEnter(name){
+  const m=MOODS[name],t=AC.currentTime;
+  if(BG.run){const o=BG.run;o.bus.gain.cancelScheduledValues(t);o.bus.gain.setTargetAtTime(0,t,.55);setTimeout(()=>{try{o.stop&&o.stop();o.bus.disconnect();o.send.disconnect()}catch(e){}},3500)}
+  const bus=AC.createGain();bus.gain.value=0;bus.gain.setTargetAtTime(1,t,.6);bus.connect(BG.master);
+  const send=AC.createGain();send.gain.value=m.space||.3;bus.connect(send);send.connect(BG.delay);
+  const run={name,m,bus,send,stop:null};
+  if(m.sea){ // 파도 소리: 느리게 오르내리는 부드러운 잡음
+    const s=AC.createBufferSource();s.buffer=BG.noise;s.loop=true;
+    const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=520;
+    const g=AC.createGain();g.gain.value=.012;
+    const l=AC.createOscillator();l.frequency.value=.09;const lg=AC.createGain();lg.gain.value=.01;l.connect(lg);lg.connect(g.gain);
+    s.connect(f);f.connect(g);g.connect(bus);s.start();l.start();
+    run.stop=()=>{try{s.stop();l.stop()}catch(e){}};
+  }
+  BG.run=run;BG.step=0;BG.next=t+.15;
+}
+function bnote(run,m,midi,t,dur,o){
+  const osc=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+  osc.type=o.w||'sine';osc.frequency.value=mf(midi);if(o.det)osc.detune.value=o.det;
+  f.type='lowpass';f.frequency.value=o.cut||3000;
+  const a=o.att||.01,v=o.v||.03;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);
+  g.gain.setTargetAtTime(0,t+Math.max(a,dur*(o.hold||.5)),o.rel||dur*.3);
+  osc.connect(f);f.connect(g);g.connect(run.bus);osc.start(t);osc.stop(t+dur*2.2+.3);
+}
+function bgmStep(run,step,t,sd){
+  const m=run.m,bars=m.bars||1,per=8*bars,ci=Math.floor(step/per)%m.prog.length,ch=m.prog[ci],ri=step%8;
+  const base=m.root,sw=(m.swing&&ri%2)?m.swing*sd:0;t+=sw;
+  if(step%per===0&&m.pad){const d=per*sd*1.08;ch.forEach((c,i)=>bnote(run,m,base+c,t,d,{w:m.pad.w,v:m.pad.v,att:m.pad.att,cut:m.pad.cut,det:(i%2?5:-5),hold:.75,rel:d*.18}))}
+  if(m.bass){const k=m.bass.p[ri];if(k){const off=k==='r'?ch[0]:k==='f'?ch[0]+7:k==='t'?(ch[1]||ch[0]):ch[0]+12;
+    bnote(run,m,base+off+(m.bass.oct||0),t,(m.bass.len||2)*sd,{w:m.bass.w,v:m.bass.v,att:.02,cut:500,hold:.7})}}
+  if(m.arp){const k=m.arp.p[ri];if(k!=null){bnote(run,m,base+ch[k%ch.length]+(m.arp.oct||12),t,m.arp.dec||.3,{w:m.arp.w,v:m.arp.v,att:.006,cut:2600,hold:.05,rel:(m.arp.dec||.3)*.45})}}
+  if(m.hat&&ri%2){const s=AC.createBufferSource();s.buffer=BG.noise;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=6500;const g=AC.createGain();
+    g.gain.setValueAtTime(m.hat,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(f);f.connect(g);g.connect(run.bus);s.start(t,Math.random(),.08)}
+  if(m.bell&&Math.random()<m.bell.pr){const n=m.sc[Math.floor(Math.random()*m.sc.length)];bnote(run,m,base+n+(m.bell.oct||24),t,2.2,{w:'sine',v:m.bell.v,att:.005,hold:.02,rel:.7})}
+  if(m.drops&&Math.random()<m.drops.pr){const n=m.sc[Math.floor(Math.random()*m.sc.length)];bnote(run,m,base+n+36,t,.6,{w:'sine',v:m.drops.v,att:.004,hold:.02,rel:.12})}
+  if(m.mel&&step%2===0&&Math.random()<m.mel.pr){const n=m.sc[Math.floor(Math.random()*m.sc.length)];bnote(run,m,base+n+(m.mel.oct||12),t,(m.mel.len||2)*sd*2,{w:m.mel.w,v:m.mel.v,att:.5,cut:1400,hold:.6,rel:1.2})}
+}
+function bgmTick(){
+  if(!BG||!BGM_ON||AC.state!=='running'){return}
+  const want=moodWanted();
+  if(!BG.run||BG.run.name!==want)bgmEnter(want);
+  const duck=(($('dlg')&&$('dlg').classList.contains('on'))||(typeof EX!=='undefined'&&EX))?.5:1;
+  BG.master.gain.setTargetAtTime(BASE_VOL*vm('bgm')*duck,AC.currentTime,.2);
+  const run=BG.run,sd=60/run.m.bpm/2;
+  if(BG.next<AC.currentTime-.5)BG.next=AC.currentTime+.05; // 탭이 멈췄다 돌아온 경우 따라잡지 않는다
+  while(BG.next<AC.currentTime+.4){bgmStep(run,BG.step,BG.next,sd);BG.step++;BG.next+=sd}
+}
+function bgmStart(){
+  if(!BGM_ON)return;
+  try{bgmInit();if(AC.state==='suspended')AC.resume()}catch(e){}
+}
+function toggleBgm(){
+  BGM_ON=!BGM_ON;localStorage.setItem('tamra_bgm',BGM_ON?'on':'off');
+  renderSettings();
+  if(BGM_ON)bgmStart();else if(BG){BG.master.gain.setTargetAtTime(0,AC.currentTime,.2);BG.run=null}
+}
+/* ===== 설정 창 (톱니바퀴): 말소리·배경음 켜기/끄기와 볼륨 ===== */
+const SETROWS=[['voice','💬 말소리','글자마다 나는 삑삑 소리'],['bgm','🎵 배경음','장소마다 바뀌는 배경 음악'],['sfx','🔔 효과음','벨·딩동 같은 짧은 소리']];
+function openSettings(){renderSettings();$('pSet').classList.add('on')}
+function renderSettings(){
+  const el=$('setBody');if(!el)return;
+  el.innerHTML=SETROWS.map(([k,t,d])=>{
+    const on=k==='voice'?VOICE_ON:k==='bgm'?BGM_ON:true,tog=k==='sfx'?'<span></span>':`<button class="btn tgl ${on?'':'off'}" onclick="${k==='voice'?'toggleVoice()':'toggleBgm()'}">${on?'켜짐':'꺼짐'}</button>`;
+    return `<div class="srow ${on?'':'dim'}"><div class="slab"><b>${t}</b><small>${d}</small></div>${tog}<input type="range" min="0" max="100" step="5" value="${VOL[k]}" aria-label="${t} 볼륨" oninput="setVol('${k}',this.value,false)" onchange="setVol('${k}',this.value,true)" ${on?'':'disabled'}><span class="sval" id="sv_${k}">${VOL[k]}%</span></div>`;
+  }).join('');
+}
+function setVol(k,v,commit){
+  VOL[k]=+v;const s=$('sv_'+k);if(s)s.textContent=VOL[k]+'%';
+  try{localStorage.setItem('tamra_vol',JSON.stringify(VOL))}catch(e){}
+  if(k==='bgm'&&BG&&AC)BG.master.gain.setTargetAtTime(BASE_VOL*vm('bgm'),AC.currentTime,.1);
+  if(k==='voice'&&commit)blip('가','감귤 조수',0);   // 놓았을 때 들어 보기
+  if(k==='sfx'&&commit)sfx('ding');
+}
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,bgmStart,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(BGM_ON||true)AC.resume()});
 
 /* =====================================================================
    3D 기반: 렌더러, 월드, 카메라 리그, 피킹
@@ -951,7 +1133,7 @@ function buildLoc(k){
 /* =====================================================================
    UI 헬퍼
    ===================================================================== */
-function showUi(ids){['title','mapUi','sceneUi','examUi'].forEach(i=>$(i).classList.toggle('on',ids.includes(i)))}
+function showUi(ids){['gate','title','mapUi','sceneUi','examUi'].forEach(i=>$(i).classList.toggle('on',ids.includes(i)))}
 function closeP(id){$(id).classList.remove('on')}
 function toast(t){const e=$('toast');e.innerHTML=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
 function updHud(){
@@ -988,18 +1170,23 @@ function runSeq(lines,done,world){
    게임 흐름
    ===================================================================== */
 function initTitle(){
+  STAMP_ANIM=true;CASE_PICKED=false;
   showWorld('office',true);showUi(['title']);renderCaseSel();
   const w=WORLDS.office;w.jia.visible=false;w.door.rotation.y=0;w.doorGlow.intensity=0;
   setCam(w,[-.9,1.75,-3.2],[0,1.4,1.5],true);
 }
 let selCase='c1';
+let STAMP_ANIM=false; // 처음 화면이 새로 보일 때만 도장이 "쾅" 찍히는 효과를 보여 준다 (카드를 고르느라 다시 그릴 때는 가만히)
 function renderCaseSel(){
   const el=$('caseSel');if(!el)return;
+  const pop=STAMP_ANIM&&Object.values(CASES).some(c=>profile.cases[c.id]);STAMP_ANIM=false;
+  if(pop)setTimeout(()=>sfx('stamp'),820);
   el.innerHTML=Object.values(CASES).map(c=>{const r=profile.cases[c.id],no='FILE No. '+String(c.no).padStart(3,'0');
-    if(c.soon)return `<button class="ccard soon" disabled data-tab="${c.tag}" aria-label="${c.tag} 업데이트 준비 중"><span class="clip"></span><span class="no">${no}</span><span class="red"></span><span class="red s"></span><span class="red"></span><span class="tape"><span>업데이트 준비 중</span></span></button>`;
-    return `<button class="ccard ${c.id===selCase?'on':''}" data-tab="${c.tag}" onclick="pickCase('${c.id}')"><span class="clip"></span><span class="no">${no}</span>${r?`<span class="st">해결 ${r.grade}</span>`:''}<b>${c.title}</b><i>${c.blurb}</i><span class="pick">▶ 이 사건을 맡는다</span></button>`}).join('');
+    if(c.soon)return `<button class="ccard soon" disabled aria-label="${c.tag} 업데이트 준비 중"><span class="in" data-tab="${c.tag}"><span class="clip"></span><span class="no">${no}</span><span class="red"></span><span class="red s"></span><span class="red"></span><span class="tape"><span>업데이트 준비 중</span></span></span></button>`;
+    return `<button class="ccard ${c.id===selCase?'on':''}" onclick="pickCase('${c.id}')" aria-pressed="${c.id===selCase}"><span class="in" data-tab="${c.tag}"><span class="clip"></span><span class="no">${no}</span>${r?`<span class="sstamp${pop?' pop':''}" role="img" aria-label="해결 완료, 등급 ${r.grade}"><span class="t">해결 완료!</span><span class="g">등급 ${r.grade}</span></span>`:''}<b>${c.title}</b><i>${c.blurb}</i><span class="pick">▶ 이 사건을 맡는다</span></span></button>`}).join('');
 }
-function pickCase(id){if(CASES[id].soon)return;selCase=id;renderCaseSel()}
+let CASE_PICKED=false; // 사건 카드를 직접 고르기 전에는 감귤이 인사하지 않는다
+function pickCase(id){if(CASES[id].soon)return;selCase=id;CASE_PICKED=true;renderCaseSel()}
 function beginGame(){
   profile.name=($('nickIn').value.trim()||'이름 없는 조사관');
   useCase(selCase);
@@ -1058,7 +1245,7 @@ function enter(k){
     const w=WORLDS[k];w.talk=false;w.follow=true;w.gam.visible=true;w.followCam(true);keys.clear();renderSpots(k);
     showWorld(k,true);showUi(['sceneUi']);$('sceneName').textContent=LOCS[k].name;updHud();closeDlg();
     if(!S.seen)S.seen={};
-    if(!S.seen[k]){S.seen[k]=true;gamSay('반짝이는 곳이나 인물을 눌러 조사해요. 아래 목록 버튼으로도 갈 수 있어요. 막히면 저(🍊)를 누르거나 H키를 눌러 주세요!',[{l:'알겠어',f:gamHide}],12000)}
+    if(!S.seen[k]&&!tipHiddenToday()){S.seen[k]=true;gamSay('반짝이는 곳이나 사람을 눌러 조사해요. 막히면 저(🍊)를 누르거나 H키를 눌러요!',[{l:'알겠어',f:gamHide},{l:'오늘은 더 보지 않기',f:hideTipToday}],12000)}
   });
 }
 function examine(k,i){
@@ -1099,35 +1286,40 @@ const Assistant={
     const board=$('pBoard').classList.contains('on');
     if(board){
       const open=LINKS.filter(l=>!S.links.includes(l.id));
-      if(!open.length){return {lv:3,text:'모든 단서가 이어졌어요! 위쪽의 "범인 지목하기" 버튼을 눌러요.'}}
+      if(!open.length){return {lv:3,text:'모든 단서가 이어졌어요! "범인 지목하기"를 눌러요.'}}
       const ready=open.filter(l=>S.ev.includes(l.a)&&S.ev.includes(l.b));
       if(!ready.length){const l=open[0],need=[l.a,l.b].filter(i=>!S.ev.includes(i))[0];const lv=bump('bn');
-        return {lv,text:lv===1?'이어 볼 수 있는 카드가 아직 모자라요. 가 보지 않은 곳이나 안 만난 분이 있을 거예요.':`'${LOCNAME[need]||'다른 곳'}'에서 얻을 수 있는 카드가 아직 없어요.`}}
+        return {lv,text:lv===1?'이어 볼 카드가 아직 모자라요. 안 가 본 곳이 있을 거예요.':`'${LOCNAME[need]||'다른 곳'}'에서 얻을 수 있는 카드가 아직 없어요.`}}
       const l=ready[0],lv=bump('b'+l.id);
-      if(lv===1)return {lv,text:'같은 이야기를 가리키는 카드끼리 이어져요. 증거 한 장과 증언 한 장이 짝인 경우가 많아요!'};
-      if(lv===2)return {lv,text:`'${EV[l.a].t}' 카드는 어떤 카드와 이어질까요? 같은 주제를 말하는 카드를 찾아 봐요.`};
+      if(lv===1)return {lv,text:'같은 이야기의 카드끼리 이어져요. 증거와 증언이 짝인 경우가 많아요!'};
+      if(lv===2)return {lv,text:`'${EV[l.a].t}' 카드와 같은 주제의 카드를 찾아 봐요.`};
       return {lv,text:`'${EV[l.a].t}' 카드와 '${EV[l.b].t}' 카드를 이어 보세요.`};
     }
     if(EX){
       const W=WIT[EX.w],ki=W.st.findIndex(s=>s.key);
-      if(S.ev.includes(W.clue))return {lv:3,text:'이분에게서 필요한 단서는 다 적었어요. 다른 곳으로 가 봐요!'};
+      if(S.ev.includes(W.clue))return {lv:3,text:'이분에게 필요한 단서는 다 적었어요. 다른 곳으로 가 봐요!'};
       const lv=bump('x'+EX.w);
-      if(lv===1)return {lv,text:`${CASE.keyHint}이 있어요. 진술을 넘기면서 되물어 보면 힌트가 나올 거예요.`};
+      if(lv===1)return {lv,text:`${CASE.keyHint}이 있어요. 진술을 넘기며 되물어 봐요.`};
       if(lv===2)return {lv,text:`${ki+1}번째 진술이 수상해요. ${CASE.keyHint}이에요.`};
       return {lv,text:`${ki+1}번째 진술을 '수첩에 적는다'로 기록해 보세요.`};
     }
     if(CUR&&LOCS[CUR.id]){
       const k=CUR.id,L=LOCS[k],miss=L.hot.filter(h=>h.e&&!S.ev.includes(h.e));
       if(miss.length){const lv=bump('s'+k);
-        return {lv,text:lv===1?'이곳에 아직 못 찾은 증거가 있는 것 같아요. 반짝이는 것을 살펴봐요!':`'${miss[0].t}'을(를) 살펴보면 좋을 것 같아요.`}}
-      if(!witDone(L.w)){bump('s'+k);return {lv:1,text:`이제 ${WIT[L.w].name}에게 말을 걸어 볼 차례예요. ${CASE.seek}`}}
+        return {lv,text:lv===1?'이곳에 못 찾은 증거가 있어요. 반짝이는 곳을 살펴봐요!':`'${miss[0].t}'을(를) 살펴보면 좋을 것 같아요.`}}
+      if(!witDone(L.w)){bump('s'+k);return {lv:1,text:`이제 ${WIT[L.w].name}에게 말을 걸어 봐요. ${CASE.seek}`}}
     }
     const missL=Object.values(LOCS).find(l=>l.hot.some(h=>h.e&&!S.ev.includes(h.e))||!witDone(l.w));
-    if(missL){const lv=bump('m');return {lv,text:lv===1?'아직 증거나 증언을 다 모으지 못한 곳이 있어요. 지도에서 빛나는 곳을 찾아봐요.':`${missL.name}에 아직 할 일이 남았어요.`}}
-    return {lv:1,text:S.links.length<LINKS.length?'단서가 다 모였어요! 위쪽 "사건 보드"에서 카드를 두 장씩 이어 봐요.':'거의 다 끝났어요! 사건 보드에서 범인을 지목해 봐요.'};
+    if(missL){const lv=bump('m');return {lv,text:lv===1?'아직 다 못 모은 곳이 있어요. 지도에서 빛나는 곳을 찾아봐요.':`${missL.name}에 아직 할 일이 남았어요.`}}
+    return {lv:1,text:S.links.length<LINKS.length?'단서가 다 모였어요! "사건 보드"에서 카드를 이어 봐요.':'거의 다 끝났어요! 사건 보드에서 범인을 지목해요.'};
   }
 };
 let gTimer,lastAct=Date.now(),wrongStreak=0;
+
+/* 공간 안내 "오늘은 더 보지 않기": 한국 시간(Asia/Seoul) 기준 날짜가 바뀔 때까지 장소 안내 말풍선을 띄우지 않는다 */
+function kstDay(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+function tipHiddenToday(){try{return localStorage.getItem('tamra_tipday')===kstDay()}catch(e){return false}}
+function hideTipToday(){try{localStorage.setItem('tamra_tipday',kstDay())}catch(e){}gamHide();toast('오늘은 공간 안내를 띄우지 않을게요. (한국 시간 자정까지)')}
 function gamSay(text,btns,ttl){
   $('gTxt').textContent=text;$('gBtns').innerHTML='';
   (btns||[]).forEach(b=>{const e=document.createElement('button');e.textContent=b.l;e.onclick=b.f;$('gBtns').appendChild(e)});
@@ -1145,7 +1337,7 @@ setInterval(()=>{
   if(!CUR||CUR.id==='office'||traveling||$('pRes').classList.contains('on')||$('pBoard').classList.contains('on'))return;
   if(profile.noNudge||Date.now()-lastAct<75000||$('gbub').classList.contains('on'))return;
   lastAct=Date.now();
-  gamSay(EX?'천천히 읽고 계시네요. 어려운 말이 있으면 "되묻는다"로 더 물어볼 수 있어요. 힌트가 필요하면 언제든 말씀해 주세요!':'잠깐 쉬어 가는 중이신가요? 천천히 해도 괜찮아요. 막히는 곳이 있다면 같이 찾아볼게요. 힌트가 필요하면 눌러 주세요!',[{l:'힌트 받기',f:hint},{l:'괜찮아',f:gamHide},{l:'이제 그만 알려 줘',f:()=>{profile.noNudge=true;persist();gamHide();toast('알림을 껐어요. 힌트는 감귤 버튼으로 언제든 받을 수 있어요.')}}]);
+  gamSay(EX?'천천히 읽고 계시네요. 모르는 말은 "되묻는다"로 물어봐요.':'잠깐 쉬는 중이신가요? 막히면 같이 찾아봐요. 힌트가 필요하면 눌러 주세요!',[{l:'힌트 받기',f:hint},{l:'괜찮아',f:gamHide},{l:'이제 그만 알려 줘',f:()=>{profile.noNudge=true;persist();gamHide();toast('알림을 껐어요. 힌트는 감귤 버튼으로 언제든 받을 수 있어요.')}}]);
 },3000);
 
 /* ===== 증언 청취 (3D 클로즈업): 진술을 넘겨 보다가 단서가 되는 말을 수첩에 적는다 ===== */
@@ -1163,7 +1355,7 @@ function startExam(w){
   $('exName').textContent='증언 청취 · '+WIT[w].name;$('exWho').textContent=WIT[w].name;
   showUi(['examUi']);updHud();renderStmt();
   if(!S.seenExam){S.seenExam=true;persist();
-    gamSay(CASE.keyHint+'을 골라 "수첩에 적는다"를 눌러요. 헷갈리면 "되묻는다"로 더 캐물어 봐요. 배경 이야기는 적지 않아도 괜찮아요!',[{l:'알겠어',f:gamHide}],16000)}
+    gamSay(CASE.keyHint+'을 골라 "수첩에 적는다"를 눌러요. 헷갈리면 "되묻는다"로 물어봐요.',[{l:'알겠어',f:gamHide}],16000)}
 }
 const keyTaken=w=>S.ev.includes(WIT[w].clue);
 let exFull='';
@@ -1196,7 +1388,7 @@ function noteS(){
 }
 function nudgeBoard(){
   if(S.links.length===0&&S.ev.length>=4&&!S.boardHint){S.boardHint=true;persist();
-    gamSay('단서가 꽤 모였어요! 위쪽 "사건 보드"에서 카드를 두 장씩 이어 볼까요?',[{l:'보드 열기',f:()=>{gamHide();openBoard()}},{l:'나중에',f:gamHide}],15000)}
+    gamSay('단서가 꽤 모였어요! "사건 보드"에서 카드를 이어 볼까요?',[{l:'보드 열기',f:()=>{gamHide();openBoard()}},{l:'나중에',f:gamHide}],15000)}
 }
 function leaveExam(){
   if(!EX)return;const W3=WORLDS[EX.k];clearInterval(etype);W3.talk=false;
@@ -1205,7 +1397,7 @@ function leaveExam(){
 }
 
 /* ===== 사건 보드: 단서 카드 두 장을 붉은 실로 이어 숨은 사실을 푼다 ===== */
-let BSEL=null,BDET=null,ACC=null;
+let BSEL=null,BDET=null,ACC=null,NEWL=null;
 function openBoard(){ACC=null;BSEL=null;renderBoard();$('pBoard').classList.add('on')}
 function linkedSet(){const u=new Set();S.links.forEach(id=>{const L=LINKS.find(l=>l.id===id);u.add(L.a);u.add(L.b)});return u}
 function renderBoard(){
@@ -1214,12 +1406,19 @@ function renderBoard(){
     const r=((i*53)%7-3)*.8;
     if(!S.ev.includes(id))return `<div class="bcard lock" style="--r:${r}deg"><div class="q">?</div><small>미확보</small></div>`;
     const e=EV[id],w=id[0]==='W';
-    return `<button class="bcard ${w?'wit':'ev'} ${used.has(id)?'used':''} ${BSEL===id?'sel':''}" data-id="${id}" style="--r:${r}deg" onclick="pickCard('${id}')"><span class="ic">${EVIC[id]}</span><b>${e.t}</b><small>${w?'증언':'증거'}</small></button>`;
+    return `<button class="bcard ${w?'wit':'ev'} ${used.has(id)?'used':''} ${BSEL===id?'sel':''}" data-id="${id}" style="--r:${r}deg" onclick="pickCard('${id}')"><span class="ic">${EVIC[id]}</span><b>${e.t}</b><span class="gist">${(CASE.GIST||{})[id]||''}</span><span class="loc">📍 ${CLOC[id]||''}</span><small>${w?'증언 카드':'증거 카드'}${used.has(id)?' · 연결됨':''}</small></button>`;
   }).join('');
   const d=BDET&&S.ev.includes(BDET)?EV[BDET]:null;
-  $('bDetail').innerHTML=d?`<b>${d.t}</b><p>${d.x}</p><small>출처: ${d.s}</small>`:'<p class="muted">카드를 누르면 내용이 여기에 보여요. 이어 볼 카드를 두 장 고르세요.</p>';
+  const pk=BDET&&!used.has(BDET)?(()=>{const L=LINKS.find(l=>l.a===BDET||l.b===BDET);if(!L)return '';const o=L.a===BDET?L.b:L.a;return `<div class="pk">💡 이 카드의 짝은 <b>${o[0]==='W'?'증언':'증거'} 카드</b> 중에 있어요.</div>`})():'';
+  $('bDetail').innerHTML=d?`<b>${d.t}</b><p>${d.x}</p><small>출처: ${d.s}</small>${pk}`:'<p class="muted">카드를 누르면 내용이 여기에 보여요. 이어 볼 카드를 두 장 고르세요.</p>';
   $('bProg').textContent=S.links.length;
-  $('bConc').innerHTML=S.links.length?S.links.map(id=>{const L=LINKS.find(l=>l.id===id);return `<div class="conc"><i>${L.tag}</i><b>${L.t}</b><p>${L.x}</p></div>`}).join(''):'<p class="muted">아직 이어진 단서가 없어요.</p>';
+  $('bConc').innerHTML=LINKS.map((L,i)=>{
+    if(!S.links.includes(L.id))return `<div class="note empty"><span class="nn">${i+1}</span>아직 풀리지 않은 단서 칸</div>`;
+    const v=(CASE.VIS||{})[L.id],nd=n=>`<div class="nd"><i>${n[0]}</i><small>${n[1]}</small><b>${n[2]}</b></div>`;
+    return `<div class="note ${NEWL===L.id?'fresh':''}" style="--r:${((i*37)%5-2)*.5}deg"><span class="pin"></span><span class="nn">${i+1}</span>
+      ${v?`<div class="nodes">${nd(v.a)}<div class="op">${v.op}</div>${nd(v.b)}</div><div class="mk"><span>${v.mark}</span></div>`:''}
+      <div class="tag">${L.tag}</div><p class="cn"><mark>${L.t}</mark></p>
+      <details><summary>자세히 보기</summary><p>${L.x}</p></details></div>`}).join('');
   $('bAccBtn').style.display=S.links.length>=LINKS.length&&!S.solved?'':'none';
   renderAcc();
   requestAnimationFrame(drawStrings);
@@ -1232,7 +1431,8 @@ function drawStrings(){
     const L=LINKS.find(l=>l.id===id),A=cork.querySelector(`[data-id="${L.a}"]`),B=cork.querySelector(`[data-id="${L.b}"]`);if(!A||!B)return;
     const a=A.getBoundingClientRect(),b=B.getBoundingClientRect();
     const x1=a.left-cr.left+a.width/2,y1=a.top-cr.top+10,x2=b.left-cr.left+b.width/2,y2=b.top-cr.top+10,my=Math.max(y1,y2)+34;
-    h+=`<path d="M${x1} ${y1} Q${(x1+x2)/2} ${my} ${x2} ${y2}" fill="none" stroke="#b32222" stroke-width="3" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="5" fill="#c33"/><circle cx="${x2}" cy="${y2}" r="5" fill="#c33"/>`;
+    const mx=(x1+x2)/2,mid=y1/4+my/2+y2/4,vv=(CASE.VIS||{})[id],lb=vv?vv.mark:L.tag,tw=lb.length*13+16;
+    h+=`<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#b32222" stroke-width="3" stroke-linecap="round"${NEWL===id?' class="drawn"':''}/><circle cx="${x1}" cy="${y1}" r="5" fill="#c33"/><circle cx="${x2}" cy="${y2}" r="5" fill="#c33"/><g class="stag"><rect x="${mx-tw/2}" y="${mid-11}" width="${tw}" height="22" rx="4" fill="#fff6c8" stroke="#b32222" stroke-width="1.5" transform="rotate(-2 ${mx} ${mid})"/><text x="${mx}" y="${mid+5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8a1f16" transform="rotate(-2 ${mx} ${mid})">${lb}</text></g>`;
   });
   svg.innerHTML=h;
 }
@@ -1247,10 +1447,10 @@ function tryLink(a,b){
   const L=LINKS.find(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a));
   BSEL=null;
   if(L&&!S.links.includes(L.id)){
-    S.links.push(L.id);persist();updHud();sfx('hit');cut('연결!');
+    S.links.push(L.id);NEWL=L.id;persist();updHud();sfx('hit');cut('연결!');
     renderBoard();
     setTimeout(()=>toast('🔗 '+L.t),950);
-    if(S.links.length>=LINKS.length)setTimeout(()=>gamSay('모든 단서가 이어졌어요! 위쪽의 "범인 지목하기" 버튼을 눌러요.',[{l:'알겠어',f:gamHide}],12000),1800);
+    if(S.links.length>=LINKS.length)setTimeout(()=>gamSay('모든 단서가 이어졌어요! "범인 지목하기"를 눌러요.',[{l:'알겠어',f:gamHide}],12000),1800);
   }else{
     S.mistakes++;persist();sfx('bad');renderBoard();
     toast('이 둘은 이어지지 않아요. 같은 이야기를 가리키는 카드끼리 이어 보세요.');
@@ -1294,16 +1494,149 @@ function showResult(grade,xp){
   $('rTitle').textContent={S:'완벽한 추리',A:'날카로운 추리',B:'사건 해결'}[grade];
   $('rFacts').innerHTML=FACTS.map(f=>`<li>${f}</li>`).join('');
   $('rMeta').textContent=`등급 ${grade} · 헛짚기 ${S.mistakes}회 · 힌트 ${S.hints}회 · 획득 경험치 ${xp}`;
-  persist().then(ok=>$('rSave').textContent=ok?'기록이 이 브라우저에 저장되었습니다.':'저장에 실패했습니다.');
+  if(AUTH.mode==='user'){$('rSave').textContent='기록을 저장하는 중…';saveCaseRecord(grade,xp).then(ok=>$('rSave').textContent=ok?'📒 내 기록에 저장했어요. (메인 화면 → 내 기록)':'기록 저장에 실패했어요. 로그인 상태와 서버를 확인해 주세요.')}
+  else $('rSave').textContent='로그인 없이 쓰는 중이라 기록을 남기지 않았어요.';
   AIS.busy=false;renderAIBox();
   $('pRes').classList.add('on');
 }
 function toTitle(){closeP('pRes');closeP('pRec');fadeTo(()=>{initTitle();$('btnCont').style.display=S.solved?'none':(S.intro?'':'none');if(S.intro&&!S.solved)$('btnCont').textContent='이어하기 · '+(CASES[S.caseId]||CASE).title})}
-function openRecord(){
-  const rows=Object.values(CASES).filter(k=>!k.soon).map(k=>{const c=profile.cases[k.id];
-    return `<p>사건 제${k.no}호 「${k.title}」 — ${c?`해결 · 등급 <b>${c.grade}</b> · 헛짚기 ${c.mistakes}회 · 힌트 ${c.hints}회 · ${c.date}`:'아직 해결하지 않았습니다.'}</p>`}).join('');
-  $('recBody').innerHTML=`<p><b>${profile.name||'이름 없는 조사관'}</b> 조사관 · 경험치 ${profile.xp}</p>${rows}<p class="muted lt">현재는 이 브라우저에만 저장됩니다. 로그인 기능이 생기면 기기와 상관없이 기록이 이어집니다.</p>`;
-  $('pRec').classList.add('on');
+/* ===== 기록 저장·불러오기 (로그인한 사람만) ===== */
+async function saveCaseRecord(grade,xp){
+  if(AUTH.mode!=='user')return false;
+  clearTimeout(SaveService._t);
+  const r=await api('POST','/api/records/cases',{caseId:CASE.id,caseTitle:CASE.title,grade,mistakes:S.mistakes,hints:S.hints,xp,minutes:Math.min(9999,Math.round((S.sec||0)/60)),clues:S.ev.slice(0,12),links:S.links.slice(0,10)});
+  if(r.ok)await api('DELETE','/api/run'); // 풀이가 끝났으니 "풀던 사건"은 비운다
+  return r.ok;
+}
+function saveCourseRec(source,course,words){
+  if(AUTH.mode!=='user')return;
+  if(!course&&!(words&&words.length))return;
+  const cut=(t,n)=>String(t==null?'':t).slice(0,n);
+  const body={caseId:CASE.id,caseTitle:CASE.title,source,
+    conditions:{days:+CP.days||1,who:CP.who,move:CP.move,walk:CP.walk,theme:CP.theme,tags:CP.tags.slice(0,6),start:CP.start||''},
+    course:course?{intro:cut(course.intro,120),
+      days:course.days.slice(0,3).map((d,i)=>({day:Math.min(3,+d.day||i+1),stops:d.stops.slice(0,4).map(s=>({id:s.id,name:cut(STOPS[s.id]?STOPS[s.id].n:s.id,30),why:cut(s.why,120)}))})),
+      notes:(course.notes||[]).slice(0,3).map(n=>cut(n,120))}:null,
+    words:(words||[]).slice(0,5).map(w=>({term:cut(w.term,20),meaning:w.meaning?cut(w.meaning,120):null}))};
+  api('POST','/api/records/courses',body).then(r=>toast(r.ok?'📒 내 기록에 이 코스를 저장했어요.':'기록 저장에 실패했어요.'));
+}
+async function loadProfile(){
+  profile={name:AUTH.user||'',xp:0,cases:{}};
+  const r=await api('GET','/api/records');
+  if(r.ok)(r.cases||[]).slice().reverse().forEach(c=>{const p=profile.cases[c.caseId];if(!p||c.xp>=p.xp)profile.cases[c.caseId]={grade:c.grade,xp:c.xp,mistakes:c.mistakes,hints:c.hints,date:(c.solvedAt||'').slice(0,10)}});
+  profile.xp=Object.values(profile.cases).reduce((a,c)=>a+c.xp,0);
+}
+
+/* ===== 처음 화면: 로그인 없이 쓰기 / 로그인하고 쓰기 ===== */
+function gateStep(s){
+  $('gChoose').style.display=s==='choose'?'':'none';$('gForm').style.display=s==='form'?'':'none';$('gErr').textContent='';
+  if(s==='form'){$('gPw').value='';setTimeout(()=>$('gId').focus(),50)}
+  if(s==='choose'){const ok=AUTH.server;$('gLoginBtn').disabled=!ok;$('gNote').textContent=ok?'':'지금은 로그인 서버가 꺼져 있어요. 터미널에서 python server.py 로 켜면 로그인할 수 있어요.'}
+}
+function showGate(s){showUi(['gate']);gateStep(s||'choose')}
+function chooseGuest(){AUTH.mode='guest';AUTH.user=null;profile={name:'',xp:0,cases:{}};S=freshRun();enterTitle()}
+async function submitAuth(kind){
+  const id=$('gId').value.trim().toLowerCase(),pw=$('gPw').value;
+  if(!id||!pw){$('gErr').textContent='아이디와 비밀번호를 입력해 주세요.';return}
+  $('gErr').textContent='확인하는 중…';
+  const r=await api('POST','/api/'+kind,{id,pw});
+  if(!r.ok){$('gErr').textContent=r.message||'처리하지 못했어요.';$('gPw').value='';return}
+  $('gPw').value='';AUTH.mode='user';AUTH.user=r.user;
+  await afterLogin();
+}
+async function afterLogin(){
+  await loadProfile();
+  const d=await SaveService.load();
+  S=freshRun();
+  if(d&&d.run){S=Object.assign(freshRun(d.run.caseId||'c1'),d.run);useCase(S.caseId);selCase=S.caseId}
+  enterTitle();
+}
+function enterTitle(){
+  initTitle();
+  $('nickIn').value=profile.name||'';
+  $('btnCont').style.display=S.intro&&!S.solved?'':'none';
+  if(S.intro&&!S.solved)$('btnCont').textContent='이어하기 · '+(CASES[S.caseId]||CASE).title;
+  updAuthBar();
+}
+function updAuthBar(){
+  const b=$('authBar');if(!b)return;
+  b.innerHTML=AUTH.mode==='user'
+    ?`👤 <b>${esc(AUTH.user)}</b> 님 · 기록이 내 계정에 저장돼요 <button class="lnk" onclick="logout()">로그아웃</button>`
+    :`👤 로그인 없이 쓰는 중 · 기록이 남지 않아요 <button class="lnk" onclick="showGate('form')">로그인하기</button>`;
+}
+async function logout(){
+  await api('POST','/api/logout');
+  AUTH.mode=null;AUTH.user=null;profile={name:'',xp:0,cases:{}};S=freshRun();
+  showGate('choose');
+}
+
+/* ===== 내 기록 화면 ===== */
+const REC={tab:'cases',list:null,detail:null,ask:null};
+const optLabel=(k,v)=>{const o=(COPT[k]||[]).find(x=>x[0]===String(v));return o?o[1]:String(v)};
+const fmtT=t=>String(t||'').replace('T',' ').slice(0,16);
+async function openRecord(){
+  $('pRec').classList.add('on');REC.detail=null;REC.ask=null;
+  if(AUTH.mode!=='user'){
+    $('recBody').innerHTML=`<p>로그인 없이 쓰는 중이라 <b>기록이 남지 않아요.</b></p><p class="muted">로그인하고 쓰면 해결한 사건과 받은 여행 코스가 내 계정에 저장되고, 여기서 다시 볼 수 있어요.</p><p><button class="btn red" onclick="closeP('pRec');showGate('form')">로그인하러 가기</button></p>`;
+    return;
+  }
+  $('recBody').innerHTML='<p class="muted">불러오는 중…</p>';
+  await reloadRecs();
+}
+async function reloadRecs(){
+  const r=await api('GET','/api/records');
+  if(!r.ok){if(r.status===401){authLost();closeP('pRec');return}$('recBody').innerHTML=`<p>${esc(r.message||'기록을 불러오지 못했어요.')}</p>`;return}
+  REC.list=r;renderRecList();
+}
+function renderRecList(){
+  const L=REC.list,rows=REC.tab==='cases'?L.cases:L.courses;
+  const tab=(k,t,n)=>`<button class="rtab ${REC.tab===k?'on':''}" onclick="REC.tab='${k}';REC.ask=null;renderRecList()">${t} <b>${n}</b></button>`;
+  const row=r=>{
+    const ask=REC.ask===r.id;
+    const title=REC.tab==='cases'
+      ?`<span class="gr g${esc(r.grade)}">${esc(r.grade)}</span><span class="rmain"><b>제${(CASES[r.caseId]||{}).no||'?'}호 「${esc(r.caseTitle)}」</b><small>${fmtT(r.solvedAt)} · 헛짚기 ${r.mistakes}회 · 힌트 ${r.hints}회 · 경험치 ${r.xp} · ${r.minutes}분</small></span>`
+      :`<span class="gr gc">🧭</span><span class="rmain"><b>「${esc(r.caseTitle)}」 뒤에 받은 코스</b><small>${fmtT(r.createdAt)} · ${r.source==='AI'?'AI 추천':'규칙 추천'} · ${r.dayCount}일 · 장소 ${r.stopCount}곳${r.wordCount?` · 단어 ${r.wordCount}개`:''}</small></span>`;
+    const btns=ask?`<span class="rask">정말 지울까요?</span><button class="btn red" onclick="delRec('${r.id}')">지우기</button><button class="btn" onclick="REC.ask=null;renderRecList()">취소</button>`
+      :`<button class="btn" onclick="openRec('${r.id}')">열어 보기</button><button class="btn" onclick="REC.ask='${r.id}';renderRecList()">지우기</button>`;
+    return `<li class="rrow">${title}<span class="rbtn">${btns}</span></li>`;
+  };
+  $('recBody').innerHTML=`<p><b>${esc(AUTH.user)}</b> 조사관 · 경험치 ${profile.xp}</p>
+  <div class="rtabs">${tab('cases','🗂️ 사건 풀이',L.cases.length)}${tab('courses','🧭 여행 코스',L.courses.length)}</div>
+  ${rows.length?`<ul class="rlist">${rows.map(row).join('')}</ul>`:`<p class="muted rempty">${REC.tab==='cases'?'아직 해결한 사건이 없어요. 사건을 끝까지 풀면 여기에 쌓여요.':'아직 받은 코스가 없어요. 결과 화면에서 추천을 받으면 여기에 쌓여요.'}</p>`}
+  <p class="muted lt">내 계정에 저장된 기록이에요. 지운 기록은 되돌릴 수 없어요. (사건 ${L.cases.length}/50 · 코스 ${L.courses.length}/30건, 넘치면 오래된 것부터 지워져요)</p>`;
+}
+async function delRec(id){
+  const r=await api('DELETE','/api/records/'+REC.tab+'/'+id);
+  REC.ask=null;toast(r.ok?'기록을 지웠어요.':(r.message||'지우지 못했어요.'));
+  if(REC.detail){REC.detail=null}
+  await reloadRecs();
+}
+async function openRec(id){
+  const r=await api('GET','/api/records/'+REC.tab+'/'+id);
+  if(!r.ok){toast(r.message||'기록을 열지 못했어요.');return}
+  REC.detail={kind:REC.tab,rec:r.record};renderRecDetail();
+}
+function renderRecDetail(){
+  const {kind,rec}=REC.detail,C=CASES[rec.caseId]||{},EVs=C.EV||{},nm=id=>(EVs[id]&&EVs[id].t)||id;
+  const back=`<p><button class="btn" onclick="REC.detail=null;REC.ask=null;renderRecList()">← 목록으로</button> <button class="btn" onclick="REC.ask='d';renderRecDetail()" ${REC.ask==='d'?'style="display:none"':''}>이 기록 지우기</button>${REC.ask==='d'?` <span class="rask">정말 지울까요? 되돌릴 수 없어요.</span> <button class="btn red" onclick="delRec('${rec.id}')">지우기</button> <button class="btn" onclick="REC.ask=null;renderRecDetail()">취소</button>`:''}</p>`;
+  let h='';
+  if(kind==='cases'){
+    const lk=(C.LINKS||[]);
+    h=`<h3>제${C.no||'?'}호 「${esc(rec.caseTitle)}」</h3><p class="muted">${fmtT(rec.solvedAt)} 해결</p>
+    <div class="rstat"><span class="gr g${esc(rec.grade)}">${esc(rec.grade)}</span><span>헛짚기 <b>${rec.mistakes}</b>회</span><span>힌트 <b>${rec.hints}</b>회</span><span>경험치 <b>${rec.xp}</b></span><span>걸린 시간 <b>${rec.minutes}</b>분</span></div>
+    <h4>모은 단서 ${rec.clues.length}장</h4><div class="rchips">${rec.clues.map(c=>`<span>${esc(nm(c))}</span>`).join('')||'<small>없음</small>'}</div>
+    <h4>이은 연결 (이은 순서)</h4><ol class="rlinks">${rec.links.map(id=>{const l=lk.find(x=>x.id===id);return `<li>${l?`${esc(nm(l.a))} <b>↔</b> ${esc(nm(l.b))}`:esc(id)}</li>`}).join('')||'<li><small>없음</small></li>'}</ol>`;
+  }else{
+    const c=rec.conditions||{};
+    h=`<h3>🧭 「${esc(rec.caseTitle)}」 뒤에 받은 코스</h3><p class="muted">${fmtT(rec.createdAt)} · ${rec.source==='AI'?'AI 추천':'규칙 추천'}</p>
+    <div class="rchips">${['days','who','move','walk','theme'].map(k=>`<span>${esc(optLabel(k,c[k]))}</span>`).join('')}${(c.tags||[]).map(t=>`<span>${esc(optLabel('tags',t))}</span>`).join('')}${c.start?`<span>📅 ${esc(c.start)}</span>`:''}</div>`;
+    if(rec.course){
+      h+=`<p><b>${esc(rec.course.intro)}</b></p>`+rec.course.days.map(d=>`<div class="rday"><b>DAY ${d.day}</b><ul>${d.stops.map(s=>`<li><b>${esc(s.name)}</b>${s.why?` — ${esc(s.why)}`:''}</li>`).join('')}</ul></div>`).join('')+(rec.course.notes||[]).map(n=>`<div class="warn2">⚠️ ${esc(n)}</div>`).join('');
+    }
+    if(rec.words&&rec.words.length)h+=`<h4>📖 낯선 단어</h4><dl class="rwords">${rec.words.map(w=>`<dt>${esc(w.term)}</dt><dd>${w.meaning?esc(w.meaning):'아직 뜻을 확인하지 못했어요.'}</dd>`).join('')}</dl>`;
+    h+=`<p class="muted lt">장소 정보는 참고용이에요. 가기 전에 공식 안내를 확인하세요.</p>`;
+  }
+  $('recBody').innerHTML=back+h;
 }
 
 /* ===== 감귤 아바타(UI용 SVG) ===== */
@@ -1338,26 +1671,35 @@ Object.assign(STOPS,{
  museum:{n:'국립제주박물관',r:'N',o:2.5,easy:1,tags:['myth','walk'],e:'🏛️',g:'#8a7a5a,#4a3f2a',wk:1,min:70,rain:'in',walkTxt:'실내 관람, 평지',say:'제주의 역사와 생활, 신앙 이야기를 실내에서 천천히 볼 수 있어. 비 오는 날 첫 번째 후보야!',tip:'비 오는 날이나 더운 낮에 쉬어 가기 좋아',alt:1},
  natural:{n:'제주민속자연사박물관',r:'N',o:2.6,easy:1,tags:['myth','nature'],e:'🐚',g:'#6a8a8a,#2f4a4a',wk:1,min:60,rain:'in',walkTxt:'실내 관람, 평지',say:'제주 사람들의 옛 살림과 자연 이야기가 한곳에 모여 있어. 설화 속 장면을 상상하기 좋아.',tip:'아이랑 가도 부담 없는 전시',alt:1}
 });
+Object.assign(STOPS,{
+ bokdeok:{n:'귀덕 복덕개 포구',r:'N',o:1.2,easy:1,tags:['sea','myth','photo'],e:'⚓',g:'#4a7f8f,#1f4a5a',wk:1,min:40,rain:'out',walkTxt:'포구 주변 평지, 짧게 걸어요',say:'영등할망이 들어온다고 전하는 포구야. 우리 두 번째 사건이 시작된 바닷가지!',tip:'바람이 센 날엔 방풍 외투가 필요해'},
+ haenyeo:{n:'제주해녀박물관',r:'N',o:5.5,easy:1,tags:['myth','sea','walk'],e:'🐚',g:'#4f7f8a,#274a55',wk:1,min:70,rain:'part',walkTxt:'전시관은 실내, 주변은 평지',say:'바다 밭을 일구던 해녀들의 삶과 영등굿 이야기를 만날 수 있어. 사건 속 단서들을 정리하기 좋아!',tip:'비 오는 날에도 전시관은 편하게 볼 수 있어'},
+ udo:{n:'우도',r:'N',o:6,easy:0,tags:['sea','photo','walk','myth'],e:'⛵',g:'#5a9aa8,#2a5a68',wk:2,min:180,rain:'out',walkTxt:'섬 안 이동 수단에 따라 걷는 양이 달라요 (배 시간 별도)',say:'영등할망이 제주를 떠나 향한다고 전하는 섬이야. 사건의 마지막 장면도 여기서 끝나!',warn:'배 운항 시간과 기상 상황을 출발 전에 꼭 확인하세요.',tip:'첫 배를 타면 시간이 넉넉해'}
+});
 const SRC_NOTE='프로토타입 샘플 정보 · 공식 확인 전';
-let CP={start:'',days:'2',who:'friend',move:'car',walk:'mid',tags:['myth']};
+let CP={start:'',days:'2',who:'friend',move:'car',walk:'mid',tags:['myth'],theme:'story'};
 const COPT={
  days:[['1','☀️ 당일'],['2','🌙 1박 2일'],['3','🌙🌙 2박 3일']],
  who:[['solo','🚶 혼자'],['friend','👫 친구·연인'],['kid','🧒 아이와 함께'],['parent','👪 부모님과'],['slow','🐢 이동이 불편한 가족과']],
  move:[['car','🚗 렌터카·자차'],['bus','🚌 버스'],['taxi','🚕 택시·투어']],
  walk:[['high','👟 많이 걸어도 좋아'],['mid','🙂 보통이면 돼'],['low','🪑 조금만 걸을래']],
+ theme:[['story','🕵️ 사건 따라가기 (추천)'],['free','🧭 내 취향대로']],
  tags:[['myth','📜 신화·이야기'],['nature','🌿 자연·숲'],['sea','🌊 바다·해안'],['photo','📷 풍경·사진'],['walk','👟 가벼운 산책']]
 };
-function openCourse(){renderCourseForm();$('courseOut').innerHTML='';$('pCourse').classList.add('on')}
+function openCourse(){renderCourseForm();$('courseOut').innerHTML='';document.querySelector('#pCourse .sheet').classList.remove('wide');$('pCourse').classList.add('on')}
 function renderCourseForm(){
-  const row=(k,t,multi)=>`<b>${t}</b><div class="chips">${COPT[k].map(([v,l])=>{const on=multi?CP.tags.includes(v):CP[k]===v;return `<button class="chip ${on?'on':''}" onclick="setC('${k}','${v}')">${l}</button>`}).join('')}</div>`;
-  $('courseForm').innerHTML=`<div class="say"><span class="gav"></span><p>사건 해결 고생했어! 🍊 이제 우리가 다녀온 곳, 진짜로 가 볼래? 여행 조건을 골라 주면 내가 맞춤 코스를 짜 줄게!</p></div>
-  <b>언제 가? <small class="muted">(안 정해도 돼)</small></b><div class="chips"><input type="date" id="cStart" class="dateIn" value="${CP.start}" onchange="CP.start=this.value"></div>
-  ${row('days','며칠 갈 거야?')}${row('who','누구랑 가?')}${row('move','어떻게 이동해?')}${row('walk','얼마나 걸을 수 있어?')}${row('tags','뭐가 끌려? (여러 개 OK)',true)}`;
+  const row=(k,t,multi)=>`<div class="crow"><b>${t}</b><div class="chips">${COPT[k].map(([v,l])=>{const on=multi?CP.tags.includes(v):CP[k]===v;return `<button class="chip ${on?'on':''}" onclick="setC('${k}','${v}')">${l}</button>`}).join('')}</div></div>`;
+  $('courseForm').innerHTML=`<div class="say"><span class="gav"></span><p>사건 해결 고생했어! 🍊 여행 조건을 골라 주면 맞춤 코스를 짜 줄게!</p></div>
+  <div class="crow"><b>테마</b><div class="chips">${COPT.theme.map(([v,l])=>`<button class="chip ${CP.theme===v?'on':''}" onclick="setC('theme','${v}')">${l}</button>`).join('')}</div></div>
+  <div class="cthm">${CP.theme==='story'?`🕵️ 「${CASE.title}」의 단서를 찾던 곳을 사건 순서대로 돌아요 · <b>${CASE.courseTheme}</b>`:'사건과 상관없이 고른 취향에 맞춰 짜요.'}</div>
+  <div class="crow"><b>출발일</b><div class="chips"><input type="date" id="cStart" class="dateIn" value="${CP.start}" onchange="CP.start=this.value"><small class="muted">안 정해도 돼</small></div></div>
+  ${row('days','일정')}${row('who','동행')}${row('move','이동')}${row('walk','걷기')}${CP.theme==='free'?row('tags','취향',true):''}`;
   document.querySelectorAll('#courseForm .gav').forEach(e=>e.innerHTML=GAV);
 }
 function setC(k,v){
   if(k==='tags'){const i=CP.tags.indexOf(v);if(i>=0){if(CP.tags.length>1)CP.tags.splice(i,1)}else CP.tags.push(v)}
   else{CP[k]=v;if(k==='who'&&v==='slow')CP.walk='low'}
+  if(k==='theme'&&CP.tags.length===0)CP.tags=['myth'];
   renderCourseForm();
 }
 function clueOf(id){
@@ -1376,18 +1718,19 @@ function seasonNote(d){
   return '일교차와 안개가 있을 수 있어요. 오름·산 쪽은 아침 날씨를 확인하고 가세요.';
 }
 function makeCourse(){
-  const n=+CP.days,slow=CP.who==='slow';
+  const n=+CP.days,slow=CP.who==='slow',story=CP.theme==='story',ROUTE=CASE.route||[];
   const maxWk=slow||CP.walk==='low'?1:(CP.who==='kid'||CP.who==='parent'||CP.walk==='mid')?2:3;
   const maxMin={low:240,mid:360,high:480}[slow?'low':CP.walk];
   const maxN=slow||CP.move==='bus'?2:CP.move==='taxi'?3:4;
-  const all=Object.entries(STOPS).filter(([,s])=>!s.alt).map(([id,s])=>({id,...s,sc:s.tags.filter(t=>CP.tags.includes(t)).length+(s.core?1.2:0)}));
+  const other=new Set(story?Object.values(CASES).filter(c=>c!==CASE&&c.route).flatMap(c=>c.route).filter(id=>!ROUTE.includes(id)):[]); // 사건 따라가기에서는 다른 사건 전용 장소를 섞지 않는다
+  const all=Object.entries(STOPS).filter(([id,s])=>!s.alt&&!other.has(id)).map(([id,s])=>({id,...s,sc:s.tags.filter(t=>CP.tags.includes(t)).length+(s.core?1.2:0)+(story&&CASE.route.includes(id)?5-CASE.route.indexOf(id)*.1:0)}));
   const pool=all.filter(s=>s.wk<=maxWk),skipped=all.filter(s=>s.wk>maxWk);
   const used=new Set();
   const pick=(region,cap)=>{
     const c=pool.filter(s=>!used.has(s.id)&&(region==='*'||s.r===region)).sort((a,b)=>b.sc-a.sc);
     const out=[];let t=0;
     for(const s of c){if(out.length>=cap)break;if(t+s.min+(out.length?30:0)>maxMin)continue;t+=s.min+(out.length?30:0);out.push(s)}
-    out.forEach(s=>used.add(s.id));return out.sort((a,b)=>a.r===b.r?a.o-b.o:a.r<b.r?-1:1);
+    out.forEach(s=>used.add(s.id));return out.sort((a,b)=>{if(a.r!==b.r)return a.r<b.r?-1:1;if(story){const x=ROUTE.indexOf(a.id),y=ROUTE.indexOf(b.id);if(x>=0&&y>=0)return x-y;if(x>=0)return -1;if(y>=0)return 1}return a.o-b.o});
   };
   const sum=r=>pool.filter(s=>s.r===r).reduce((a,s)=>a+s.sc,0);
   const plan=[];
@@ -1400,6 +1743,11 @@ function makeCourse(){
   const label=k=>COPT[k].find(x=>x[0]===CP[k])[1];
   let h=`<div class="say"><span class="gav"></span><p>짜잔! 🎉 ${whoTxt} 사건에서 만난 이야기 순서대로 돌아보면 더 재밌어.</p></div>
   <div class="cond">${CP.start?`<span>📅 ${CP.start}</span>`:''}<span>${label('days')}</span><span>${label('who')}</span><span>${label('move')}</span><span>${label('walk')}</span></div>`;
+  if(story){
+    const inPlan=new Set(plan.flat().map(s=>s.id));
+    const strip=ROUTE.map((id,i)=>{const s=STOPS[id],ok=inPlan.has(id);return `<span class="rt ${ok?'ok':'no'}">${i+1}. ${s.e} ${s.n}${ok?'':' <small>(이번엔 제외)</small>'}</span>`}).join('<span class="arr">➜</span>');
+    h+=`<div class="stbox"><b>🕵️ ${CASE.courseTheme} · 「${CASE.title}」 따라가기</b><p>${CASE.courseIntro}</p><div class="route">${strip}</div>${ROUTE.some(id=>!inPlan.has(id))?'<small class="muted">제외된 곳은 걷기 부담·일정·이동 수단 때문에 뺐어. 조건을 바꾸면 다시 들어올 수 있어!</small>':''}</div>`;
+  }
   const sn=seasonNote(CP.start);if(sn)h+=`<div class="warn2">🌦️ ${sn}</div>`;
   if(CP.move==='bus')h+=`<div class="warn2">🚌 버스는 노선과 배차 간격에 따라 이동이 오래 걸릴 수 있어서 하루 장소를 줄였어. 가기 전에 노선과 시간표를 꼭 확인해 줘.</div>`;
   const altPool=Object.entries(STOPS).filter(([,s])=>s.alt&&s.wk<=maxWk).map(([id,s])=>({id,...s}));
@@ -1409,11 +1757,11 @@ function makeCourse(){
     const vis=d.reduce((a,s)=>a+s.min,0),tm=vis+(d.length-1)*30,hh=Math.floor(tm/60),mm=tm%60;
     const outdoor=d.filter(s=>s.rain==='out');
     const alt=altPool.slice(0,2);
-    h+=`<div class="day2"><div class="dhead"><span class="dbadge">${n===1?'DAY':dayNames[i]}</span><b>${desc[reg]}</b><small class="muted">머무는 시간 약 ${hh?hh+'시간 ':''}${mm?mm+'분':''} (이동 시간 별도)</small></div>
+    h+=`<div class="day2"><div class="dhead"><span class="dbadge">${n===1?'DAY':dayNames[i]}</span><b>${story?CASE.courseTheme+' · ':''}${desc[reg]}</b><small class="muted">머무는 시간 약 ${hh?hh+'시간 ':''}${mm?mm+'분':''} (이동 시간 별도)</small></div>
     <div class="route">${d.map((s,j)=>`${j?'<span class="arr">➜</span>':''}<span class="rs">${s.e} ${s.n}</span>`).join('')}</div>
-    <div class="cards">${d.map((s,j)=>{const cl=clueOf(s.id),wb=WKB[s.wk];
+    <div class="cards">${d.map((s,j)=>{const cl=clueOf(s.id),wb=WKB[s.wk],si=story?ROUTE.indexOf(s.id):-1;
       return `<div class="scard"><div class="simg" style="background:linear-gradient(150deg,${s.g.split(',')[0]},${s.g.split(',')[1]})"><span class="num">${j+1}</span><span class="big-e">${s.e}</span><i>AI 이미지 자리</i></div><div class="sbody"><b>${s.n}</b>
-      <div class="badges"><span class="wkb" style="background:${wb[1]}">걷기 ${wb[0]}</span><span class="tmb">약 ${s.min}분</span>${s.rain==='in'?'<span class="rnb">☔ 실내</span>':s.rain==='part'?'<span class="rnb">☔ 일부 실내</span>':''}</div>
+      <div class="badges">${si>=0?`<span class="stp">🕵️ 사건 ${si+1}/${ROUTE.length}단계</span>`:''}<span class="wkb" style="background:${wb[1]}">걷기 ${wb[0]}</span><span class="tmb">약 ${s.min}분</span>${s.rain==='in'?'<span class="rnb">☔ 실내</span>':s.rain==='part'?'<span class="rnb">☔ 일부 실내</span>':''}</div>
       <p>${s.say}</p><div class="walkt">👟 ${s.walkTxt}</div>${cl?`<div class="cluet">🧩 사건 단서와 연결: ${cl.join(' · ')}</div>`:''}<div class="tip">💡 ${s.tip}</div>${s.warn?`<div class="warn2">⚠️ ${s.warn}</div>`:''}</div></div>`}).join('')}</div>
     ${outdoor.length&&alt.length?`<div class="rainbox">☔ <b>비 오는 날 대안</b> — ${outdoor.map(s=>s.n).join('·')} 대신 ${alt.map(s=>`${s.e} ${s.n}`).join(' 또는 ')}. 이동 거리는 지도 앱으로 확인해 줘.</div>`:''}</div>`;
   });
@@ -1421,7 +1769,8 @@ function makeCourse(){
   if(got<n)h+=`<div class="warn2">🐢 걷는 부담이 적은 장소가 아직 부족해서 ${got}일 코스만 만들었어. 남는 날은 숙소 근처에서 쉬거나, 장소 데이터가 늘어나면 다시 짜 줄게!</div>`;
   if(skipped.length)h+=`<div class="say"><span class="gav"></span><p>${skipped.map(s=>s.n).join('·')}은(는) 걷는 부담이 커서 이번엔 뺐어. 대신 이야기는 국립제주박물관이나 제주돌문화공원 전시관에서 편하게 만날 수 있어!</p></div>`;
   h+=`<p class="muted lt">※ ${SRC_NOTE}. 걷는 거리·소요 시간·운영 시간·입장 정보는 대략적인 값이고 바뀔 수 있으니 가기 전에 꼭 공식 안내를 확인해 줘. 지금은 규칙 기반 추천이고, 이후 AI 에이전트가 더 자유로운 조건을 반영할 예정이야.</p>`;
-  $('courseOut').innerHTML=h;
+  saveCourseRec('규칙',{intro:story?CASE.courseTheme+' · 「'+CASE.title+'」 따라가기':'맞춤 여행 코스',days:plan.map((d,i)=>({day:i+1,stops:d.map(s=>({id:s.id,why:s.say}))})).filter(d=>d.stops.length),notes:sn?[sn]:[]},[]);
+  $('courseOut').innerHTML=h;document.querySelector('#pCourse .sheet').classList.add('wide');
   document.querySelectorAll('#courseOut .gav').forEach(e=>e.innerHTML=GAV);
   $('courseOut').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -1462,6 +1811,7 @@ function buildAIRequest(tasks){
   return {schemaVersion:AICFG.schemaVersion||1,tasks,case:{id:CASE.id,title:CASE.title},
     words:tasks.includes('words')?findWords():[],clues:Object.values(EV).map(e=>e.t),
     conditions:{start:CP.start||'',days:+CP.days,who:CP.who,move:CP.move,walk:CP.walk,tags:CP.tags.slice()},
+    theme:CP.theme,storyRoute:CP.theme==='story'?(CASE.route||[]):[],
     allowedStops:Object.entries(STOPS).map(([id,s])=>({id,name:s.n,walk:s.wk,rain:s.rain}))};
 }
 /* 규칙 추천: 연결이 없거나 AI 답이 쓸 수 없을 때 대신 보여 준다 */
@@ -1502,6 +1852,8 @@ function validateAI(res,req){
       }
       days.push({day:d.day,stops});
     }
+    const route=(req.storyRoute||[]).filter(id=>ids.includes(id)&&req.allowedStops.find(a=>a.id===id).walk<=maxWk);
+    if(route.length&&!route.some(id=>seen.has(id)))return null; // 사건 따라가기인데 사건 장소를 하나도 안 넣었다
     out.course={intro:c.intro,days,notes:(Array.isArray(c.notes)?c.notes:[]).filter(n=>okTxt(n,80)).slice(0,3)};
   }
   if(okTxt(res.closing||'',40))out.closing=res.closing||'';
@@ -1533,7 +1885,8 @@ async function runAI(){
   const req=buildAIRequest(tasks);
   const ai=await callAI(req);
   AIS.busy=false;renderAIBox();
-  showAI(ai||ruleRecommend(req),!!ai);
+  const res=ai||ruleRecommend(req);
+  showAI(res,!!ai);saveCourseRec(ai?'AI':'규칙',res.course,res.words);
 }
 function showAI(r,fromAI){
   const lowNote=w=>w.confidence==='low'?' <small class="low">(확실하지 않아요. 확인해 보세요)</small>':'';
@@ -1551,11 +1904,47 @@ function showAI(r,fromAI){
   $('aiOut').innerHTML=h;
 }
 
+/* ===== 첫 화면: 사건 카드를 고른 뒤부터 감귤 조수가 무작위로 인사한다 (규칙 대사. 말소리도 함께 난다) ===== */
+const GREET=['오늘은 어떤 사건을 맡게 될까?','안녕하세요, 탐정님!','저는 감귤 조수예요.','필요하신 일이 있으면 맡겨 주세요.',
+  '사건 파일을 천천히 골라 보세요.','단서는 꼼꼼하게, 추리는 차분하게!','오늘도 같이 힘내 봐요, 탐정님!','막히면 언제든 저를 불러 주세요.'];
+let greetLast=-1,greetNext=0,greetHideAt=0,greetTyper=null;
+function greetStop(){clearInterval(greetTyper);greetTyper=null;$('greet').classList.remove('on')}
+function greetShow(){
+  const o=WORLDS.office;if(!o||!o.gam)return;
+  let i;do{i=Math.floor(Math.random()*GREET.length)}while(i===greetLast&&GREET.length>1);greetLast=i;
+  const text=GREET[i],el=$('greet'),tx=$('greetTxt');
+  tx.innerHTML=`<span class="typed"></span><span class="rest">${esc(text)}</span>`;
+  el.style.left='0px';el.style.bottom='0px';el.classList.add('on');
+  // 감귤 머리 위에 말풍선을 놓는다 (카메라 기준으로 화면 위치를 계산)
+  const cv=renderer.domElement.getBoundingClientRect(),par=el.offsetParent.getBoundingClientRect();
+  const v=o.gam.position.clone();v.y+=o.gam.scale.y*.9;v.project(o.cam);
+  const x=cv.left-par.left+(v.x*.5+.5)*cv.width,y=cv.top-par.top+(-v.y*.5+.5)*cv.height;
+  const w=el.offsetWidth,left=Math.max(10,Math.min(x-26,par.width-w-10));
+  el.style.left=left+'px';el.style.bottom=Math.max(8,par.height-y+8)+'px';el.style.setProperty('--tail',Math.max(20,Math.min(x-left,w-20))+'px');
+  let n=0;const typed=tx.querySelector('.typed'),rest=tx.querySelector('.rest');
+  clearInterval(greetTyper);
+  greetTyper=setInterval(()=>{n++;typed.textContent=text.slice(0,n);rest.textContent=text.slice(n);blip(text[n-1],'감귤 조수',n);if(n>=text.length){clearInterval(greetTyper);greetTyper=null}},55);
+  greetHideAt=Date.now()+text.length*55+3200;
+}
+setInterval(()=>{
+  const el=$('greet'),now=Date.now();
+  const on=$('title').classList.contains('on')&&CASE_PICKED&&!document.querySelector('.panel.on')&&!document.hidden&&CUR===WORLDS.office;
+  if(!on){if(el.classList.contains('on'))greetStop();greetNext=now+1500;return}
+  if(el.classList.contains('on')){if(now>greetHideAt){greetStop();greetNext=now+2500+Math.random()*2500}return}
+  if(now>=greetNext)greetShow();
+},400);
+
 /* ===== 시작 ===== */
 buildOffice();buildMap();mapBuilt=true;
 WORLDS.office.onPick=null;
 initTitle();
-SaveService.load().then(d=>{if(d&&d.profile){profile=d.profile;if(d.run){S=Object.assign(freshRun(d.run.caseId||'c1'),d.run);useCase(S.caseId);selCase=S.caseId}renderCaseSel();$('nickIn').value=profile.name||'';$('btnCont').style.display=d.run&&d.run.intro&&!d.run.solved?'':'none'}});
+try{localStorage.removeItem('tamra_save_v4')}catch(e){} // 예전 버전이 브라우저에 남긴 기록은 정리한다 (이제 기록은 서버에만)
+showUi(['gate']);gateStep('choose');
+(async()=>{ // 서버가 켜져 있고 로그인이 남아 있으면 바로 이어서, 아니면 선택 화면
+  const r=await api('GET','/api/me');AUTH.server=r.ok&&('user' in r);
+  if(AUTH.server&&r.user){AUTH.mode='user';AUTH.user=r.user;await afterLogin()}else gateStep('choose');
+})();
+setInterval(()=>{if(S&&S.intro&&!S.solved&&!document.hidden)S.sec=(S.sec||0)+1},1000); // 걸린 시간(초)
 requestAnimationFrame(loop);
 resize();
 
