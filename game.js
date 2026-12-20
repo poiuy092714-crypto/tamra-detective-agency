@@ -267,6 +267,25 @@ const ALL=()=>Object.keys(EV).length;
 function hasF(){return true}
 function witDone(w){return S.ev.includes(WIT[w].clue)}
 
+/* ===== 말소리: 동물의 숲처럼 글자마다 짧고 높은 "삑삑" 소리 (작은 볼륨, 사람마다 높낮이가 다름) ===== */
+let VOICE_ON=localStorage.getItem('tamra_voice')!=='off';
+function voicePitch(who){let h=0;for(const c of String(who||''))h=(h*31+c.charCodeAt(0))%997;return 1+(h%100)/100*.7} // 사람마다 고정된 목소리 높낮이 (1.0~1.7배)
+function blip(ch,who,n){
+  if(!VOICE_ON||!ch||/[\s.,!?…~"'“”()·\-—]/.test(ch))return;
+  if(n%2)return;                       // 두 글자에 한 번만 → 빠르게 재잘거리는 느낌
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    const base=who==='감귤 조수'?620:300,code=ch.charCodeAt(0);
+    const f=base*voicePitch(who)*(1+((code%7)-3)*.07);  // 글자마다 음이 살짝 달라짐
+    const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+    o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.18,t+.045);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.06);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.07);
+  }catch(e){}
+}
+function toggleVoice(){VOICE_ON=!VOICE_ON;localStorage.setItem('tamra_voice',VOICE_ON?'on':'off');document.querySelectorAll('.vbtn').forEach(b=>b.textContent=VOICE_ON?'🔊 말소리 켜짐':'🔇 말소리 꺼짐');if(VOICE_ON)blip('가','감귤 조수',0)}
+
 /* =====================================================================
    3D 기반: 렌더러, 월드, 카메라 리그, 피킹
    ===================================================================== */
@@ -951,7 +970,7 @@ function finishTyping(){if(typer){clearInterval(typer);typer=null;if(typeEl)type
 function say(who,text,src,choices,me){
   const d=$('dlg');d.classList.add('on');const wh=$('dWho');wh.textContent=who;wh.className='who'+(me?' me':'')+(who==='감귤 조수'?' gam':'');$('dSrc').textContent=src?'출처: '+src:'';
   const el=$('dTxt');el.textContent='';let i=0;clearInterval(typer);typeFull=text;typeEl=el;
-  typer=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(typer);typer=null}},20);
+  typer=setInterval(()=>{el.textContent=text.slice(0,++i);blip(text[i-1],who,i);if(i>=text.length){clearInterval(typer);typer=null}},34);
   $('dCh').innerHTML='';
   (choices||[]).forEach(c=>{const b=document.createElement('button');b.textContent=c.l;b.onclick=c.f;$('dCh').appendChild(b)});
 }
@@ -976,9 +995,9 @@ function initTitle(){
 let selCase='c1';
 function renderCaseSel(){
   const el=$('caseSel');if(!el)return;
-  el.innerHTML=Object.values(CASES).map(c=>{const r=profile.cases[c.id];
-    if(c.soon)return `<button class="ccard soon" disabled><small>${c.tag}</small><b>🔒 ${c.title}</b><i>${c.blurb}</i></button>`;
-    return `<button class="ccard ${c.id===selCase?'on':''}" onclick="pickCase('${c.id}')"><small>${c.tag}${r?' · 해결 '+r.grade:''}</small><b>${c.title}</b><i>${c.blurb}</i></button>`}).join('');
+  el.innerHTML=Object.values(CASES).map(c=>{const r=profile.cases[c.id],no='FILE No. '+String(c.no).padStart(3,'0');
+    if(c.soon)return `<button class="ccard soon" disabled data-tab="${c.tag}" aria-label="${c.tag} 업데이트 준비 중"><span class="clip"></span><span class="no">${no}</span><span class="red"></span><span class="red s"></span><span class="red"></span><span class="tape"><span>업데이트 준비 중</span></span></button>`;
+    return `<button class="ccard ${c.id===selCase?'on':''}" data-tab="${c.tag}" onclick="pickCase('${c.id}')"><span class="clip"></span><span class="no">${no}</span>${r?`<span class="st">해결 ${r.grade}</span>`:''}<b>${c.title}</b><i>${c.blurb}</i><span class="pick">▶ 이 사건을 맡는다</span></button>`}).join('');
 }
 function pickCase(id){if(CASES[id].soon)return;selCase=id;renderCaseSel()}
 function beginGame(){
@@ -1155,7 +1174,7 @@ function finishExTyping(){
 function typeTxt(text,cls){
   const el=$('exTxt');el.className='stmt '+(cls||'');el.textContent='';let i=0;clearInterval(etype);exFull=text;
   const W3=WORLDS[EX.k];W3.talk=true;
-  etype=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(etype);etype=null;W3.talk=false}},18);
+  const spk=WIT[EX.w].name;etype=setInterval(()=>{el.textContent=text.slice(0,++i);blip(text[i-1],spk,i);if(i>=text.length){clearInterval(etype);etype=null;W3.talk=false}},30);
 }
 function renderStmt(){
   const W=WIT[EX.w],s=W.st[EX.i];

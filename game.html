@@ -271,11 +271,31 @@ button.bcard:hover{transform:translateY(-3px) rotate(0)}
 .rainbox{background:#e3f0f7;border:1.5px dashed #3a7aa0;padding:.5em .8em;margin:.6em 0;border-radius:4px;font-size:.92em}
 @media (max-aspect-ratio:1/1){.cards{grid-template-columns:1fr}}
 
-.csel{display:flex;gap:.7em;margin:.5em 0 .2em;pointer-events:auto;flex-wrap:wrap;justify-content:center}
-.ccard{font:inherit;text-align:left;width:12.5em;background:linear-gradient(#f6ecd0,#e6d6a8);color:var(--ink);border:2px solid var(--ink);border-radius:3px;padding:.5em .8em;box-shadow:2px 3px 0 #0007;cursor:pointer;display:flex;flex-direction:column;gap:.1em;opacity:.8}
-.ccard.soon{opacity:.55;cursor:default;filter:grayscale(.6);border-style:dashed}
-.ccard.on{opacity:1;outline:3px solid #c9a64e;transform:rotate(-.6deg)}
-.ccard small{font-family:var(--type);color:#8a2a1a;font-weight:600}.ccard b{font-size:1.1em;font-weight:600}.ccard i{font-style:normal;font-size:.85em;color:var(--ink2)}
+.csel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.1em .8em;margin:1.1em 0 .4em;pointer-events:auto;width:min(60em,94vw);align-items:end}
+@media (max-width:900px),(max-aspect-ratio:1/1){.csel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 사건 파일 폴더 */
+.ccard{--fc:#d8b878;--fc2:#c4a05e;position:relative;font:inherit;text-align:left;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:.25em;min-height:9.6em;
+  background:linear-gradient(168deg,var(--fc),var(--fc2));border:1.5px solid #5a4126;border-radius:2px 8px 4px 4px;padding:1.5em .85em .8em;margin-top:.9em;
+  box-shadow:0 1px 0 #fff4 inset,3px 5px 0 #0008;transition:transform .15s,box-shadow .15s}
+.ccard::before{content:attr(data-tab);position:absolute;left:-1.5px;top:-1.05em;height:1.05em;min-width:6.4em;padding:0 .7em;line-height:1.05em;font-size:.72em;font-weight:700;letter-spacing:.12em;
+  background:linear-gradient(var(--fc),var(--fc));border:1.5px solid #5a4126;border-bottom:none;border-radius:6px 6px 0 0;color:#6a2a1a;font-family:var(--type)}
+.ccard::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 21px,#0000000d 21px 22px);border-radius:inherit}
+.ccard:hover:not(.soon){transform:translateY(-4px) rotate(-.6deg);box-shadow:0 1px 0 #fff4 inset,4px 9px 0 #0007}
+.ccard .no{font-family:var(--type);font-weight:700;font-size:.72em;letter-spacing:.14em;color:#7a2a1a;border-bottom:1.5px solid #7a2a1a66;padding-bottom:.25em}
+.ccard b{font-size:1.12em;font-weight:700;line-height:1.3;margin-top:.15em;z-index:1}
+.ccard i{font-style:normal;font-size:.82em;color:#4a3a28;line-height:1.45;z-index:1}
+.ccard .st{position:absolute;right:.5em;top:1.15em;font-weight:800;font-size:.8em;letter-spacing:.08em;color:#b32a22;border:2px solid #b32a22;border-radius:4px;padding:.05em .5em;transform:rotate(9deg);background:#fff3;opacity:.92;z-index:2}
+.ccard.on{transform:translateY(-6px) rotate(-.8deg);box-shadow:0 0 0 3px #e6c977,0 0 22px #e6c97788,4px 10px 0 #000a}
+.ccard.on .pick{display:block}.ccard .pick{display:none;position:absolute;left:50%;bottom:-.85em;transform:translateX(-50%);background:#b32a22;color:#fff;font-size:.72em;font-weight:700;padding:.15em .9em;border-radius:1em;box-shadow:0 2px 0 #0007;white-space:nowrap;z-index:2}
+.ccard .clip{position:absolute;right:1.1em;top:-.55em;width:.7em;height:2em;border:2px solid #8a8f98;border-radius:.5em;background:none;z-index:2;box-shadow:1px 1px 0 #0004}
+.ccard.soon{--fc:#4a4540;--fc2:#38332e;color:#d8cdb4;cursor:default;border-color:#1a1612}
+.ccard.soon::before{color:#c9a64e;background:#4a4540;border-color:#1a1612}
+.ccard.soon .no{color:#c9a64e;border-color:#c9a64e55}
+.ccard.soon b{color:#e8dcc0}
+.ccard.soon .red{display:block;height:.7em;background:#111;border-radius:1px;margin:.15em 0}
+.ccard.soon .red.s{width:60%}
+.ccard.soon .tape{position:absolute;left:-.6em;right:-.6em;top:55%;transform:rotate(-7deg);background:repeating-linear-gradient(-45deg,#e6c24a 0 .7em,#222 .7em 1.4em);color:#111;font-weight:800;font-size:.72em;letter-spacing:.12em;white-space:nowrap;text-align:center;padding:.3em 0;box-shadow:0 2px 0 #0008;z-index:3}
+.ccard.soon .tape span{background:#e6c24a;padding:.05em .6em}
 </style>
 </head>
 <body>
@@ -290,7 +310,7 @@ button.bcard:hover{transform:translateY(-3px) rotate(0)}
       <div>제주 신화 추리 · 사건을 골라 주세요</div>
       <div class="csel" id="caseSel"></div>
       <div class="nick"><input id="nickIn" maxlength="10" placeholder="조사관 이름"><button class="btn red" onclick="beginGame()">사무소 문 열기</button></div>
-      <div class="nick" style="margin-top:.3em"><button class="btn" id="btnCont" onclick="continueGame()" style="display:none">이어하기</button><button class="btn" onclick="openRecord()">내 기록</button></div>
+      <div class="nick" style="margin-top:.3em"><button class="btn" id="btnCont" onclick="continueGame()" style="display:none">이어하기</button><button class="btn" onclick="openRecord()">내 기록</button><button class="btn vbtn" onclick="toggleVoice()">🔊 말소리 켜짐</button></div>
       <div class="sub">게스트 기록은 이 브라우저에 저장됩니다 (로그인 기능은 추후 추가)</div>
     </div>
   </section>
