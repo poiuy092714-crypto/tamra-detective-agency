@@ -272,8 +272,10 @@ function witDone(w){return S.ev.includes(WIT[w].clue)}
    ===================================================================== */
 const root=$('game');
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+/* 성능: 해상도 비율은 1.5까지, 느려지면 자동으로 낮춘다. 그림자는 가벼운 방식 */
+let PR=Math.min(window.devicePixelRatio||1,1.5);
+renderer.setPixelRatio(PR);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 root.insertBefore(renderer.domElement,root.firstChild);
 const canvas=renderer.domElement;
 function resize(){
@@ -315,14 +317,23 @@ function updateWorld(w,t,dt){
   w.cam.lookAt(w.cl);
   w.upd.forEach(f=>f(t,dt));
 }
-let last=performance.now();
+let last=performance.now(),qSum=0,qN=0,qWait=0;
+/* 자동 품질: 평균 프레임 시간이 길면 해상도 비율을 한 단계씩(0.25) 내린다 (최소 1.0) */
+function autoQuality(ms){
+  if(ms>250||ms<=0){qSum=qN=0;return}            // 탭 전환·장면 생성으로 인한 끊김은 제외
+  if(qWait>0){qWait--;return}
+  qSum+=ms;qN++;
+  if(qN>=90){const avg=qSum/qN;qSum=qN=0;
+    if(avg>19&&PR>1){PR=Math.max(1,PR-.25);renderer.setPixelRatio(PR);resize();qWait=60}}
+}
 function loop(now){
   requestAnimationFrame(loop);
+  autoQuality(now-last);
   const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
   runTweens(dt);
   if(CUR){updateWorld(CUR,t,dt);renderer.render(CUR.scene,CUR.cam)}
 }
-function showWorld(id,snap){CUR=WORLDS[id];if(snap){CUR.cp.copy(CUR.base.pos);CUR.cl.copy(CUR.base.look)}resize()}
+function showWorld(id,snap){qWait=45;CUR=WORLDS[id];if(snap){CUR.cp.copy(CUR.base.pos);CUR.cl.copy(CUR.base.look)}resize()}
 
 /* 트윈 */
 const tweens=[];
@@ -385,6 +396,8 @@ canvas.addEventListener('pointerup',e=>{
    3D 빌더 (로우폴리)
    ===================================================================== */
 function M(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.92,metalness:0},o||{}))}
+/* 매끄러운 구: 사람 머리와 감귤 조수에만 사용 (나머지는 로우폴리 유지) */
+function sphS(r,c,x,y,z,sx,sy,sz,o,det){return sph(r,c,x,y,z,sx,sy,sz,Object.assign({flatShading:false},o||{}),det===undefined?3:det)}
 function mesh(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;return m}
 function box(w,h,d,c,x,y,z,o){return mesh(new THREE.BoxGeometry(w,h,d),M(c,o),x,y,z)}
 function cyl(rt,rb,h,c,x,y,z,seg,o){return mesh(new THREE.CylinderGeometry(rt,rb,h,seg||8),M(c,o),x,y,z)}
@@ -429,15 +442,15 @@ function person(o){
   g.add(cyl(.27,.31,.78,o.legs||0x2f3440,0,.39,0));
   g.add(cyl(.3,.27,.85,o.body||0x456b7a,0,1.12,0,8));
   const hg=new THREE.Group();hg.position.set(0,1.82,0);g.add(hg);
-  hg.add(sph(.3,skin,0,0,0,1,1.08,1));
-  [-.11,.11].forEach(x=>hg.add(sph(.035,0x1a1a1a,x,.03,.27,1,1.3,1,{},0)));
+  hg.add(sphS(.3,skin,0,0,0,1,1.08,1));
+  [-.11,.11].forEach(x=>hg.add(sphS(.035,0x1a1a1a,x,.03,.27,1,1.3,1,{},2)));
   hg.add(box(.13,.018,.02,0x8a4a3a,0,-.11,.28));
   const hat=o.hat;
   if(hat==='straw'){hg.add(cyl(.62,.62,.05,0xc9a665,0,.22,0,14));hg.add(cyl(.28,.32,.2,0xd8b878,0,.33,0,10))}
-  if(hat==='white'){hg.add(sph(.3,0xf2f2f2,0,.16,-.1,1.02,.72,1.0));hg.add(box(.16,.12,.06,0xf2f2f2,0,-.2,.24))}
-  if(hat==='scarf'){hg.add(sph(.32,0x1d3a66,0,.1,-.03,1.03,.8,1.03));hg.add(sph(.1,0x1d3a66,0,.1,-.36,1,1,1))}
-  if(hat==='cap'){hg.add(sph(.32,0x3f6b3a,0,.1,-.02,1.03,.75,1.03));hg.add(box(.4,.04,.28,0x3f6b3a,0,.06,.3))}
-  if(hat==='hair'){hg.add(sph(.33,0x1c1714,0,.06,-.06,1.05,1,1.05));hg.add(box(.42,.65,.2,0x1c1714,0,-.3,-.25))}
+  if(hat==='white'){hg.add(sphS(.3,0xf2f2f2,0,.16,-.1,1.02,.72,1.0));hg.add(box(.16,.12,.06,0xf2f2f2,0,-.2,.24))}
+  if(hat==='scarf'){hg.add(sphS(.32,0x1d3a66,0,.1,-.03,1.03,.8,1.03));hg.add(sphS(.1,0x1d3a66,0,.1,-.36,1,1,1,{},2))}
+  if(hat==='cap'){hg.add(sphS(.32,0x3f6b3a,0,.1,-.02,1.03,.75,1.03));hg.add(box(.4,.04,.28,0x3f6b3a,0,.06,.3))}
+  if(hat==='hair'){hg.add(sphS(.33,0x1c1714,0,.06,-.06,1.05,1,1.05));hg.add(box(.42,.65,.2,0x1c1714,0,-.3,-.25))}
   const mk=(x)=>{const p=new THREE.Group();p.position.set(x,1.45,0);p.add(box(.13,.62,.13,o.body||0x456b7a,0,-.28,0));p.add(sph(.08,skin,0,-.62,0,1,1,1,{},0));g.add(p);return p};
   g.userData.armL=mk(-.4);g.userData.armR=mk(.4);g.userData.head=hg;
   if(o.extra)o.extra(g);
@@ -499,17 +512,17 @@ function markHotDone(g){
 /* ===== 감귤 조수 캐릭터 (조수 모자) ===== */
 function gamModel(){
   const g=new THREE.Group();
-  g.add(sph(.4,0xf59b1f,0,.44,0,1.05,.92,1.05,{roughness:.5},2));
-  const stem=cyl(.025,.03,.1,0x4a6a2a,0,.83,0,5);g.add(stem);
-  const leaf=cone(.1,.34,0x3f9a3f,.1,.9,0,5);leaf.rotation.z=-.9;g.add(leaf);
-  [-.14,.14].forEach(x=>{g.add(sph(.06,0xffffff,x,.5,.33,1,1.2,.6,{},0));g.add(sph(.032,0x111111,x,.5,.37,1,1.2,.6,{},0))});
-  const sm=new THREE.Mesh(new THREE.TorusGeometry(.09,.017,6,12,Math.PI),M(0x7a2a10));sm.position.set(0,.4,.37);sm.rotation.z=Math.PI;g.add(sm);
-  [-.2,.2].forEach(x=>g.add(sph(.05,0xff7a5a,x,.4,.34,1,.7,.4,{},0)));
+  g.add(sphS(.4,0xf59b1f,0,.44,0,1.05,.92,1.05,{roughness:.5},4));
+  const stem=cyl(.025,.03,.1,0x4a6a2a,0,.83,0,10,{flatShading:false});g.add(stem);
+  const leaf=cone(.1,.34,0x3f9a3f,.1,.9,0,12,{flatShading:false});leaf.rotation.z=-.9;g.add(leaf);
+  [-.14,.14].forEach(x=>{g.add(sphS(.06,0xffffff,x,.5,.33,1,1.2,.6,{},2));g.add(sphS(.032,0x111111,x,.5,.37,1,1.2,.6,{},2))});
+  const sm=new THREE.Mesh(new THREE.TorusGeometry(.09,.017,10,24,Math.PI),M(0x7a2a10,{flatShading:false}));sm.position.set(0,.4,.37);sm.rotation.z=Math.PI;g.add(sm);
+  [-.2,.2].forEach(x=>g.add(sphS(.05,0xff7a5a,x,.4,.34,1,.7,.4,{},2)));
   // 조수 모자(탐정 캡)
   const hat=new THREE.Group();hat.position.set(0,.74,0);hat.rotation.z=.12;
-  hat.add(sph(.3,0x7a5a36,0,.04,0,1.05,.55,1.05));hat.add(box(.38,.035,.22,0x5e4426,0,-.01,.28));hat.add(cyl(.31,.31,.05,0x3a2a18,0,-.02,0,12));
+  hat.add(sphS(.3,0x7a5a36,0,.04,0,1.05,.55,1.05));hat.add(box(.38,.035,.22,0x5e4426,0,-.01,.28));hat.add(cyl(.31,.31,.05,0x3a2a18,0,-.02,0,12));
   hat.add(box(.09,.09,.02,0xd9a94a,0,.02,.32));g.add(hat);
-  g.add(sph(.09,0x7a4a20,-.16,.03,.14,1,.6,1.3,{},0));g.add(sph(.09,0x7a4a20,.16,.03,.14,1,.6,1.3,{},0));
+  g.add(sphS(.09,0x7a4a20,-.16,.03,.14,1,.6,1.3,{},2));g.add(sphS(.09,0x7a4a20,.16,.03,.14,1,.6,1.3,{},2));
   const hit=new THREE.Mesh(new THREE.SphereGeometry(.7),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.y=.5;g.add(hit);
   g.userData.pick={type:'gam'};
   return g;
@@ -564,7 +577,9 @@ function buildOffice(){
   // 스탠드
   const lamp=new THREE.Group();lamp.add(cyl(.1,.14,.05,0x222222,0,.01,0,10));lamp.add(cyl(.02,.02,.5,0x222222,0,.27,0,6));
   const shade=cone(.2,.2,0xffd9a0,0,.6,0,12,{emissive:0xffaa55,emissiveIntensity:1.2});shade.rotation.x=Math.PI;lamp.add(shade);lamp.position.set(-1,.84,.1);desk.add(lamp);
-  const pl=new THREE.PointLight(0xffc98a,1.35,9);pl.position.set(-1,1.45,-.1);pl.castShadow=true;pl.shadow.mapSize.set(1024,1024);s.add(pl);
+  const pl=new THREE.PointLight(0xffc98a,1.35,9);pl.position.set(-1,1.45,-.1);pl.castShadow=false;s.add(pl);
+  /* 점광원 그림자는 비싸서 끄고, 책상 아래에 부드러운 바닥 그림자를 한 장 깐다 */
+  const blob=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.8),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.32,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.set(0,.013,-.15);s.add(blob);
   w.upd.push(t=>{pl.intensity=1.3+Math.sin(t*9)*.02+Math.sin(t*2.3)*.04});
   const fill=new THREE.PointLight(0x6a86c0,.5,12);fill.position.set(0,2.6,2.8);s.add(fill);
   // 의자(카메라 뒤)
@@ -657,8 +672,8 @@ function decorateMap(w){
     g.add(sph(.15,0xf2822a,0,0,0,1,.75,1,{},0));g.add(sph(.05,0xffffff,0,.08,0,1,1,1,{},0));g.position.set(c.x+c.dx*d,0,c.z+c.dz*d);g.userData.p=i;s.add(g);tae.push(g)});
   w.upd.push(t=>{tae.forEach(g=>{g.position.y=.02+Math.sin(t*1.6+g.userData.p)*.04;g.rotation.z=Math.sin(t*1.2+g.userData.p)*.12});foam.forEach((f,i)=>{const k=(Math.sin(t*1.4+i*.7)+1)/2;f.material.opacity=.15+k*.45;f.position.y=.04})});
   // 돌고래/고래 대신 항해하는 배들
-  const sails=[];[[0,1],[2.2,-1],[4.1,1]].forEach(([ph,dir],i)=>{const b=new THREE.Group();b.add(box(1,.2,.4,[0x8a5a32,0x6a4a2a,0x9a6a3a][i],0,.1,0));b.add(cyl(.025,.025,1,0x4a3a22,0,.65,0,5));b.add(box(.02,.7,.5,[0xf4eee0,0xe8d8a8,0xf0f0f0][i],.03,.7,.05));s.add(b);sails.push({b,ph,dir,rx:17+i*1.3,rz:9.3+i*.6,sp:.05+i*.012})});
-  w.upd.push(t=>sails.forEach(o=>{const a=o.ph+t*o.sp*o.dir,x=Math.cos(a)*o.rx,z=Math.sin(a)*o.rz;o.b.position.set(x,.03+Math.sin(t*1.3+o.ph)*.05,z);o.b.rotation.y=Math.atan2(-Math.sin(a)*o.rx*o.dir,-Math.cos(a)*o.rz*o.dir)+Math.PI/2*0;o.b.rotation.z=Math.sin(t*1.1+o.ph)*.05}));
+  const sails=[];[[0,1],[2.2,-1],[4.1,1]].forEach(([ph,dir],i)=>{const b=new THREE.Group();b.add(box(1,.2,.4,[0x8a5a32,0x6a4a2a,0x9a6a3a][i],0,.1,0));b.add(cyl(.025,.025,1,0x4a3a22,0,.65,0,5));b.add(box(.55,.7,.02,[0xf4eee0,0xe8d8a8,0xf0f0f0][i],-.05,.7,0));s.add(b);sails.push({b,ph,dir,rx:17+i*1.3,rz:9.3+i*.6,sp:.05+i*.012})});
+  w.upd.push(t=>sails.forEach(o=>{const a=o.ph+t*o.sp*o.dir,x=Math.cos(a)*o.rx,z=Math.sin(a)*o.rz;o.b.position.set(x,.03+Math.sin(t*1.3+o.ph)*.05,z);o.b.rotation.y=Math.atan2(-Math.cos(a)*o.rz*o.dir,-Math.sin(a)*o.rx*o.dir);o.b.rotation.x=Math.sin(t*1.1+o.ph)*.05}));
   // 갈매기
   const gulls=[];for(let i=0;i<7;i++){const g=new THREE.Group();const wl=box(.34,.015,.1,0xffffff,-.17,0,0),wr=box(.34,.015,.1,0xffffff,.17,0,0);wl.geometry.translate(-.14,0,0);wr.geometry.translate(.14,0,0);wl.position.set(0,0,0);wr.position.set(0,0,0);g.add(wl,wr,box(.1,.05,.06,0xf4f4f4,0,-.01,0));g.userData={wl,wr,ph:r()*6,rad:4+r()*10,h:3.2+r()*2.4,sp:.18+r()*.15,cz:(r()-.5)*3};g.traverse(m=>{if(m.isMesh)m.castShadow=false});s.add(g);gulls.push(g)}
   w.upd.push(t=>gulls.forEach(g=>{const u=g.userData,a=u.ph+t*u.sp;g.position.set(Math.cos(a)*u.rad*1.4,u.h+Math.sin(t*.8+u.ph)*.2,u.cz+Math.sin(a)*u.rad*.6);g.rotation.y=-a-Math.PI/2;const f=Math.sin(t*7+u.ph)*.5;u.wl.rotation.z=f;u.wr.rotation.z=-f}));
@@ -667,8 +682,24 @@ function decorateMap(w){
   const sp=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(Float32Array.from(Array.from({length:120},()=>[(r()-.5)*40,.06,(r()-.5)*22]).flat()),3)),new THREE.PointsMaterial({color:0xffffff,size:.11,transparent:true,opacity:.65,depthWrite:false}));s.add(sp);
   w.upd.push(t=>{sp.material.opacity=.35+Math.sin(t*2.4)*.3});
 }
+
+/* 지도 바깥: 끝없는 바다, 멀리 보이는 한반도(낮은 그래픽), 동서남북 표시. 북쪽은 -z 방향 */
+function farSea(w){
+  const s=w.scene;
+  const out=mesh(new THREE.PlaneGeometry(700,520),M(0x2a7d9c,{roughness:.4}),0,-.05,-150);out.rotation.x=-Math.PI/2;out.castShadow=false;out.receiveShadow=false;s.add(out);
+  const haze=0x7fa9a6,haze2=0x6f9a95,F={fog:false,roughness:1};
+  const land=new THREE.Group();
+  // 낮고 길게 이어진 육지와 먼 산줄기 (전남 해안 쪽 느낌)
+  [[-40,-62,16,.2],[-20,-58,18,.22],[0,-60,15,.2],[20,-64,17,.2],[-52,-60,12,.18],[38,-66,14,.18]].forEach(([x,z,r,h])=>land.add(sph(r,haze,x,0,z,1.8,h,.9,F,1)));
+  [[-46,-64,5,9],[-30,-66,6,12],[-12,-66,5,8],[8,-68,7,13],[26,-70,5,9],[44,-70,6,10]].forEach(([x,z,r,h])=>{const m=cone(r*2.6,h*.5,haze2,x,h*.25,z,7,F);m.scale.z=.7;land.add(m)});
+  land.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=false}});s.add(land);
+  const lab=(t,x,y,z,sc)=>{const l=labelSprite(t,sc||2.4);l.position.set(x,y,z);s.add(l);return l};
+  lab('한반도 (북쪽)',-8,5.5,-58,16);
+  // 동서남북 (바다 위 표지)
+  lab('북 ▲',0,1,-11.8,3.2);lab('남 ▼',0,1,12.4,3.2);lab('동 ▶',22,1,0,3.2);lab('◀ 서',-22,1,0,3.2);
+}
 function buildMap(){
-  const w=mkWorld('map',gradTex('#0d2b3d','#6fb8c8'),[0x6fb8c8,26,70]);
+  const w=mkWorld('map',gradTex('#6fb2d8','#d4ecf2'),[0xd4ecf2,28,110]);
   const s=w.scene;lights(w,{sky:0xbfe4ff,ground:0x3a5a40,hemi:.75,sun:0xfff0d0,sunI:.9,sunPos:[10,18,8]});
   const geo=new THREE.PlaneGeometry(34,19,130,76);geo.rotateX(-Math.PI/2);
   const p=geo.attributes.position,col=new Float32Array(p.count*3),r=rng(7);
@@ -688,8 +719,9 @@ function buildMap(){
   // 구름·배
   const cl1=cloud(-10,7,-4,1.2),cl2=cloud(9,8,2,1.5);s.add(cl1,cl2);
   w.upd.push((t)=>{cl1.position.x=((t*.5+20)%44)-22;cl2.position.x=((t*.35+32)%44)-22});
-  const boat=new THREE.Group();boat.add(box(1.2,.25,.5,0x8a5a32,0,.1,0));boat.add(cyl(.03,.03,1.2,0x4a3a22,0,.8,0,5));boat.add(box(.02,.8,.6,0xf4eee0,.04,.9,.1));boat.position.set(-13,0,-5);s.add(boat);
-  w.upd.push(t=>{boat.position.y=.05+Math.sin(t*1.3)*.07;boat.rotation.z=Math.sin(t*1.1)*.06});
+  const boat=new THREE.Group();boat.add(box(1.2,.25,.5,0x8a5a32,0,.1,0));boat.add(cyl(.03,.03,1.2,0x4a3a22,0,.8,0,5));boat.add(box(.6,.8,.02,0xf4eee0,-.05,.9,0));boat.position.set(-13,0,-5);boat.rotation.y=.5;s.add(boat);
+  w.upd.push(t=>{boat.position.y=.05+Math.sin(t*1.3)*.07;boat.rotation.x=Math.sin(t*1.1)*.06});
+  farSea(w);
   decorateMap(w);
   buildPins(w);
   // 플레이어 랜턴 토큰
@@ -757,8 +789,8 @@ function hero(){
   g.userData.legL=mkLeg(-.15);g.userData.legR=mkLeg(.15);
   g.add(cyl(.32,.42,.98,coat,0,1.22,0,9));g.add(cyl(.34,.34,.07,0x3a2c1c,0,1.28,0,9));
   const hg=new THREE.Group();hg.position.set(0,1.98,0);g.add(hg);
-  hg.add(sph(.28,skin,0,0,0,1,1.08,1));
-  [-.1,.1].forEach(x=>hg.add(sph(.035,0x1a1a1a,x,.03,.26,1,1.3,1,{},0)));
+  hg.add(sphS(.28,skin,0,0,0,1,1.08,1));
+  [-.1,.1].forEach(x=>hg.add(sphS(.035,0x1a1a1a,x,.03,.26,1,1.3,1,{},2)));
   hg.add(box(.13,.018,.02,0x8a4a3a,0,-.11,.27));
   hg.add(cyl(.52,.52,.04,0x3a2a1c,0,.2,0,14));hg.add(cyl(.27,.31,.26,0x4a3626,0,.34,0,12));hg.add(cyl(.315,.315,.06,0x1a120a,0,.25,0,12));
   const mkArm=x=>{const p=new THREE.Group();p.position.set(x,1.62,0);p.add(box(.14,.62,.14,coat,0,-.28,0));p.add(sph(.08,skin,0,-.62,0,1,1,1,{},0));g.add(p);return p};
@@ -968,12 +1000,25 @@ function beginGame(){
 }
 function continueGame(){S=Object.assign(freshRun(S.caseId),S);useCase(S.caseId);goMap(true)}
 
+let preloading=false;
+/* 지도에서 잠시 머물면 장소 장면을 미리 만들어 둬서, 처음 들어갈 때의 끊김을 없앤다 */
+function preloadLocs(){
+  if(preloading)return;preloading=true;const id=CASE.id;
+  const ks=Object.keys(LOCS).filter(k=>!WORLDS[k]);
+  const next=()=>{
+    if(!ks.length||CASE.id!==id||!CUR||CUR.id!=='map'){preloading=false;return}
+    const k=ks.shift();
+    if(!WORLDS[k]){buildLoc(k);const w=WORLDS[k];resize();try{renderer.compile(w.scene,w.cam)}catch(e){}}
+    setTimeout(next,500);
+  };
+  setTimeout(next,1200);
+}
 function goMap(first){
   closeDlg();closeP('pGoals');
   const go=()=>{
     const w=WORLDS.map;showWorld('map',true);showUi(['mapUi']);updHud();refreshPins();
     const l=S.loc&&LOCS[S.loc];if(l){const y=hf(l.map[0],l.map[1]);w.tok.position.set(l.map[0]+.9,y+.6,l.map[1]+.9);w.tok.userData.y0=y+.6}
-    setCam(w,[0,11,13.5],[0,.6,.2],true);
+    setCam(w,[0,11,13.5],[0,.6,.2],true);preloadLocs();
   };
   if(first===true&&CUR&&CUR.id==='map')go();else fadeTo(go);
 }
@@ -1027,7 +1072,7 @@ function openEvid(){
   }).join('');
   $('pEvid').classList.add('on');
 }
-/* ===== 감귤 조수: 규칙 기반 안내자 (대사 규칙표: prompts/system-prompt.md) ===== */
+/* ===== 감귤 조수: 규칙 기반 안내자 (대사 규칙표: prompts/dialogue-rules.md) ===== */
 const Assistant={
   /* 반환: {text, lv}. 정답을 직접 말하지 않고 단계별로만 좁혀 준다. */
   hint(){
@@ -1081,7 +1126,7 @@ setInterval(()=>{
   if(!CUR||CUR.id==='office'||traveling||$('pRes').classList.contains('on')||$('pBoard').classList.contains('on'))return;
   if(profile.noNudge||Date.now()-lastAct<75000||$('gbub').classList.contains('on'))return;
   lastAct=Date.now();
-  gamSay(EX?'고민이 깊으세요? 막히셨다면 힌트를 드릴게요!':'한참 가만히 계시네요. 도움이 필요하면 말씀하세요!',[{l:'힌트 받기',f:hint},{l:'괜찮아',f:gamHide},{l:'이제 그만 알려 줘',f:()=>{profile.noNudge=true;persist();gamHide();toast('알림을 껐어요. 힌트는 감귤 버튼으로 언제든 받을 수 있어요.')}}]);
+  gamSay(EX?'천천히 읽고 계시네요. 어려운 말이 있으면 "되묻는다"로 더 물어볼 수 있어요. 힌트가 필요하면 언제든 말씀해 주세요!':'잠깐 쉬어 가는 중이신가요? 천천히 해도 괜찮아요. 막히는 곳이 있다면 같이 찾아볼게요. 힌트가 필요하면 눌러 주세요!',[{l:'힌트 받기',f:hint},{l:'괜찮아',f:gamHide},{l:'이제 그만 알려 줘',f:()=>{profile.noNudge=true;persist();gamHide();toast('알림을 껐어요. 힌트는 감귤 버튼으로 언제든 받을 수 있어요.')}}]);
 },3000);
 
 /* ===== 증언 청취 (3D 클로즈업): 진술을 넘겨 보다가 단서가 되는 말을 수첩에 적는다 ===== */
@@ -1231,6 +1276,7 @@ function showResult(grade,xp){
   $('rFacts').innerHTML=FACTS.map(f=>`<li>${f}</li>`).join('');
   $('rMeta').textContent=`등급 ${grade} · 헛짚기 ${S.mistakes}회 · 힌트 ${S.hints}회 · 획득 경험치 ${xp}`;
   persist().then(ok=>$('rSave').textContent=ok?'기록이 이 브라우저에 저장되었습니다.':'저장에 실패했습니다.');
+  AIS.busy=false;renderAIBox();
   $('pRes').classList.add('on');
 }
 function toTitle(){closeP('pRes');closeP('pRec');fadeTo(()=>{initTitle();$('btnCont').style.display=S.solved?'none':(S.intro?'':'none');if(S.intro&&!S.solved)$('btnCont').textContent='이어하기 · '+(CASES[S.caseId]||CASE).title})}
@@ -1359,6 +1405,131 @@ function makeCourse(){
   $('courseOut').innerHTML=h;
   document.querySelectorAll('#courseOut .gav').forEach(e=>e.innerHTML=GAV);
   $('courseOut').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+
+/* =====================================================================
+   결과 화면 AI 추천 — 연결 설정은 config.js, 고정 지시는 prompts/system-prompt.md
+   흐름: 요청 만들기 → (연결돼 있으면) 중계 서버 호출 → 답 검사 → 통과 못 하면 규칙 추천
+   ===================================================================== */
+const AICFG=(window.TAMRA_CONFIG&&window.TAMRA_CONFIG.ai)||{enabled:false};
+/* 낯선 단어 사전(규칙 추천용). 일반적인 뜻풀이만 담는다. 설화 내용 자체의 사실 확인은 공개 전에 따로 한다. */
+const GLOSS={
+ '명주':'누에고치에서 뽑은 실로 짠 부드러운 천이에요.','치마폭':'치마의 넓이, 또는 치마를 펼친 자락이에요.','오름':'한라산 둘레에 솟은 작은 산(기생화산)을 제주에서 부르는 말이에요.',
+ '이본':'같은 이야기가 사람과 지역에 따라 조금씩 다르게 전해질 때, 그 다른 판본을 말해요.','전승':'이야기나 풍습이 대대로 이어져 전해 내려오는 것을 말해요.','구전':'글이 아니라 입으로 전해 내려오는 것을 말해요.',
+ '기암':'모양이 기이하게 생긴 바위를 말해요.','도록':'전시된 작품이나 자료를 모아 보여 주는 책이에요.','교정쇄':'책을 찍기 전에 틀린 곳을 고치려고 먼저 뽑아 보는 시험 인쇄본이에요.',
+ '해설사':'관광지나 전시에서 이야기를 설명해 주는 사람이에요.','설화':'옛날부터 전해 오는 이야기를 통틀어 말해요. 신화·전설·민담이 여기에 들어요.',
+ '입도':'섬에 들어온다는 뜻이에요.','출도':'섬에서 나간다는 뜻으로 쓰였어요.','영등바람':'영등할망이 머무는 철(음력 2월 무렵)에 분다고 하는 거센 바람이에요.',
+ '굿':'신에게 소원을 빌거나 감사하는 전통 의례예요.','제기':'제사나 굿에 쓰는 그릇이에요.','당집':'마을을 지키는 신을 모셔 둔 집이에요.','포구':'배가 드나드는 바닷가 어귀예요.',
+ '물질':'해녀가 바닷속에 들어가 해산물을 캐는 일이에요.','복덕개':'게임 속 영등할망이 들어온다고 전하는 포구의 이름이에요.','흥정':'물건의 값을 서로 깎고 올리며 정하는 일이에요.'
+};
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let AIS={words:true,course:true,busy:false};
+/* 지금 사건의 단서 글에서 사전에 있는 낯선 단어를 찾는다 */
+function findWords(){
+  const out=[];
+  Object.entries(EV).forEach(([id,e])=>{
+    const txt=e.t+' '+e.x;
+    Object.keys(GLOSS).forEach(w=>{
+      if(out.length<AICFG.maxWords&&txt.includes(w)&&!out.some(o=>o.term===w)){
+        const i=txt.indexOf(w);out.push({term:w,from:e.t,context:txt.slice(Math.max(0,i-12),i+w.length+12)});
+      }
+    });
+  });
+  return out.slice(0,AICFG.maxWords||5);
+}
+/* AI에게 보낼 요청 (prompts/system-prompt.md 4장 형식). 이름·연락처 같은 개인정보는 넣지 않는다 */
+function buildAIRequest(tasks){
+  return {schemaVersion:AICFG.schemaVersion||1,tasks,case:{id:CASE.id,title:CASE.title},
+    words:tasks.includes('words')?findWords():[],clues:Object.values(EV).map(e=>e.t),
+    conditions:{start:CP.start||'',days:+CP.days,who:CP.who,move:CP.move,walk:CP.walk,tags:CP.tags.slice()},
+    allowedStops:Object.entries(STOPS).map(([id,s])=>({id,name:s.n,walk:s.wk,rain:s.rain}))};
+}
+/* 규칙 추천: 연결이 없거나 AI 답이 쓸 수 없을 때 대신 보여 준다 */
+function ruleRecommend(req){
+  const words=req.words.map(w=>({term:w.term,meaning:GLOSS[w.term],confidence:'high'}));
+  const ids=Object.keys(LOCS).filter(k=>STOPS[k]).sort((a,b)=>STOPS[a].o-STOPS[b].o);
+  const course=req.tasks.includes('course')?{intro:ids.length?'사건에서 다녀온 곳을 순서대로 돌아보는 코스야!':'이번 사건의 장소는 코스 수첩에 아직 없어. 조건을 골라 맞춤 코스를 만들어 봐!',
+    days:ids.length?[{day:1,stops:ids.map(id=>({id,why:STOPS[id].say}))}]:[],notes:['출발 전 공식 안내에서 통제·날씨를 꼭 확인해 줘.']}:null;
+  return {schemaVersion:1,words,course,closing:''};
+}
+/* AI 답 검사: 요청에 없던 단어·장소, 너무 긴 글, 형식 오류는 모두 거절(→ 규칙 추천) */
+function validateAI(res,req){
+  if(!res||typeof res!=='object'||res.error||res.schemaVersion!==req.schemaVersion)return null;
+  const okTxt=(t,n)=>typeof t==='string'&&t.length<=n;
+  const terms=req.words.map(w=>w.term),out={schemaVersion:1,words:[],course:null,closing:''};
+  if(req.tasks.includes('words')){
+    if(!Array.isArray(res.words))return null;
+    for(const w of res.words){
+      if(!w||!terms.includes(w.term))return null;
+      if(w.meaning!==null&&!okTxt(w.meaning,100))return null;
+      out.words.push({term:w.term,meaning:w.meaning,confidence:w.confidence==='low'?'low':'high'});
+    }
+    /* AI가 빠뜨린 단어는 규칙 사전의 풀이로 채운다 */
+    terms.forEach(t=>{if(!out.words.some(w=>w.term===t))out.words.push({term:t,meaning:GLOSS[t]||null,confidence:'high'})});
+  }
+  if(req.tasks.includes('course')&&res.course){
+    const c=res.course,ids=req.allowedStops.map(s=>s.id),seen=new Set();
+    if(!okTxt(c.intro,80)||!Array.isArray(c.days)||c.days.length>req.conditions.days)return null;
+    const maxWk=req.conditions.who==='slow'||req.conditions.walk==='low'?1:(req.conditions.who==='kid'||req.conditions.who==='parent')?2:3;
+    const days=[];
+    for(const d of c.days){
+      if(!d||!Array.isArray(d.stops)||d.stops.length>(req.conditions.move==='bus'?2:3))return null;
+      const stops=[];
+      for(const s of d.stops){
+        if(!s||!ids.includes(s.id)||seen.has(s.id)||!okTxt(s.why,80))return null;
+        if(req.allowedStops.find(a=>a.id===s.id).walk>maxWk)return null;
+        seen.add(s.id);stops.push({id:s.id,why:s.why});
+      }
+      days.push({day:d.day,stops});
+    }
+    out.course={intro:c.intro,days,notes:(Array.isArray(c.notes)?c.notes:[]).filter(n=>okTxt(n,80)).slice(0,3)};
+  }
+  if(okTxt(res.closing||'',40))out.closing=res.closing||'';
+  return out;
+}
+/* 중계 서버 호출. 어떤 문제든(연결 안 함·시간 초과·오류·형식 불일치) null 을 돌려주면 규칙 추천으로 넘어간다 */
+async function callAI(req){
+  if(!AICFG.enabled||!AICFG.endpoint)return null;
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),AICFG.timeoutMs||8000);
+  try{
+    const r=await fetch(AICFG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req),signal:ctl.signal});
+    if(!r.ok)return null;
+    let d=await r.json();
+    if(typeof d==='string'){d=JSON.parse(d.replace(/^\s*```(?:json)?|```\s*$/g,''))}
+    return validateAI(d,req);
+  }catch(e){return null}finally{clearTimeout(tm)}
+}
+function renderAIBox(){
+  const b=$('aiBox');if(!b)return;
+  const ch=(k,l)=>`<button class="chip ${AIS[k]?'on':''}" onclick="AIS.${k}=!AIS.${k};renderAIBox()">${l}</button>`;
+  b.innerHTML=`<h4>🍊 감귤 AI 추천</h4><p class="muted lt" style="margin:.2em 0">받고 싶은 것을 고르고 눌러 주세요. 연결이 안 되어 있어도 규칙 추천으로 알려 드려요.</p>
+  <div class="row">${ch('words','📖 낯선 단어 풀이')}${ch('course','🧭 코스 안내')}</div>
+  <button class="btn red" id="aiGo" onclick="runAI()" ${AIS.busy?'disabled':''}>${AIS.busy?'생각 중…':'추천 받기'}</button><div id="aiOut"></div>`;
+}
+async function runAI(){
+  const tasks=['words','course'].filter(k=>AIS[k]);
+  if(!tasks.length){toast('받고 싶은 것을 하나 이상 골라 주세요.');return}
+  AIS.busy=true;renderAIBox();
+  const req=buildAIRequest(tasks);
+  const ai=await callAI(req);
+  AIS.busy=false;renderAIBox();
+  showAI(ai||ruleRecommend(req),!!ai);
+}
+function showAI(r,fromAI){
+  const lowNote=w=>w.confidence==='low'?' <small class="low">(확실하지 않아요. 확인해 보세요)</small>':'';
+  let h=`<span class="src ${fromAI?'':'rule'}">${fromAI?'AI 추천':'규칙 추천 (AI 연결 안 함 또는 답을 쓸 수 없음)'}</span>`;
+  if(r.words.length)h+=`<dl>${r.words.map(w=>`<dt>📖 ${esc(w.term)}</dt><dd>${w.meaning?esc(w.meaning):'아직 뜻을 확인하지 못했어요.'}${lowNote(w)}</dd>`).join('')}</dl>`;
+  else if(AIS.words)h+=`<p>이번 사건 단서에서 풀이가 필요한 낯선 단어를 찾지 못했어요.</p>`;
+  if(r.course){
+    h+=`<p><b>🧭 ${esc(r.course.intro)}</b></p>`;
+    if(r.course.days.length)h+=`<ol class="crs">${r.course.days.map(d=>`<li><b>DAY ${esc(d.day)}</b><br>${d.stops.map(s=>`${STOPS[s.id].e} ${esc(STOPS[s.id].n)} — ${esc(s.why)}`).join('<br>')}</li>`).join('')}</ol>`;
+    h+=(r.course.notes||[]).map(n=>`<div class="warn2">⚠️ ${esc(n)}</div>`).join('');
+    h+=`<p><button class="btn dark" onclick="openCourse()">조건을 골라 맞춤 코스 만들기</button></p>`;
+  }
+  if(r.closing)h+=`<p>${esc(r.closing)}</p>`;
+  h+=`<p class="muted lt">${SRC_NOTE}. 뜻풀이와 코스 정보는 참고용이니 중요한 내용은 공식 안내로 확인하세요.</p>`;
+  $('aiOut').innerHTML=h;
 }
 
 /* ===== 시작 ===== */

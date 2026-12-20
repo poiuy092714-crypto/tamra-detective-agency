@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>탐라 수사국 · 파일 역할 그림</title>
+<style>
+body{margin:0;background:#1d1610;color:#f3e7cf;font-family:Pretendard,"Malgun Gothic",sans-serif;padding:24px}
+h1{font-size:1.4rem;margin:0 0 4px}p.s{margin:0 0 18px;color:#c8b48a}
+svg{width:100%;max-width:1100px;height:auto;background:#2a2118;border:1px solid #5a4630;border-radius:8px}
+text{font-family:inherit}.t{font-size:15px;fill:#f3e7cf;font-weight:700}.d{font-size:12.5px;fill:#d8c8a4}.h{font-size:13px;fill:#ffd98a;font-weight:700}
+.legend{max-width:1100px;margin-top:14px;line-height:1.7;font-size:.95rem}.legend b{color:#ffd98a}
+</style></head><body>
+<h1>🍊 AI 추천 — 어떤 파일이 무슨 역할일까</h1>
+<p class="s">실선은 지금 동작하는 길, 점선은 AI를 연결했을 때만 쓰는 길입니다. (지금은 config.js가 "연결 안 함")</p>
+<svg viewBox="0 0 1100 640" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd98a"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ab4d8"/></marker></defs>
+
+<!-- 브라우저 영역 -->
+<rect x="20" y="20" width="640" height="600" rx="10" fill="#33281c" stroke="#7a6240"/>
+<text x="36" y="46" class="h">① 사용자의 브라우저 (게임 화면)</text>
+
+<rect x="50" y="70" width="270" height="86" rx="8" fill="#4a3a26" stroke="#c28a2a"/>
+<text x="64" y="96" class="t">game.html</text><text x="64" y="118" class="d">화면 틀·모양. 결과 화면의</text><text x="64" y="136" class="d">"🍊 AI 추천" 상자 자리(#aiBox)</text>
+
+<rect x="360" y="70" width="270" height="86" rx="8" fill="#4a3a26" stroke="#c28a2a"/>
+<text x="374" y="96" class="t">config.js</text><text x="374" y="118" class="d">AI 연결 설정 한 곳. 지금 enabled:false</text><text x="374" y="136" class="d">(주소·제한시간·최대 단어 수). 키는 없음</text>
+
+<rect x="50" y="200" width="580" height="250" rx="8" fill="#3d2f20" stroke="#e0a53a" stroke-width="2"/>
+<text x="64" y="226" class="t">game.js — "AI 추천" 부분</text>
+<rect x="70" y="244" width="250" height="52" rx="6" fill="#5a4630"/><text x="82" y="266" class="h">1 요청 만들기</text><text x="82" y="284" class="d">단어 찾기 + 여행 조건 → JSON</text>
+<rect x="340" y="244" width="270" height="52" rx="6" fill="#5a4630"/><text x="352" y="266" class="h">2 연결됐는지 확인 (callAI)</text><text x="352" y="284" class="d">연결 안 함·시간 초과·오류 → 없음</text>
+<rect x="70" y="330" width="250" height="52" rx="6" fill="#5a4630"/><text x="82" y="352" class="h">3 답 검사 (validateAI)</text><text x="82" y="370" class="d">후보 밖 단어·장소, 긴 글 → 거절</text>
+<rect x="340" y="330" width="270" height="52" rx="6" fill="#5a4630"/><text x="352" y="352" class="h">4 규칙 추천 (ruleRecommend)</text><text x="352" y="370" class="d">단어 사전 + 사건 장소 순서 (항상 가능)</text>
+<rect x="70" y="402" width="540" height="34" rx="6" fill="#6a5030"/><text x="82" y="424" class="t">5 결과 화면에 표시 (AI 추천 / 규칙 추천 표시를 붙임)</text>
+
+<line x1="195" y1="296" x2="195" y2="330" stroke="#ffd98a" stroke-width="2" marker-end="url(#a)"/>
+<line x1="325" y1="270" x2="338" y2="270" stroke="#ffd98a" stroke-width="2" marker-end="url(#a)" transform="translate(-2 0)"/>
+<line x1="475" y1="296" x2="475" y2="330" stroke="#ffd98a" stroke-width="2" marker-end="url(#a)"/>
+<line x1="195" y1="382" x2="195" y2="402" stroke="#ffd98a" stroke-width="2" marker-end="url(#a)"/>
+<line x1="475" y1="382" x2="475" y2="402" stroke="#ffd98a" stroke-width="2" marker-end="url(#a)"/>
+<line x1="495" y1="156" x2="495" y2="200" stroke="#ffd98a" stroke-width="2" marker-end="url(#a)"/>
+<text x="505" y="182" class="d">설정을 읽음</text>
+<line x1="185" y1="156" x2="185" y2="200" stroke="#ffd98a" stroke-width="2" marker-end="url(#a)"/>
+<text x="195" y="182" class="d">상자를 채움</text>
+
+<rect x="50" y="472" width="580" height="130" rx="8" fill="#2f2a22" stroke="#7a6240" stroke-dasharray="4 4"/>
+<text x="64" y="498" class="h">참고 문서 (게임이 읽지는 않음)</text>
+<text x="64" y="524" class="t">prompts/dialogue-rules.md</text><text x="64" y="542" class="d">힌트·알림 대사 규칙표. 이건 AI가 아니라 규칙으로 동작 (감귤 말풍선)</text>
+<text x="64" y="574" class="t">docs/파일-역할.html</text><text x="64" y="592" class="d">지금 보고 있는 이 그림</text>
+
+<!-- 서버 영역 -->
+<rect x="720" y="20" width="360" height="600" rx="10" fill="#1f2a36" stroke="#4a6a8a" stroke-dasharray="6 5"/>
+<text x="736" y="46" class="h" style="fill:#9ac4e8">② 내 중계 서버 (AI 연결할 때만 만든다)</text>
+<rect x="745" y="90" width="310" height="110" rx="8" fill="#2c3d50" stroke="#8ab4d8"/>
+<text x="760" y="116" class="t" style="fill:#e8f2fb">prompts/system-prompt.md</text>
+<text x="760" y="138" class="d" style="fill:#c4d8ea">AI에게 매번 똑같이 붙이는 고정 지시</text>
+<text x="760" y="156" class="d" style="fill:#c4d8ea">감귤 역할 · 규칙 · 말투 · 답의 형식</text>
+<text x="760" y="174" class="d" style="fill:#c4d8ea">서버가 읽어 system 으로 전달</text>
+<rect x="745" y="250" width="310" height="90" rx="8" fill="#2c3d50" stroke="#8ab4d8"/>
+<text x="760" y="276" class="t" style="fill:#e8f2fb">중계 서버 + API 키</text>
+<text x="760" y="298" class="d" style="fill:#c4d8ea">키는 여기에만 있다 (브라우저에 안 내려감)</text>
+<text x="760" y="316" class="d" style="fill:#c4d8ea">요청 JSON 앞에 고정 지시를 붙여 전달</text>
+<rect x="745" y="400" width="310" height="70" rx="8" fill="#2c3d50" stroke="#8ab4d8"/>
+<text x="760" y="428" class="t" style="fill:#e8f2fb">AI 서비스</text><text x="760" y="448" class="d" style="fill:#c4d8ea">JSON 한 개로 답한다</text>
+<line x1="900" y1="200" x2="900" y2="250" stroke="#8ab4d8" stroke-width="2" marker-end="url(#b)"/>
+<line x1="900" y1="340" x2="900" y2="400" stroke="#8ab4d8" stroke-width="2" marker-end="url(#b)"/>
+<text x="745" y="520" class="d" style="fill:#9ac4e8">답이 돌아오면 같은 길로 브라우저에 전달</text>
+
+<!-- 브라우저 <-> 서버 -->
+<path d="M610 270 L745 290" stroke="#8ab4d8" stroke-width="2.5" stroke-dasharray="7 5" fill="none" marker-end="url(#b)"/>
+<text x="632" y="262" class="d" style="fill:#9ac4e8">요청(JSON)</text>
+<path d="M745 330 L612 310" stroke="#8ab4d8" stroke-width="2.5" stroke-dasharray="7 5" fill="none" marker-end="url(#b)" transform="translate(0 40)"/>
+<text x="640" y="372" class="d" style="fill:#9ac4e8">답(JSON)</text>
+</svg>
+<div class="legend">
+<b>읽는 법</b> — ①에서 사용자가 "추천 받기"를 누르면 game.js가 요청을 만듭니다. config.js가 "연결 안 함"이면 곧바로 <b>규칙 추천</b>을 보여 줍니다.
+연결이 켜져 있으면 ②로 요청을 보내고, 돌아온 답이 정해진 형식과 규칙(후보 안에서만 고르기)을 지켰는지 <b>검사</b>한 뒤에만 보여 줍니다.
+시간이 초과되거나 답이 이상하면 언제든 규칙 추천이 대신합니다.
+</div>
+</body></html>

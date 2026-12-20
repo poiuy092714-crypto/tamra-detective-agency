@@ -1,0 +1,17 @@
+/* =====================================================================
+   탐라 수사국 설정 파일 — AI 연결 설정은 이 파일 한 곳에서만 바꾼다.
+   - 지금은 enabled:false (연결 안 함). 이때는 규칙 추천 결과만 보여 준다.
+   - 연결하려면 enabled:true 로 바꾸고 endpoint 에 "내 서버의 중계 주소"를 적는다.
+   - ★ API 키는 절대 여기(브라우저로 내려가는 파일)에 적지 않는다. 키와 시스템 프롬프트는
+     중계 서버가 들고 있다가 AI 서비스로 전달한다. (그림: docs/파일-역할.html)
+   ===================================================================== */
+window.TAMRA_CONFIG = {
+  ai: {
+    enabled: false,                 // true: AI 추천 사용 / false: 연결 안 함(규칙 추천만)
+    endpoint: '',                   // 예) 'https://내서버/api/tamra-recommend'  (POST, JSON)
+    timeoutMs: 8000,                // 이 시간 안에 답이 없으면 규칙 추천으로 대신한다
+    schemaVersion: 1,               // 요청·응답 형식 버전 (prompts/system-prompt.md 와 같아야 함)
+    maxWords: 5,                    // 한 번에 풀이를 요청할 낯선 단어의 최대 개수
+    systemPromptFile: 'prompts/system-prompt.md'  // 중계 서버가 읽어서 AI에게 고정으로 보낼 파일(참고용 표시)
+  }
+};

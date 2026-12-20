@@ -172,6 +172,11 @@ button.evc:hover{background:#fff2d8;transform:translateY(-2px)}
 .stop{margin-bottom:.45em}.stop b{color:var(--stamp)}
 
 /* 감귤 여행 수첩 */
+.res>div{min-width:0}.aibox{overflow-wrap:anywhere;word-break:keep-all;max-width:100%;box-sizing:border-box;margin-top:1em;background:#fff8dc;border:2px dashed #c28a2a;padding:.8em 1em;color:#3a2a14}
+.aibox h4{margin:0 0 .4em}.aibox .row{display:flex;flex-wrap:wrap;gap:.5em;margin:.4em 0}
+.aibox .src{display:inline-block;font-size:.8em;padding:.1em .6em;border-radius:1em;background:#4a6a8a;color:#fff;margin-bottom:.4em}
+.aibox .src.rule{background:#7a6a4a}.aibox dl{margin:.3em 0}.aibox dt{font-weight:700;margin-top:.5em}.aibox dd{margin:.1em 0 0 .2em}
+.aibox .crs{margin:.4em 0;padding-left:1.1em}.aibox .low{opacity:.75}
 .say{display:flex;gap:.7em;align-items:center;background:linear-gradient(#fff6ae,#ffe97a);padding:.7em 1em;margin:.4em 0 .8em;box-shadow:2px 4px 8px #0005;transform:rotate(-.6deg)}
 .say .gav{width:3em;height:3em;flex:none}.say p{margin:0;font-weight:500;line-height:1.55}
 .day2{margin:1em 0}
@@ -364,6 +369,7 @@ button.bcard:hover{transform:translateY(-3px) rotate(0)}
       <ol class="facts" id="rFacts"></ol>
       <p class="muted lt" id="rMeta"></p><p class="muted lt" id="rSave"></p>
       <p><button class="btn red" onclick="openCourse()">🍊 감귤에게 여행 코스 받기</button> <button class="btn dark" onclick="toTitle()">타이틀로</button> <button class="btn dark" onclick="openRecord()">내 기록</button></p>
+      <div class="aibox" id="aiBox"></div>
     </div>
     <div>
       <h3 id="rhRoute">■ 한 해설사가 걸었던 길을 따라</h3>
@@ -382,6 +388,7 @@ button.bcard:hover{transform:translateY(-3px) rotate(0)}
   <div class="panel" id="pRec"><div class="sheet" style="width:60%"><h2>조사관 인사 기록</h2><div id="recBody"></div><p><button class="btn red" onclick="closeP('pRec')">닫기</button></p></div></div>
 </div>
 <script src="lib/three.min.js"></script>
+<script src="config.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
