@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>탐라 수사국 – 제주 신화 추리 프로토타입</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Serif+KR:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#efe4cd; --paper2:#e6d7b8; --ink:#2b2118; --ink2:#5a4a3a;
+  --red:#a8321f; --sea:#2f4a45; --gold:#b58a3c; --line:#c9b68f;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:'Nanum Myeongjo','Noto Serif KR',serif;
+  color:var(--ink);
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.35), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(120,80,30,.18), transparent 50%),
+    var(--paper);
+  min-height:100vh; line-height:1.7;
+}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 18px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px double var(--ink2);padding:6px 0 12px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer}
+.seal{width:46px;height:46px;border:3px solid var(--red);color:var(--red);display:grid;place-items:center;font-weight:800;font-size:20px;line-height:1;transform:rotate(-6deg);border-radius:6px;letter-spacing:-2px}
+.brand b{font-size:20px;display:block;line-height:1.2}
+.brand small{color:var(--ink2);font-size:12px}
+.rank{font-size:13px;color:var(--ink2);text-align:right}
+.rank strong{color:var(--red)}
+h1,h2,h3{margin:0 0 10px;line-height:1.35}
+h1{font-size:34px;font-weight:800}
+h2{font-size:24px;font-weight:800}
+h3{font-size:17px;font-weight:700}
+p{margin:0 0 12px}
+.card{background:rgba(255,250,237,.7);border:1px solid var(--line);border-radius:6px;padding:18px 20px;box-shadow:0 2px 0 rgba(120,90,40,.12)}
+.btn{font:inherit;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);padding:9px 18px;border-radius:4px;font-weight:700;letter-spacing:.02em}
+.btn:hover{background:#44331f}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:rgba(0,0,0,.06)}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);padding:2px 12px;font-weight:800;transform:rotate(-4deg);letter-spacing:.1em;border-radius:4px}
+.hidden{display:none!important}
+.muted{color:var(--ink2);font-size:14px}
+
+/* 표지 */
+.hero{padding:34px 4px 10px}
+.hero .kicker{color:var(--red);font-weight:700;letter-spacing:.3em;font-size:13px}
+.hero p.lead{font-size:18px;max-width:640px}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:26px}
+.case{position:relative;background:#f3e8cf;border:1px solid var(--line);border-top:12px solid var(--sea);border-radius:4px 4px 6px 6px;padding:14px 16px 16px;min-height:170px;cursor:pointer;transition:transform .15s}
+.case:hover{transform:translateY(-3px)}
+.case .no{font-size:12px;color:var(--ink2);letter-spacing:.15em}
+.case h3{margin-top:6px}
+.case .tag{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--ink2)}
+.case.locked{cursor:not-allowed;opacity:.62;border-top-color:#8b7b66}
+.case.locked:hover{transform:none}
+.case.locked::after{content:"封";position:absolute;right:10px;top:22px;color:var(--red);border:2px solid var(--red);width:34px;height:34px;display:grid;place-items:center;font-weight:800;transform:rotate(8deg);border-radius:4px}
+.case.done{border-top-color:var(--gold)}
+
+/* 브리핑 */
+.brief{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+@media(max-width:780px){.brief,.invest{grid-template-columns:1fr!important}}
+.brief ul{margin:6px 0 0 18px;padding:0}
+.quote{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin:12px 0;color:var(--ink2)}
+
+/* 수사 화면 */
+.invest{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{font:inherit;cursor:pointer;background:transparent;border:1.5px solid var(--ink2);color:var(--ink2);padding:7px 16px;border-radius:30px;font-weight:700}
+.tab.on{background:var(--sea);border-color:var(--sea);color:#fff}
+.chat{height:420px;overflow:auto;padding:6px 2px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:9px 14px;border-radius:6px;font-size:15px;white-space:pre-wrap}
+.msg .who{display:block;font-size:12px;color:var(--ink2);font-weight:700;margin-bottom:2px}
+.msg.bot{background:#fff9e8;border:1px solid var(--line);align-self:flex-start}
+.msg.me{background:var(--sea);color:#fff;align-self:flex-end}
+.msg.me .who{color:#cfe0da}
+.msg.sys{align-self:center;font-size:13px;color:var(--red);background:transparent;border:1px dashed var(--red);padding:4px 12px}
+.src{display:block;font-size:12px;color:var(--ink2);margin-top:6px;border-top:1px dotted var(--line);padding-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.chip{font:inherit;font-size:13px;cursor:pointer;background:#fff9e8;border:1px solid var(--line);border-radius:30px;padding:4px 12px;color:var(--ink)}
+.chip:hover{border-color:var(--sea)}
+.chip.used{opacity:.45;text-decoration:line-through}
+.inputrow{display:flex;gap:8px}
+.inputrow input{flex:1;font:inherit;padding:9px 12px;border:1.5px solid var(--ink2);background:#fffdf4;border-radius:4px}
+.wit{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px}
+.wcard{cursor:pointer;border:1.5px solid var(--line);background:#fff9e8;border-radius:6px;padding:12px 14px}
+.wcard.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(168,50,31,.15)}
+.wcard .face{font-size:30px;line-height:1}
+.wcard small{display:block;color:var(--ink2);font-size:12.5px}
+
+/* 단서 보드 */
+.board{position:sticky;top:12px}
+.board h3{display:flex;justify-content:space-between;align-items:center}
+.clue{background:#fff7de;border:1px solid var(--gold);border-left:5px solid var(--gold);padding:8px 11px;margin-bottom:9px;border-radius:3px;font-size:14px;animation:pop .35s}
+.clue b{display:block;font-size:13.5px}
+.clue span{color:var(--ink2);font-size:12px}
+.empty{color:var(--ink2);font-size:14px;border:1.5px dashed var(--line);border-radius:4px;padding:14px;text-align:center}
+@keyframes pop{from{transform:scale(.92) rotate(-1deg);opacity:0}to{transform:none;opacity:1}}
+.meter{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 12px}
+.meter i{display:block;height:100%;background:var(--red);width:0;transition:width .4s}
+
+/* 추리 제출 */
+.opt{display:block;width:100%;text-align:left;font:inherit;cursor:pointer;background:#fff9e8;border:1.5px solid var(--line);border-radius:5px;padding:10px 14px;margin-bottom:9px}
+.opt.on{border-color:var(--red);background:#fbe9de}
+.ev{display:flex;gap:9px;align-items:flex-start;padding:7px 4px;border-bottom:1px dotted var(--line);cursor:pointer}
+.ev input{margin-top:6px}
+
+/* 결과 */
+.verdict{text-align:center;padding:8px 0 4px}
+.verdict .stamp{font-size:22px;margin-bottom:10px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.tile{aspect-ratio:4/3;border-radius:5px;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 12px;color:#fff;font-weight:700;position:relative;overflow:hidden;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.tile small{font-weight:400;opacity:.92;font-size:12px}
+.tile.a{background:linear-gradient(160deg,#3d6a73,#1d3a40)}
+.tile.b{background:linear-gradient(160deg,#4f6b49,#26391f)}
+.tile.c{background:linear-gradient(160deg,#6b6a79,#33323f)}
+.tile.d{background:linear-gradient(160deg,#9a6a3e,#53361a)}
+.tile::before{content:"AI 이미지 자리";position:absolute;top:8px;left:10px;font-size:11px;font-weight:400;opacity:.7;border:1px dashed rgba(255,255,255,.6);padding:0 6px;border-radius:3px;text-shadow:none}
+.route li{margin-bottom:10px}
+footer.note{margin-top:30px;font-size:12.5px;color:var(--ink2);border-top:1px solid var(--line);padding-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand" onclick="go('home')"><div class="seal">耽羅</div><div><b>탐라 수사국</b><small>제주 신화·설화·역사 추리 아카이브</small></div></div>
+    <div class="rank">조사관 계급 <strong id="rankName">수습</strong><br>해결 사건 <span id="solvedCnt">0</span> / 5</div>
+  </header>
+
+  <!-- 홈 -->
+  <section id="home">
+    <div class="hero">
+      <div class="kicker">TAMRA BUREAU OF INVESTIGATION</div>
+      <h1>당신은 오늘부로<br>탐라 수사국의 조사관입니다.</h1>
+      <p class="lead">제주 곳곳에 전해 오는 이야기에는 풀리지 않은 사건 파일이 숨어 있습니다. 증언을 듣고 단서를 모아, 그 안에 감춰진 제주의 역사와 문화를 밝혀 주세요.</p>
+    </div>
+    <div class="cases" id="caseList"></div>
+  </section>
+
+  <!-- 브리핑 -->
+  <section id="brief" class="hidden">
+    <div class="brief">
+      <div class="card">
+        <span class="stamp">사건 제1호</span>
+        <h2 style="margin-top:14px">물장오리의 마지막 흔적</h2>
+        <p class="muted">분류: 신화·설화 &nbsp;|&nbsp; 난이도: ★☆☆ &nbsp;|&nbsp; 예상 소요: 약 10분</p>
+        <div class="quote">제주를 만든 거인 여신 설문대할망은 어느 날 자취를 감췄다. 이야기꾼마다 사라진 장소와 경위가 다르다. 도대체 할망에게 무슨 일이 있었던 것인가?</div>
+        <p><b>의뢰 내용</b><br>설문대할망의 행방과 최후에 대한 전승들을 대조해 사건의 실체를 정리하시오.</p>
+        <ul>
+          <li>증언자 3명을 만나 이야기를 청취한다.</li>
+          <li>조수 ‘돌이’에게 자료를 물어 단서를 보강한다.</li>
+          <li>단서 4개 이상을 모아 결론을 제출한다.</li>
+        </ul>
+        <p style="margin-top:18px"><button class="btn red" onclick="startCase()">수사 개시</button> <button class="btn ghost" onclick="go('home')">돌아가기</button></p>
+      </div>
+      <div class="card">
+        <h3>조사관 수칙</h3>
+        <p class="muted">① 이 게임의 모든 단서는 사전에 정리한 자료에만 근거하며, 단서마다 출처를 표시합니다.<br>② 전승은 이본(異本)마다 다를 수 있습니다. 하나의 정답만 찾지 말고 차이를 비교하세요.<br>③ 이야기를 전한 이들의 삶과 믿음을 존중하세요.</p>
+        <h3 style="margin-top:16px">등장 인물</h3>
+        <p class="muted">조수 돌이 · 영실의 오백장군 바위 · 조천 바닷가 어부 · 오름 지킴이 노인</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 수사 -->
+  <section id="invest" class="hidden">
+    <div class="invest">
+      <div>
+        <div class="tabs">
+          <button class="tab on" data-tab="assist">조수 돌이</button>
+          <button class="tab" data-tab="witness">증언 청취</button>
+          <button class="btn red" style="margin-left:auto" id="toSubmit" onclick="go('submit')" disabled>결론 제출</button>
+        </div>
+
+        <div id="tab-assist" class="card">
+          <div class="chat" id="chatA"></div>
+          <div class="chips" id="chipsA"></div>
+          <div class="inputrow"><input id="askA" placeholder="돌이에게 물어보세요 (예: 산방산, 오름, 물장오리, 출처)" onkeydown="if(event.key==='Enter')sendA()"><button class="btn" onclick="sendA()">질문</button></div>
+        </div>
+
+        <div id="tab-witness" class="card hidden">
+          <div class="wit" id="witList"></div>
+          <div class="chat" id="chatW" style="height:300px"></div>
+          <div class="chips" id="chipsW"></div>
+        </div>
+      </div>
+
+      <aside class="board card">
+        <h3>단서 보드 <span class="muted"><span id="clueCnt">0</span> / 6</span></h3>
+        <div class="meter"><i id="meter"></i></div>
+        <div id="clueList"><div class="empty">아직 확보한 단서가 없습니다.</div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 결론 제출 -->
+  <section id="submit" class="hidden">
+    <div class="card">
+      <h2>결론 제출서</h2>
+      <h3>1. 사건의 실체는 무엇입니까?</h3>
+      <div id="optConc"></div>
+      <h3 style="margin-top:20px">2. 결론을 뒷받침하는 단서를 고르세요 (2~3개)</h3>
+      <div id="evList"></div>
+      <p style="margin-top:18px"><button class="btn red" id="btnJudge" onclick="judge()">결론 제출</button> <button class="btn ghost" onclick="go('invest')">수사 계속</button></p>
+      <p class="muted" id="submitMsg"></p>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="result" class="hidden">
+    <div class="card verdict">
+      <div class="stamp" id="vStamp">사건 종결</div>
+      <h2 id="vTitle"></h2>
+      <p id="vText" style="max-width:700px;margin:0 auto 10px"></p>
+    </div>
+    <div class="brief" style="margin-top:18px">
+      <div class="card">
+        <h3>사건 파일 정리</h3>
+        <div id="fileSum"></div>
+      </div>
+      <div class="card">
+        <h3>현장 검증 코스 · 제주 하루 일주</h3>
+        <p class="muted">사건의 장소를 따라가는 추천 코스입니다.</p>
+        <div class="grid4">
+          <div class="tile a"><span>조천 관곶</span><small>다리 설화의 바닷가</small></div>
+          <div class="tile b"><span>물장오리오름</span><small>할망의 마지막 못</small></div>
+          <div class="tile c"><span>영실 기암</span><small>오백장군 바위</small></div>
+          <div class="tile d"><span>산방산</span><small>뽑혀 온 한라산 봉우리</small></div>
+        </div>
+        <ol class="route">
+          <li><b>조천 관곶 해안 (제주시 조천읍)</b><br><span class="muted">속옷 한 벌이 모자라 끝내 놓지 못한 다리 이야기를 떠올리며 바다 쪽을 바라보기.</span></li>
+          <li><b>물장오리오름 (제주시 봉개동 일대)</b><br><span class="muted">밑이 없다고 전해지는 산정 못. 탐방 가능 여부와 구간은 방문 전 공식 안내를 꼭 확인.</span></li>
+          <li><b>한라산 영실 (서귀포시)</b><br><span class="muted">오백장군 바위가 늘어선 기암 지대. 입산 시간과 통제 정보 확인 필요.</span></li>
+          <li><b>산방산 (서귀포시 안덕면)</b><br><span class="muted">한라산 봉우리가 뽑혀 던져졌다는 이야기를 간직한 바위산.</span></li>
+        </ol>
+      </div>
+    </div>
+    <p style="margin-top:18px"><button class="btn" onclick="go('home')">사건 목록으로</button> <button class="btn ghost" onclick="resetCase()">이 사건 다시 수사</button></p>
+  </section>
+
+  <footer class="note">※ 프로토타입 안내: 조수·증인의 응답은 현재 미리 쓴 자료를 규칙으로 찾아 보여 주는 방식이며, 이후 실제 AI 에이전트(검증 자료 검색 기반)로 교체할 예정입니다. 출처는 구전 설화 채록본(현용준 『제주도 신화』·『제주도 전설』 등) 계열이며, 정식 공개 전에 원문 대조와 전문가 검수를 거쳐야 합니다.</footer>
+</div>
+
+<script>
+/* ========== 데이터 ========== */
+const CASES=[
+  {no:'제1호',title:'물장오리의 마지막 흔적',type:'신화·설화',open:true},
+  {no:'제2호',title:'탐라국의 세 신인',type:'건국 신화',open:false},
+  {no:'제3호',title:'바다로 나간 해녀들',type:'전통·생활',open:false},
+  {no:'제4호',title:'잃어버린 마을의 기록',type:'역사',open:false},
+  {no:'제5호',title:'신들의 회의록',type:'당신화·무속',open:false}
+];
+
+const CLUES={
+  c1:{t:'치마폭에서 새어 나온 흙',x:'할망이 치마폭에 흙을 담아 나르다 터진 구멍으로 흙이 흘러 오름이 되었다. 오름의 수는 이본마다 다르게 전한다.',s:'구전 설화(설문대할망 창조 이야기)'},
+  c2:{t:'모자란 명주 한 통',x:'할망은 속옷을 지어 주면 육지까지 다리를 놓아 주겠다고 했으나, 명주가 한 통 모자라 다리를 끝내지 못했다.',s:'구전 설화(속옷·다리 이야기)'},
+  c3:{t:'밑 없는 물장오리',x:'깊이를 가늠하려 물장오리 못에 들어간 할망이 빠져 나오지 못했다는 이야기. 물장오리는 산정의 화구호로 알려져 있다.',s:'구전 설화(물장오리 전승)'},
+  c4:{t:'죽솥과 오백장군',x:'오백 형제의 어머니가 아들들이 먹을 죽을 끓이다 솥에 빠져 죽었고, 이를 뒤늦게 안 형제들이 통곡하다 바위가 되었다는 이본이 있다. 이 어머니를 설문대할망으로 전하기도 한다.',s:'구전 설화(오백장군 전승)'},
+  c5:{t:'뽑혀 던져진 봉우리',x:'할망이 눕다가 한라산 정상에 닿은 머리 쪽이 걸려 봉우리를 뽑아 던졌고, 그것이 산방산이 되었다고 전하는 이야기가 있다. 이 이야기는 이본에 따라 주인공이 달라지기도 한다.',s:'구전 설화(산방산·백록담 유래 전승)'},
+  c6:{t:'사라졌으나 남아 있는 존재',x:'어느 이본에서든 할망은 사라지지만, 오름·산·바위 같은 지형 속에 흔적이 남는다. 제주 사람들에게 할망은 땅 그 자체의 기억으로 이어진다.',s:'비교 정리(이본 공통점)'}
+};
+
+const WITNESS={
+  oh:{name:'영실의 오백장군 바위',face:'🪨',role:'한라산 영실의 기암',
+    intro:'…나는 바위가 된 지 오래다. 어머니 이야기라면 들려줄 수 있지.',
+    qs:[
+     {q:'어머니는 어떻게 되셨습니까?',a:'흉년이 들었던 해의 일이오. 우리 오백 형제가 먹을 것을 구하러 나간 동안, 어머니는 큰 솥에 죽을 끓이다 그만 솥에 빠지고 말았소. 돌아온 우리는 아무것도 모르고 그 죽을 먹었지.',c:null},
+     {q:'그 어머니가 설문대할망입니까?',a:'이야기를 전하는 이들 중에는 그렇게 말하는 이가 있소. 다 같지는 않으니, 한 가지만 믿지 말고 견주어 보시오.',c:'c4',s:'구전 설화(오백장군 전승)'},
+     {q:'당신이 바위가 된 까닭은?',a:'막내가 뒤늦게 솥 속의 뼈를 보고 사실을 알아챘지. 형제들은 통곡하다 그 자리에서 바위로 굳었다고들 하오.',c:null}
+    ]},
+  fish:{name:'조천 바닷가 어부',face:'🎣',role:'관곶 앞바다에서 평생 일한 노인',
+    intro:'허허, 조사관이 우리 바닷가까지 왔구먼. 옛날 얘기라면 많지.',
+    qs:[
+     {q:'이 바닷가에 얽힌 이야기가 있습니까?',a:'할망이 육지까지 다리를 놓아 주겠다 했다는 얘기가 있수다. 대신 속옷을 한 벌 지어 달라고 했지.',c:null},
+     {q:'다리는 왜 완성되지 못했습니까?',a:'속옷 짓는 데 명주가 백 통 필요했는데, 아흔아홉 통밖에 못 모았다지. 한 통이 모자라 다리를 못 놓았다는 거요.',c:'c2',s:'구전 설화(속옷·다리 이야기)'},
+     {q:'다리가 놓였다면 어땠을까요?',a:'글쎄, 그건 아무도 모르우다. 다만 바다가 갈라놓은 땅끼리 이어지고 싶은 마음이 이야기에 담긴 건 아닐까 싶소.',c:null}
+    ]},
+  elder:{name:'오름 지킴이 노인',face:'🧓',role:'물장오리 아래 마을의 안내인',
+    intro:'오름에는 이름마다 사연이 있지. 천천히 물어보게.',
+    qs:[
+     {q:'오름은 어떻게 생겼다고 전해집니까?',a:'할망이 치마폭에 흙을 담아 나르다 치마가 해져 구멍이 났소. 구멍 새로 떨어진 흙이 작은 오름들이 되었다고들 하오.',c:'c1',s:'구전 설화(설문대할망 창조 이야기)'},
+     {q:'물장오리에는 어떤 사연이 있습니까?',a:'밑이 없는 못이라고 하지. 깊이가 궁금했던 할망이 들어갔다가 끝내 나오지 못했다는 이야기가 전하오.',c:'c3',s:'구전 설화(물장오리 전승)'},
+     {q:'할망은 어디에 남아 있습니까?',a:'산에도, 오름에도, 바위에도 있지. 제주 땅이 곧 할망의 몸이라는 마음이 이야기 속에 담겨 있소.',c:'c6',s:'비교 정리(이본 공통점)'}
+    ]}
+};
+
+/* 조수 돌이: 키워드 → 응답 */
+const ASSIST=[
+ {k:['산방산','한라산','백록담'],a:'산방산 이야기를 찾았어요. 할망이 한라산 정상에 머리가 닿아 봉우리를 뽑아 던졌고, 그것이 산방산이 됐다는 전승이에요. 주인공이 다른 이본도 있어요.',c:'c5',s:'구전 설화(산방산·백록담 유래 전승)'},
+ {k:['출처','근거','자료'],a:'제가 쓰는 자료는 사전에 정리한 구전 설화 채록본 계열이에요. 단서마다 출처를 붙이고, 이본이 다르면 다르다고 알려 드릴게요.'},
+ {k:['물장오리'],a:'물장오리는 한라산 북쪽 기슭의 오름으로, 산정에 못이 있는 곳이에요. 밑이 없다는 이야기가 유명하죠. 오름 지킴이 노인에게 자세히 물어보면 좋겠어요.'},
+ {k:['오름'],a:'오름 이야기는 오름 지킴이 노인이 잘 알고 계세요. 증언 청취 탭에서 만나 보세요.'},
+ {k:['속옷','다리','명주'],a:'속옷과 다리 이야기는 조천 바닷가 어부가 알고 있어요. 증언 청취로 가 보세요.'},
+ {k:['오백','솥','죽'],a:'오백장군 이야기는 영실의 바위가 직접 들려줄 거예요. 증언 청취에서 만나 보세요.'},
+ {k:['힌트','도움','모르','어떻게'],a:'증언자 세 분을 모두 만나 보세요. 증언이 서로 다르면 그게 바로 중요한 수사 포인트예요. 그리고 한라산, 산방산도 저에게 물어보시고요.'},
+ {k:['할망','설문대'],a:'설문대할망은 제주를 만든 거인 여신으로 전해져요. 사라진 곳과 까닭이 이본마다 달라서 이번 사건이 생겼어요. 단서를 모아 비교해 보세요.'}
+];
+
+/* ========== 상태 ========== */
+let state;
+function fresh(){return {clues:[],asked:{},usedChips:{},conc:null,ev:[],solved:JSON.parse(localStorage.getItem('tamra_solved')||'0'),curW:null}}
+state=fresh();
+
+/* ========== 화면 전환 ========== */
+function go(id){
+  ['home','brief','invest','submit','result'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));
+  if(id==='home')renderHome();
+  if(id==='submit')renderSubmit();
+  window.scrollTo(0,0);
+}
+function renderHome(){
+  const el=document.getElementById('caseList');
+  el.innerHTML=CASES.map((c,i)=>`<div class="case ${c.open?'':'locked'} ${(i===0&&state.solved>0)?'done':''}" ${c.open?`onclick="go('brief')"`:''}>
+    <div class="no">사건 ${c.no}</div><h3>${c.title}</h3><div class="muted">${c.type}</div>
+    <div class="tag">${c.open?(state.solved>0?'해결 완료':'수사 가능'):'준비 중'}</div></div>`).join('');
+  document.getElementById('solvedCnt').textContent=state.solved>0?1:0;
+  document.getElementById('rankName').textContent=state.solved>0?'조사관':'수습';
+}
+
+/* ========== 수사 ========== */
+function startCase(){
+  state.clues=[];state.asked={};state.usedChips={};state.conc=null;state.ev=[];state.curW=null;
+  document.getElementById('chatA').innerHTML='';
+  document.getElementById('chatW').innerHTML='';
+  addMsg('chatA','bot','조수 돌이','안녕하세요, 조사관님! 조수 돌이예요. 설문대할망 사건 자료는 제가 정리해 뒀어요. 증언을 듣거나, 저에게 궁금한 걸 물어보세요.');
+  renderChips();renderWit();renderClues();switchTab('assist');
+  go('invest');
+}
+function resetCase(){startCase()}
+function addMsg(box,type,who,text,src){
+  const b=document.getElementById(box);
+  const d=document.createElement('div');d.className='msg '+type;
+  d.innerHTML=(who?`<span class="who">${who}</span>`:'')+escapeHtml(text)+(src?`<span class="src">출처: ${src}</span>`:'');
+  b.appendChild(d);b.scrollTop=b.scrollHeight;
+}
+function escapeHtml(s){return s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
+
+function unlock(id){
+  if(!id||state.clues.includes(id))return false;
+  state.clues.push(id);renderClues();return true;
+}
+function renderClues(){
+  const n=state.clues.length;
+  document.getElementById('clueCnt').textContent=n;
+  document.getElementById('meter').style.width=(n/6*100)+'%';
+  document.getElementById('clueList').innerHTML=n?state.clues.map(id=>`<div class="clue"><b>${CLUES[id].t}</b>${CLUES[id].x}<br><span>출처: ${CLUES[id].s}</span></div>`).join(''):'<div class="empty">아직 확보한 단서가 없습니다.</div>';
+  document.getElementById('toSubmit').disabled=n<4;
+  document.getElementById('toSubmit').title=n<4?'단서 4개 이상 필요':'';
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===tab));
+  document.getElementById('tab-assist').classList.toggle('hidden',tab!=='assist');
+  document.getElementById('tab-witness').classList.toggle('hidden',tab!=='witness');
+}
+
+/* 조수 */
+const CHIPS_A=['설문대할망은 누구인가요?','산방산 이야기를 알려줘','출처가 뭐예요?','힌트를 주세요'];
+function renderChips(){
+  document.getElementById('chipsA').innerHTML=CHIPS_A.map(c=>`<button class="chip" onclick="askA('${c}')">${c}</button>`).join('');
+}
+function sendA(){
+  const i=document.getElementById('askA');const v=i.value.trim();if(!v)return;i.value='';askA(v);
+}
+function askA(q){
+  addMsg('chatA','me','조사관',q);
+  const hit=ASSIST.find(r=>r.k.some(w=>q.includes(w)));
+  setTimeout(()=>{
+    if(hit){
+      addMsg('chatA','bot','조수 돌이',hit.a,hit.s);
+      if(hit.c&&unlock(hit.c))addMsg('chatA','sys','','새 단서 확보: '+CLUES[hit.c].t);
+    }else addMsg('chatA','bot','조수 돌이','그건 제 자료에 없는 내용이에요. 없는 이야기를 지어내지는 않을게요. 설문대할망, 산방산, 물장오리, 오름, 속옷, 오백장군 중에서 물어봐 주세요.');
+  },350);
+}
+
+/* 증언 */
+function renderWit(){
+  document.getElementById('witList').innerHTML=Object.entries(WITNESS).map(([k,w])=>`<div class="wcard ${state.curW===k?'on':''}" onclick="pickW('${k}')"><div class="face">${w.face}</div><b>${w.name}</b><small>${w.role}</small></div>`).join('');
+  const cw=state.curW;
+  document.getElementById('chipsW').innerHTML=cw?WITNESS[cw].qs.map((q,i)=>`<button class="chip ${state.usedChips[cw+i]?'used':''}" onclick="askW('${cw}',${i})">${q.q}</button>`).join(''):'<span class="muted">증언자를 선택하세요.</span>';
+}
+function pickW(k){
+  state.curW=k;
+  document.getElementById('chatW').innerHTML='';
+  addMsg('chatW','bot',WITNESS[k].name,WITNESS[k].intro);
+  renderWit();
+}
+function askW(k,i){
+  const q=WITNESS[k].qs[i];
+  addMsg('chatW','me','조사관',q.q);
+  state.usedChips[k+i]=true;
+  setTimeout(()=>{
+    addMsg('chatW','bot',WITNESS[k].name,q.a,q.s);
+    if(q.c&&unlock(q.c))addMsg('chatW','sys','','새 단서 확보: '+CLUES[q.c].t);
+    renderWit();
+  },350);
+}
+
+/* ========== 결론 ========== */
+const CONCS=[
+ {id:'A',t:'할망은 물장오리에서 빠져 사라졌다. 이것이 유일한 진실이다.'},
+ {id:'B',t:'할망은 오백장군의 죽솥에서 죽었다. 이것이 유일한 진실이다.'},
+ {id:'C',t:'사라진 장소와 경위는 이본마다 다르다. 공통점은 할망이 땅의 흔적으로 남아 제주의 일부가 되었다는 것이다.'},
+ {id:'D',t:'할망은 다리를 놓지 못한 책임으로 스스로 한라산을 떠났다.'}
+];
+function renderSubmit(){
+  document.getElementById('optConc').innerHTML=CONCS.map(c=>`<button class="opt ${state.conc===c.id?'on':''}" onclick="pickConc('${c.id}')">${c.t}</button>`).join('');
+  document.getElementById('evList').innerHTML=state.clues.map(id=>`<label class="ev"><input type="checkbox" ${state.ev.includes(id)?'checked':''} onchange="toggleEv('${id}',this.checked)"><span><b>${CLUES[id].t}</b><br><span class="muted">${CLUES[id].x}</span></span></label>`).join('');
+  document.getElementById('submitMsg').textContent='';
+}
+function pickConc(id){state.conc=id;renderSubmit()}
+function toggleEv(id,on){
+  state.ev=on?[...new Set([...state.ev,id])]:state.ev.filter(x=>x!==id);
+}
+function judge(){
+  const m=document.getElementById('submitMsg');
+  if(!state.conc){m.textContent='결론을 먼저 선택하세요.';return}
+  if(state.ev.length<2||state.ev.length>3){m.textContent='근거 단서는 2~3개를 선택해야 합니다.';return}
+  const hasCompare=state.ev.includes('c3')&&state.ev.includes('c4');
+  const hasCommon=state.ev.includes('c6');
+  let grade,title,text,stamp='사건 종결';
+  if(state.conc==='C'&&(hasCompare||hasCommon)){
+    grade=hasCompare?'S':'A';
+    title=hasCompare?'수석 조사관의 추리 — 완벽한 대조':'훌륭한 추리';
+    text='물장오리의 못과 오백장군의 죽솥은 서로 다른 이본입니다. 어느 한쪽만 진실이라고 단정하지 않고 전승의 차이와 공통점을 함께 읽어 낸 것이 이 사건의 핵심입니다. 할망은 사라졌지만 오름과 산, 바위로 제주에 남았습니다.';
+  }else if(state.conc==='C'){
+    grade='B';title='결론은 정확, 근거는 보강 필요';text='이본마다 다르다는 결론은 맞습니다. 다만 선택한 근거가 결론을 충분히 받쳐 주지 못합니다. 물장오리(단서 3)와 죽솥(단서 4)을 나란히 비교하면 더 단단해집니다.';
+  }else if(state.conc==='A'||state.conc==='B'){
+    grade='C';stamp='재수사';title='절반만 맞았습니다';text='선택한 전승은 실제로 전해 오는 이야기입니다. 하지만 다른 이본도 함께 전해지기 때문에 하나만 유일한 진실이라고 할 수는 없습니다. 증언을 비교해 다시 정리해 보세요.';
+  }else{
+    grade='D';stamp='기각';title='근거 없는 추측';text='“스스로 떠났다”는 내용은 수집한 자료 어디에서도 확인되지 않습니다. 단서에 없는 이야기를 만들어 내면 수사는 기각됩니다.';
+  }
+  if(grade==='S'||grade==='A'||grade==='B'){state.solved=1;localStorage.setItem('tamra_solved','1')}
+  document.getElementById('vStamp').textContent=stamp;
+  document.getElementById('vTitle').textContent=title;
+  document.getElementById('vText').textContent=text;
+  document.getElementById('fileSum').innerHTML=
+    `<p><b>판정 등급</b> ${grade}</p><p><b>확보 단서</b> ${state.clues.length} / 6</p><p><b>제출 근거</b></p><ul>${state.ev.map(id=>`<li>${CLUES[id].t} <span class="muted">(${CLUES[id].s})</span></li>`).join('')}</ul><p class="muted">이본이 갈리는 지점: 할망의 최후가 물장오리(못)와 오백장군 전승(죽솥)으로 나뉨.</p>`;
+  const ok=grade!=='C'&&grade!=='D';
+  go('result');
+  if(!ok)document.querySelector('#result .brief').classList.add('hidden');else document.querySelector('#result .brief').classList.remove('hidden');
+}
+
+renderHome();
+</script>
+</body>
+</html>
