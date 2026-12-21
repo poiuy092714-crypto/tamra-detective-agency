@@ -190,7 +190,11 @@ button.evc:hover{background:#fff2d8;transform:translateY(-2px)}
 .simg{position:relative;height:6.5em;display:grid;place-items:center;overflow:hidden}
 .simg .big-e{font-size:3.2em;filter:drop-shadow(0 3px 4px #0006)}
 .simg .num{position:absolute;left:.5em;top:.4em;background:var(--stamp);color:#fff;width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;font-weight:600;border:2px solid #fff}
-.simg i{position:absolute;right:.4em;bottom:.3em;font-size:.65em;font-style:normal;color:#fff;opacity:.75;border:1px dashed #fff9;padding:0 .4em}
+.simg i{position:absolute;right:.4em;bottom:.3em;font-size:.62em;font-style:normal;color:#fff;background:#0007;border-radius:.6em;padding:.05em .55em;z-index:2}
+.simg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.simg i.df{display:none}.simg.noimg i.ai{display:none}.simg.noimg i.df{display:block}.simg.noimg img{display:none}
+.simg .num{z-index:2}
+img.thumb{width:2.6em;height:2.6em;object-fit:cover;border-radius:.5em;vertical-align:middle;margin-right:.5em;border:1px solid #0003}
 .sbody{padding:.5em .7em .7em;font-size:.9em}
 .sbody b{font-size:1.1em}.sbody p{margin:.3em 0;line-height:1.5}
 .tip{background:#fff3c2;padding:.2em .5em;font-size:.88em;margin-top:.3em}
@@ -410,6 +414,34 @@ h1,h2,h3,.big{text-wrap:balance}
 .stbox .rt.no{opacity:.5;border-style:dashed}
 .stp{background:#2a1f16;color:#f6ecd2;border-radius:3px;font-size:.8em;padding:.05em .55em;font-weight:600}
 #pCourse .sheet>p:last-of-type{margin-bottom:0}
+/* 여행 수첩 정돈: 장식을 줄이고 색·그림자·기울기를 통일 */
+#pCourse .sheet{background:#f7f0dc;box-shadow:0 12px 36px #0009;padding:1.4em 1.8em 1.3em}
+#pCourse .sheet::before{display:none}
+#pCourse .sheet h2{font-size:1.4em;border-bottom:1px solid #cdbd92;margin-bottom:.6em}
+#pCourse .say{background:#efe5c6;box-shadow:none;transform:none;border-left:4px solid #d9a94a;border-radius:6px}
+#pCourse .crow>b{color:#5b4a38;font-family:inherit;font-weight:700}
+#pCourse .chip{background:#fffdf5;border:1px solid #cdbd92;color:#3a2a1a;font-weight:500}
+#pCourse .chip.on{background:#2a1f16;border-color:#2a1f16;color:#f6ecd2}
+#pCourse .cthm,#pCourse .stbox{background:#fffdf5;border:1px solid #dccfa8;border-radius:8px;box-shadow:none}
+#pCourse .stbox .rt{background:#f3ead0;border:1px solid #cdbd92;font-weight:500}
+#pCourse .stbox .rt.no{border-style:solid}
+#pCourse .cond span{background:#f3ead0;border:1px solid #dccfa8;color:#3a2a1a}
+#pCourse .dbadge{transform:none;border-radius:4px;background:#2a1f16;color:#f6ecd2}
+#pCourse .rs{background:#fffdf5;border:1px solid #cdbd92;font-weight:500}
+#pCourse .scard{background:#fffdf5;border:1px solid #dccfa8;border-radius:10px;box-shadow:none;overflow:hidden}
+#pCourse .simg{height:8em}
+#pCourse .simg .num{background:#2a1f16;border:0;width:1.6em;height:1.6em;font-size:.9em}
+#pCourse .badges span,#pCourse .badges .tmb,#pCourse .badges .rnb,#pCourse .badges .wkb,#pCourse .stp{background:#efe5c6!important;color:#3a2a1a;font-weight:500;border-radius:4px}
+#pCourse .stp{background:#2a1f16!important;color:#f6ecd2}
+#pCourse .tip{background:none;padding:0;color:#6a5a44}
+#pCourse .walkt,#pCourse .cluet{color:#5b4a38}
+#pCourse .warn2{background:#f6ead9;border-left:3px solid #c28a4a;color:#6a3a1a;padding:.3em .6em;border-radius:3px}
+#pCourse .rainbox{background:#eef3f5;border:1px solid #cfdde3;border-radius:8px}
+#pCourse .muted{color:#7a6a54}
+#courseNav{display:none;position:sticky;top:-1.4em;z-index:5;margin:-1.4em -1.8em .8em;padding:.6em 1.8em;background:#f7f0dc;border-bottom:1px solid #cdbd92;align-items:center;gap:.6em}
+#courseNav .sp{flex:1}
+.cback{font:inherit;font-size:.92em;font-weight:600;padding:.35em 1em;border-radius:999px;border:1px solid #2a1f16;background:#2a1f16;color:#f6ecd2;cursor:pointer}
+.cback:hover{background:#5a3a1a}.cback.ghost{background:#fffdf5;color:#2a1f16;border-color:#cdbd92}
 
 /* ===== 로그인 선택 · 내 기록 ===== */
 .gopts{display:flex;gap:1em;justify-content:center;margin:.9em 0 .3em;pointer-events:auto;flex-wrap:wrap}
@@ -453,6 +485,12 @@ h1,h2,h3,.big{text-wrap:balance}
 .dlg .txt{font-size:1.18em;line-height:1.75em;min-height:3.5em;word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
 .dlg .ch{margin-top:.8em}
 @media (max-width:700px){.dlg{width:auto;left:2%;right:2%;margin:0;bottom:3%}}
+/* 증언 기록지도 말풍선처럼 가운데 좁게 */
+.sbox{left:0;right:0;margin:0 auto;width:min(40em,88%);bottom:7%;padding:1.05em 1.5em .95em}
+.sbox .stmt{font-size:1.18em;line-height:1.75;min-height:3.5em;word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
+.sbox .row{flex-direction:column;align-items:stretch;gap:.6em;margin-top:.7em}
+.sbox .nav{justify-content:flex-end}
+@media (max-width:700px){.sbox{width:auto;left:2%;right:2%;margin:0;bottom:3%}}
 #gbub #gTxt{line-height:1.5;font-size:.95em;word-break:keep-all;text-wrap:pretty}
 #gbub{width:clamp(16em,36%,25em)}
 @media (max-width:700px){#gbub{width:92%}}
@@ -542,7 +580,7 @@ h1,h2,h3,.big{text-wrap:balance}
   <section id="gate" class="screen on">
     <div class="inner">
       <div class="seal">耽羅</div>
-      <div class="kick">TAMRA DETECTIVE AGENCY · EST. 1926</div>
+      <div class="kick">TAMNA DETECTIVE AGENCY · EST. 1926</div>
       <div class="big">탐라 수사국</div>
       <div id="gChoose">
         <div>어떻게 사용할까요?</div>
@@ -565,7 +603,7 @@ h1,h2,h3,.big{text-wrap:balance}
   <section id="title" class="screen">
     <div class="inner">
       <div class="seal">耽羅</div>
-      <div class="kick">TAMRA DETECTIVE AGENCY · EST. 1926</div>
+      <div class="kick">TAMNA DETECTIVE AGENCY · EST. 1926</div>
       <div class="big">탐라 수사국</div>
       <div>제주 신화 추리 · 사건을 골라 주세요</div>
       <div class="csel" id="caseSel"></div>
@@ -663,8 +701,9 @@ h1,h2,h3,.big{text-wrap:balance}
       <p class="muted lt">탐방 가능 여부·입산 시간·통제 정보는 방문 전 공식 안내를 확인하세요. 설화 내용은 정식 공개 전 원문 대조와 전문가 검수가 필요합니다.</p>
     </div></div></div></div>
   <div class="panel" id="pCourse"><div class="sheet"><h2>🍊 감귤의 여행 수첩 <small>우리끼리 떠나는 제주 이야기 여행</small></h2>
+    <div id="courseNav"><button class="cback" onclick="courseBack()">↩ 첫 페이지로</button><span class="sp"></span><button class="cback ghost" onclick="closeP('pCourse')">닫기</button></div>
     <div id="courseForm"></div>
-    <p class="cbtns"><button class="btn red" onclick="makeCourse()">✨ 코스 만들어 줘!</button> <button class="btn dark" onclick="closeP('pCourse')">닫기</button></p>
+    <p class="cbtns" id="courseBtns"><button class="btn red" onclick="makeCourse()">✨ 코스 만들어 줘!</button> <button class="btn dark" onclick="closeP('pCourse')">닫기</button></p>
     <div id="courseOut"></div></div></div>
   <div class="panel" id="pRecap" role="dialog" aria-label="사건 경위"><div class="recap">
     <div class="rc-head"><b>🔎 사건 경위</b><span>실마리가 모두 풀렸어요. 사건은 이렇게 된 거예요.</span></div>

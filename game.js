@@ -73,21 +73,21 @@ const C1_EV={
 const C1_LOCS={
  gwangot:{name:'조천 관곶',w:'fish',map:[7.6,-5.2],npc:[2.4,0,2.4],
    cam:{pos:[0,2.5,10],look:[0,1.4,0]},
-   hot:[{kind:'float',p:[6,2.2,-14],t:'수평선 너머',d:'맑은 날에는 바다 건너 먼 땅이 아련히 보인다고들 한다. 할망이 놓으려던 다리는 저 너머를 향했을까.'},
-        {kind:'sign',p:[-3.4,0,2.6],t:'옛이야기 안내판',d:'바닷가 바위 곁에 낡은 안내판이 서 있다. 속옷과 다리 이야기가 적혀 있다.',e:'E1',txt:'속옷과 다리\n이야기'}]},
+   hot:[{kind:'float',look:'scope',p:[5.5,0,-1.5],t:'수평선 너머',d:'맑은 날에는 바다 건너 먼 땅이 아련히 보인다고들 한다. 할망이 놓으려던 다리는 저 너머를 향했을까.'},
+        {kind:'sign',look:'signRoof',p:[-3.4,0,2.6],t:'옛이야기 안내판',d:'바닷가 바위 곁에 낡은 안내판이 서 있다. 속옷과 다리 이야기가 적혀 있다.',e:'E1',txt:'속옷과 다리\n이야기'}]},
  mul:{name:'물장오리오름',w:'elder',map:[3.6,-3.9],npc:[2.8,0,0.8],
    cam:{pos:[0,2.7,10],look:[0,1.3,0]},
-   hot:[{kind:'sign',p:[4.8,0,3.4],t:'오름 능선 해설판',d:'능선 아래 해설판이 있다. 오름이 어떻게 생겼는지 전하는 이야기가 적혀 있다.',e:'E2',txt:'오름은\n어떻게 생겼나'},
-        {kind:'float',p:[9,3,-9],t:'멀리 이어진 오름들',d:'능선 너머로 크고 작은 오름이 겹겹이 이어진다. 해설판 한 귀퉁이에는 오름의 수에 관한 설명이 적혀 있다.',e:'E2b'},
-        {kind:'stone',p:[-0.6,0,2.2],t:'못가의 표지석',d:'고요한 못 곁에 표지석이 있다. 이곳의 위치와 전승이 새겨져 있다.',e:'E3',txt:'물장오리'}]},
+   hot:[{kind:'sign',look:'signTwin',p:[4.8,0,3.4],t:'오름 능선 해설판',d:'능선 아래 해설판이 있다. 오름이 어떻게 생겼는지 전하는 이야기가 적혀 있다.',e:'E2',txt:'오름은\n어떻게 생겼나'},
+        {kind:'float',look:'flag',p:[8.5,0,-2],t:'멀리 이어진 오름들',d:'능선 너머로 크고 작은 오름이 겹겹이 이어진다. 해설판 한 귀퉁이에는 오름의 수에 관한 설명이 적혀 있다.',e:'E2b'},
+        {kind:'stone',look:'cairn',p:[-0.6,0,2.2],t:'못가의 표지석',d:'고요한 못 곁에 표지석이 있다. 이곳의 위치와 전승이 새겨져 있다.',e:'E3',txt:'물장오리'}]},
  youngsil:{name:'한라산 영실',w:'oh',map:[-3.4,1.6],npc:[1.8,0,1.2],
    cam:{pos:[0,2.7,10],look:[0,2,0]},
-   hot:[{kind:'sign',p:[-4.8,0,3.4],t:'기암 군락 안내문',d:'우뚝한 바위들 앞에 안내문이 서 있다. 오백장군 바위의 내력이 적혀 있다.',e:'E4',txt:'영실 기암\n오백장군'},
-        {kind:'float',p:[7,2.4,-3],t:'안개',d:'안개가 바위 사이로 흘러든다. 금세 바위들이 움직이는 듯하다.'}]},
+   hot:[{kind:'sign',look:'slate',p:[-4.8,0,3.4],t:'기암 군락 안내문',d:'우뚝한 바위들 앞에 안내문이 서 있다. 오백장군 바위의 내력이 적혀 있다.',e:'E4',txt:'영실 기암\n오백장군'},
+        {kind:'float',look:'lamp',p:[6.5,0,0.5],t:'안개',d:'안개가 바위 사이로 흘러든다. 금세 바위들이 움직이는 듯하다.'}]},
  sanbang:{name:'산방산',w:'sea',map:[-8.6,4.3],npc:[1.6,0,1.8],
    cam:{pos:[0,2.5,10.5],look:[0,2.4,0]},
-   hot:[{kind:'sign',p:[-3.2,0,3.4],t:'절벽 아래 설명판',d:'깎아지른 절벽 아래 설명판이 있다. 산의 유래 이야기가 적혀 있다.',e:'E5',txt:'산방산의\n유래'},
-        {kind:'float',p:[6,1.4,3.6],t:'해안 바위',d:'바닷바람이 짠 내를 실어 온다. 산 아래 바다에는 오늘도 파도가 친다.'}]}
+   hot:[{kind:'sign',look:'signCliff',p:[-3.2,0,3.4],t:'절벽 아래 설명판',d:'깎아지른 절벽 아래 설명판이 있다. 산의 유래 이야기가 적혀 있다.',e:'E5',txt:'산방산의\n유래'},
+        {kind:'float',look:'buoy',p:[6,0,2.5],t:'해안 바위',d:'바닷바람이 짠 내를 실어 온다. 산 아래 바다에는 오늘도 파도가 친다.'}]}
 };
 
 /* 사건: 「사라진 해설사」. 증인은 단서를 주는 사람. key:true 인 진술이 수첩에 적을 단서(증언 카드). 나머지는 이본·배경 이야기(적어도 벌점 없음) */
@@ -166,23 +166,23 @@ const C2_EV={
  W4:{t:'바닷가 할머니의 증언',x:'서 대표가 소라 제기 사진을 서울 수집가 강 선생에게 보내 값을 흥정하는 통화를 들었다. 진짜는 팔고 축제에는 모조품을 쓰면 모른다는 말도 했다.',s:'증언 청취(가상 인물)'}
 };
 const C2_LOCS={
- bokdeok:{name:'귀덕 복덕개 포구',tpl:'gwangot',w:'sang',map:[-9.6,-2.9],npc:[2.4,0,2.4],
+ bokdeok:{name:'귀덕 복덕개 포구',tpl:'bokdeok',w:'sang',map:[-9.6,-2.9],npc:[2.4,0,2.4],
    cam:{pos:[0,2.5,10],look:[0,1.4,0]},
-   hot:[{kind:'float',p:[6,2.2,-14],t:'바람 센 수평선',d:'수평선 위로 바람을 잔뜩 머금은 구름이 흐른다. 영등할망이 바람을 몰고 오는 철이다.'},
-        {kind:'sign',p:[-3.4,0,2.6],t:'영등 맞이 안내판',d:'포구 한켠에 영등할망을 맞는 굿 안내판이 서 있다. 들어오는 날짜와 장소가 적혀 있다.',e:'E1',txt:'영등할망\n들어오는 날'}]},
- danggeo:{name:'마을 당 숲길',tpl:'mul',w:'dang',map:[-8.0,-1.0],npc:[2.8,0,0.8],
+   hot:[{kind:'float',look:'sock',p:[6.5,0,-1.5],t:'바람 센 수평선',d:'수평선 위로 바람을 잔뜩 머금은 구름이 흐른다. 영등할망이 바람을 몰고 오는 철이다.'},
+        {kind:'sign',look:'banner',p:[-3.4,0,2.6],t:'영등 맞이 안내판',d:'포구 한켠에 영등할망을 맞는 굿 안내판이 서 있다. 들어오는 날짜와 장소가 적혀 있다.',e:'E1',txt:'영등할망\n들어오는 날'}]},
+ danggeo:{name:'마을 당 숲길',tpl:'danggeo',w:'dang',map:[-8.0,-1.0],npc:[2.8,0,0.8],
    cam:{pos:[0,2.7,10],look:[0,1.3,0]},
-   hot:[{kind:'sign',p:[4.8,0,3.4],t:'영등바람 해설판',d:'숲길 입구에 해설판이 있다. 이 철에 부는 거센 바람과 바다 일을 조심하던 풍습이 적혀 있다.',e:'E2',txt:'영등바람\n이야기'},
-        {kind:'float',p:[9,3,-9],t:'한쪽으로 눕는 억새',d:'바람에 풀이 모두 한쪽으로 눕는다. 해설판 귀퉁이에는 마을마다 영등을 맞는 방식이 다르다는 설명이 적혀 있다.',e:'E2b'},
-        {kind:'stone',p:[-0.6,0,2.2],t:'당집 앞 표지석',d:'조용한 당집 곁에 표지석이 있다. 해녀와 어부가 굿을 올려 온 내력이 새겨져 있다.',e:'E3',txt:'영등굿'}]},
- udo:{name:'우도 항',tpl:'sanbang',w:'sun',map:[12.6,-3.0],npc:[1.6,0,1.8],
+   hot:[{kind:'sign',look:'leafSign',p:[4.8,0,3.4],t:'영등바람 해설판',d:'숲길 입구에 해설판이 있다. 이 철에 부는 거센 바람과 바다 일을 조심하던 풍습이 적혀 있다.',e:'E2',txt:'영등바람\n이야기'},
+        {kind:'float',look:'reeds',p:[8,0,-1],t:'한쪽으로 눕는 억새',d:'바람에 풀이 모두 한쪽으로 눕는다. 해설판 귀퉁이에는 마을마다 영등을 맞는 방식이 다르다는 설명이 적혀 있다.',e:'E2b'},
+        {kind:'stone',look:'gumjul',p:[-0.6,0,2.2],t:'당집 앞 표지석',d:'조용한 당집 곁에 표지석이 있다. 해녀와 어부가 굿을 올려 온 내력이 새겨져 있다.',e:'E3',txt:'영등굿'}]},
+ udo:{name:'우도 항',tpl:'udo',w:'sun',map:[12.6,-3.0],npc:[1.6,0,1.8],
    cam:{pos:[0,2.5,10.5],look:[0,2.4,0]},
-   hot:[{kind:'sign',p:[-3.2,0,3.4],t:'떠나는 길 설명판',d:'포구 곁 설명판에 영등할망이 제주를 떠날 때 우도 쪽으로 나간다는 이야기가 적혀 있다.',e:'E4',txt:'영등할망\n떠나는 길'},
-        {kind:'float',p:[6,1.4,3.6],t:'흔들리는 배들',d:'바람에 배들이 삐걱거린다. 새벽 첫 배는 벌써 떠난 뒤다.'}]},
- haenyeo:{name:'해녀박물관 앞 바닷가',tpl:'youngsil',mood:'sea',w:'hae',map:[11.2,-4.1],npc:[1.8,0,1.2],
+   hot:[{kind:'sign',look:'ferry',p:[-3.2,0,3.4],t:'떠나는 길 설명판',d:'포구 곁 설명판에 영등할망이 제주를 떠날 때 우도 쪽으로 나간다는 이야기가 적혀 있다.',e:'E4',txt:'영등할망\n떠나는 길'},
+        {kind:'float',look:'skiff',p:[6,0,1.5],t:'흔들리는 배들',d:'바람에 배들이 삐걱거린다. 새벽 첫 배는 벌써 떠난 뒤다.'}]},
+ haenyeo:{name:'해녀박물관 앞 바닷가',tpl:'haenyeo',mood:'sea',w:'hae',map:[11.2,-4.1],npc:[1.8,0,1.2],
    cam:{pos:[0,2.7,10],look:[0,2,0]},
-   hot:[{kind:'sign',p:[-4.8,0,3.4],t:'해녀 이야기 안내문',d:'바위 앞에 해녀의 물질과, 할망이 바다에 씨를 뿌린다는 이야기를 적은 안내문이 서 있다.',e:'E5',txt:'바다에 뿌린\n씨앗'},
-        {kind:'float',p:[7,2.4,-3],t:'안개 낀 바다',d:'안개 너머로 파도 소리만 들린다. 숨비소리가 들리는 듯하다.'}]}
+   hot:[{kind:'sign',look:'shell',p:[-4.8,0,3.4],t:'해녀 이야기 안내문',d:'바위 앞에 해녀의 물질과, 할망이 바다에 씨를 뿌린다는 이야기를 적은 안내문이 서 있다.',e:'E5',txt:'바다에 뿌린\n씨앗'},
+        {kind:'float',look:'tewak',p:[6.5,0,0.5],t:'안개 낀 바다',d:'안개 너머로 파도 소리만 들린다. 숨비소리가 들리는 듯하다.'}]}
 };
 const C2_WIT={
  sang:{name:'복덕개 포구 상군 해녀',role:'귀덕 포구에서 평생 물질한 상군 해녀',loc:'bokdeok',clue:'W1',st:[
@@ -368,7 +368,7 @@ const MOODS={
    prog:[[0,4,7,12,16],[9,12,16],[5,9,12,17],[7,11,14]],
    pad:{w:'triangle',v:.016,att:.4,cut:1500},arp:{p:[0,1,2,3,2,1,2,1],w:'triangle',v:.045,oct:24,dec:.3},bass:{p:['r',null,'f',null,'r',null,'f',null],w:'triangle',v:.07,oct:-12},bell:{pr:.08,v:.03,oct:36},space:.3}
 };
-const TPLMOOD={gwangot:'sea',mul:'deep',youngsil:'peak',sanbang:'temple'};
+const TPLMOOD={gwangot:'sea',mul:'deep',youngsil:'peak',sanbang:'temple',bokdeok:'sea',danggeo:'deep',udo:'sea',haenyeo:'sea'};
 const mf=m=>440*Math.pow(2,(m-69)/12);
 let BG=null; // {master,delay,run:{name,bus,...},step,next,timer,noise}
 function moodWanted(){
@@ -681,18 +681,90 @@ function ocean(w,y,sx,sz,col){
 }
 function cloud(x,y,z,s){const g=new THREE.Group();[[0,0,0,1],[.9,-.1,.2,.8],[-.9,-.15,0,.75],[.3,.35,0,.7]].forEach(a=>g.add(sph(a[3]*s,0xffffff,a[0]*s,a[1]*s,a[2]*s,1.3,.7,1,{flatShading:false,transparent:true,opacity:.85,emissive:0x444444})));g.position.set(x,y,z);return g}
 
+
+/* 단서 지점 모양: 장소마다 다르게 보이도록 look 이름으로 고른다 (각 6개 안팎의 도형만 사용해 가볍게) */
+function faceTex(g,txt,w,h,y,z,bg,fg,size){
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:textTex(txt,512,Math.round(512*h/w),bg,fg,size||48)}));
+  f.position.set(0,y,z);g.add(f);return f;
+}
+const LOOKS={
+  /* ----- 사건 1호 ----- */
+  scope(g,h){ // 관곶: 수평선을 보는 망원경
+    [[-.35,0,.3],[.35,0,.3],[0,0,-.4]].forEach(a=>{const l=cyl(.04,.04,1.5,0x3a3a40,a[0]*.5,.75,a[2]*.5,5);l.rotation.z=-a[0]*.5;l.rotation.x=a[2]*.3;g.add(l)});
+    const t=cyl(.14,.1,1.2,0x2f4a6a,0,1.55,0,10);t.rotation.x=Math.PI/2-.35;g.add(t);
+    g.add(cyl(.17,.17,.12,0xd9a94a,0,1.55,.5,10));return 2.5},
+  signRoof(g,h){ // 관곶: 작은 지붕 달린 안내판
+    g.add(box(.12,1.7,.12,0x5a3d22,-.8,.85,0));g.add(box(.12,1.7,.12,0x5a3d22,.8,.85,0));
+    g.add(box(1.5,.95,.08,0x8a6a40,0,1.45,0));faceTex(g,h.txt||h.t,1.4,.85,1.45,.05,'#7a5a36','#f6ecd2');
+    const r=box(2.1,.1,.7,0x3a2a1a,0,2.05,0);r.rotation.z=.08;g.add(r);return 2.8},
+  flag(g,h){ // 물장오리: 오름 능선 표지 깃대
+    g.add(cyl(.05,.07,3.2,0xcdb98a,0,1.6,0,6));const c=box(1.1,.7,.03,0x3f7a5a,.58,2.8,0);g.add(c);g.add(sph(.1,0xd9a94a,0,3.25,0,1,1,1,{},0));
+    g.add(cyl(.28,.38,.3,0x77746c,0,.15,0,6));g.userData.fl=c;return 3.8},
+  signTwin(g,h){ // 물장오리: 두 기둥에 매단 해설판
+    g.add(box(.14,1.9,.14,0x4a5a3a,-.8,.95,0));g.add(box(.14,1.9,.14,0x4a5a3a,.8,.95,0));
+    g.add(box(1.8,.12,.14,0x4a5a3a,0,1.85,0));g.add(box(1.4,.9,.06,0x7a8a5a,0,1.35,0));faceTex(g,h.txt||h.t,1.3,.8,1.35,.04,'#5a6a40','#f6ecd2');return 2.7},
+  cairn(g,h){ // 물장오리: 돌탑 표지석
+    [[.7,0],[.55,.55],[.42,1.0],[.3,1.35]].forEach((a,i)=>g.add(sph(a[0],0x77746c,(i%2?.06:-.05),a[1]+a[0]*.5,0,1,.7,1,{},0)));
+    g.add(box(.7,.4,.06,0x4a4a46,0,.4,.55));faceTex(g,h.txt||h.t,.64,.34,.4,.59,'#4a4a46','#f6ecd2',72);return 2.1},
+  slate(g,h){ // 영실: 바위에 기대 세운 검은 석판
+    g.add(sph(.9,0x6a6e70,0,.45,-.2,1.2,.7,.8,{},0));const b=box(1.3,.95,.1,0x2f3438,0,1.25,.25);b.rotation.x=-.18;g.add(b);
+    const f=faceTex(g,h.txt||h.t,1.2,.85,1.25,.31,'#2f3438','#e8e0c8');f.rotation.x=-.18;return 2.3},
+  lamp(g,h){ // 영실: 안개 속 걸이 등불
+    g.add(cyl(.06,.08,2.6,0x4a3a2a,0,1.3,0,6));g.add(box(.9,.07,.07,0x4a3a2a,.4,2.55,0));
+    const l=box(.32,.46,.32,0xffd890,.8,2.2,0,{emissive:0xffa840,emissiveIntensity:.9});g.add(l);g.add(cone(.3,.2,0x3a2a1a,.8,2.55,0,4));g.userData.fl=l;return 3.2},
+  signCliff(g,h){ // 산방: 둥근 윗면의 석제 해설판
+    g.add(box(1.4,1.6,.4,0x9a8a70,0,.8,0));const a=cyl(.7,.7,.4,0x9a8a70,0,1.6,0,14);a.rotation.x=Math.PI/2;g.add(a);
+    faceTex(g,h.txt||h.t,1.1,.9,1.05,.21,'#7a6a52','#f6ecd2');return 2.8},
+  buoy(g,h){ // 산방: 해안에 올라온 부표
+    g.add(sph(.55,0xd8482f,0,.6,0,1,1.1,1,{},1));g.add(cyl(.56,.56,.22,0xf2eadb,0,.6,0,12));g.add(cyl(.06,.06,.7,0x333333,0,1.35,0,6));g.add(sph(.1,0xffd56a,0,1.75,0,1,1,1,{},0));
+    g.add(sph(.7,0x6a6a62,.9,.3,.3,1,.5,.8,{},0));return 2.4},
+  /* ----- 사건 2호 ----- */
+  sock(g,h){ // 복덕개: 바람 자루
+    g.add(cyl(.05,.07,3.4,0xcfcfcf,0,1.7,0,6));const s1=cone(.3,1.4,0xf08a2a,.7,3.2,0,8),s2=cone(.22,.7,0xffffff,1.15,3.2,0,8);
+    s1.rotation.z=-Math.PI/2;s2.rotation.z=-Math.PI/2;g.add(s1);g.add(s2);g.userData.fl=s1;return 4.0},
+  banner(g,h){ // 복덕개: 영등 맞이 현수막
+    g.add(box(.14,2.6,.14,0x5a3d22,-.95,1.3,0));g.add(box(.14,2.6,.14,0x5a3d22,.95,1.3,0));g.add(box(2.1,.1,.1,0x5a3d22,0,2.55,0));
+    g.add(box(1.7,1.7,.03,0x24406a,0,1.6,0));faceTex(g,h.txt||h.t,1.6,1.6,1.6,.03,'#24406a','#f6ecd2',64);return 3.2},
+  leafSign(g,h){ // 당집 숲: 가지에 걸린 목판
+    g.add(cyl(.14,.2,2.8,0x4a3a2a,-.7,1.4,0,6));g.add(box(1.5,.1,.1,0x4a3a2a,0,2.6,0));
+    [-.5,.5].forEach(x=>g.add(cyl(.01,.01,.5,0x888888,x,2.3,0,4)));g.add(box(1.3,.8,.07,0x7a5a36,0,1.8,0));faceTex(g,h.txt||h.t,1.2,.7,1.8,.04,'#7a5a36','#f6ecd2');
+    g.add(cone(.35,.5,0x3a6a3a,.8,2.8,0,6));return 3.2},
+  reeds(g,h){ // 당집 숲: 한쪽으로 눕는 억새 무더기
+    const r=rng(5);for(let i=0;i<10;i++){const c=cone(.05,1.3+r()*.7,0xcbb26a,(r()-.5)*.9,.7,(r()-.5)*.6,4);c.rotation.z=-.5-r()*.25;g.add(c)}
+    g.add(sph(.5,0x6a6a60,-.2,.2,.3,1,.5,.8,{},0));return 2.0},
+  gumjul(g,h){ // 당집 숲: 금줄을 두른 표지석
+    g.add(box(.9,1.3,.5,0x6a6a62,0,.65,0));g.add(sph(.45,0x6a6a62,0,1.3,0,1,.5,.6,{},0));
+    const rp=mesh(new THREE.TorusGeometry(.5,.035,5,18),M(0xc9b27a),0,.95,0);rp.rotation.x=Math.PI/2;rp.scale.set(1,1.15,1);g.add(rp);
+    [-.35,0,.35].forEach(x=>g.add(box(.08,.28,.02,0xffffff,x,.78,.3)));faceTex(g,h.txt||h.t,.8,.45,.6,.26,'#5a5a52','#f6ecd2',72);return 2.1},
+  ferry(g,h){ // 우도 항: 선착장 말뚝 안내판
+    g.add(cyl(.18,.22,1.0,0x4a4a46,0,.5,0,8));g.add(box(.14,1.9,.14,0x5a3d22,-.1,.95,-.5));g.add(box(1.5,.9,.06,0xf2eadb,-.1,1.7,-.5));faceTex(g,h.txt||h.t,1.4,.8,1.7,-.46,'#f2eadb','#1f3a5a');
+    const ring=mesh(new THREE.TorusGeometry(.28,.07,6,14),M(0xd8482f),.75,1.4,-.4);g.add(ring);return 2.8},
+  skiff(g,h){ // 우도 항: 육지로 올라와 있는 작은 배
+    g.add(box(2.4,.35,.95,0x2f5a7a,0,.45,0));const b=box(.5,.5,.9,0x2f5a7a,1.35,.65,0);g.add(b);g.add(box(2.4,.08,1.0,0xf2eadb,0,.66,0));
+    g.add(cyl(.05,.05,1.6,0x4a3a22,-.3,1.3,0,5));g.add(box(.04,1.1,.9,0xf2eadb,-.2,1.5,0));return 2.5},
+  shell(g,h){ // 해녀박물관: 소라 장식 안내판
+    g.add(box(.14,1.5,.14,0x6a4a2a,-.7,.75,0));g.add(box(.14,1.5,.14,0x6a4a2a,.7,.75,0));g.add(box(1.7,.9,.07,0x3f6a7a,0,1.35,0));faceTex(g,h.txt||h.t,1.6,.8,1.35,.04,'#3f6a7a','#f6ecd2');
+    const sh=cone(.3,.7,0xf2d8b8,0,1.95,.08,8);sh.rotation.x=.4;g.add(sh);g.add(sph(.28,0xf2d8b8,0,1.85,.2,1,1,1,{},0));return 2.8},
+  tewak(g,h){ // 해녀박물관: 해녀의 테왁과 망사리
+    g.add(sph(.55,0xf0661c,0,.55,0,1,.85,1,{},1));g.add(cyl(.14,.14,.1,0x2f2f2f,0,1.0,0,8));
+    const net=mesh(new THREE.IcosahedronGeometry(.5,1),new THREE.MeshBasicMaterial({color:0xe8e0c8,wireframe:true}),.35,.2,.4);net.scale.set(1,1.2,1);g.add(net);
+    g.add(sph(.6,0x6a6a62,-.9,.15,.3,1,.4,.8,{},0));return 2.0},
+};
+
 /* 조사 지점(핫스팟) */
 function addHotspot(w,key,h){
   const g=new THREE.Group();g.position.set(...h.p);
-  const hasBody=h.kind==='sign'||h.kind==='stone';
+  const lookFn=h.look&&LOOKS[h.look];
+  const hasBody=!!lookFn||h.kind==='sign'||h.kind==='stone';
   let top=1.9;
-  if(h.kind==='sign'){
+  if(lookFn){top=lookFn(g,h)}
+  else if(h.kind==='sign'){
     g.add(box(.12,1.6,.12,0x5a3d22,0,.8,0));
     const board=box(1.5,.95,.08,0x8a6a40,0,1.65,0);g.add(board);
     const face=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.85),new THREE.MeshBasicMaterial({map:textTex(h.txt||h.t,512,300,'#7a5a36','#f6ecd2',48)}));
     face.position.set(0,1.65,.05);g.add(face);top=2.6;
   }
-  if(h.kind==='stone'){
+  else if(h.kind==='stone'){
     g.add(box(.9,1.2,.45,0x77746c,0,.6,0));
     const face=new THREE.Mesh(new THREE.PlaneGeometry(.8,.5),new THREE.MeshBasicMaterial({map:textTex(h.txt||h.t,256,160,'#77746c','#2a2824',64)}));
     face.position.set(0,.75,.24);g.add(face);top=1.9;
@@ -703,6 +775,7 @@ function addHotspot(w,key,h){
   const hit=new THREE.Mesh(new THREE.SphereGeometry(hasBody?1.1:.9),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.y=hasBody?1:top;g.add(hit);
   g.userData.pick={type:'hot',key,i:h._i};g.userData.dia=dia;g.userData.ring=ring;g.userData.top=top;
   w.upd.push(t=>{dia.position.y=top+Math.sin(t*2+h.p[0])*.08;dia.rotation.y=t*1.5;ring.position.y=dia.position.y;ring.rotation.x=Math.PI/2+Math.sin(t)*.3;ring.scale.setScalar(1+Math.sin(t*3)*.12)});
+  if(g.userData.fl){const f=g.userData.fl,r0=f.rotation.y,p0=f.rotation.z;w.upd.push(t=>{f.rotation.y=r0+Math.sin(t*3+h.p[0])*.18;f.rotation.z=p0+Math.sin(t*4)*.04})}
   w.scene.add(g);w.pick.push(g);w.hots=w.hots||{};w.hots[key]=g;
   return g;
 }
@@ -1043,7 +1116,7 @@ function setupWalk(w,k){
 function spotTarget(k,i){
   const L=LOCS[k];
   if(i==='npc')return[L.npc[0],1.5,L.npc[2]];
-  const h=L.hot[i];return[h.p[0],h.kind==='float'?3:1.4,h.p[2]];
+  const h=L.hot[i];return[h.p[0],h.kind==='float'&&!h.look?3:1.4,h.p[2]];
 }
 function openSpot(k,i){
   const w=WORLDS[k];if(!w||!walkActive())return;
@@ -1112,6 +1185,80 @@ function buildLoc(k){
     for(let i=0;i<9;i++){const x=-14+r()*28,z=-6+r()*3;if(Math.abs(x-2)<9)continue;w.scene.add(tree(x,z,.8+r()*.4))}
     const cl=cloud(6,12,-20,2.4);w.scene.add(cl);w.upd.push(t=>{cl.position.x=((t*.45+30)%70)-35});
     w.npcCfg={body:0x1c2a3a,legs:0x1c2a3a,hat:'scarf',extra:g=>{g.add(sph(.34,0xf08a2a,.75,.3,.3,1,1,1,{},1))}};
+  }
+
+  /* ===== 사건 2호 장소: 장소마다 고유한 장면 ===== */
+  if(T==='bokdeok'){ // 영등바람이 부는 이른 아침의 포구: 방파제, 등대, 줄지은 깃발
+    w=mkWorld(k,gradTex('#56708c','#ecd9bc'),[0xd9cdb8,16,64]);
+    lights(w,{sky:0xcfdbe8,ground:0x5a5850,hemi:.75,sun:0xffe2b0,sunI:.9,sunPos:[-10,9,-8]});
+    const q=mesh(new THREE.PlaneGeometry(60,16),M(0x5f5c58),0,0,3);q.rotation.x=-Math.PI/2;q.castShadow=false;w.scene.add(q);
+    ocean(w,-.05,130,70,0x3c6f88).position.z=-34;
+    const r=rng(31);for(let i=0;i<15;i++){const x=-13+i*1.55,z=-6.5+Math.sin(i*.7)*.4;w.scene.add(rock(x,z,1.1+r()*.35,0x4a4844))}
+    const lh=new THREE.Group();lh.add(cyl(.9,1.3,4.6,0xf2eadb,0,2.3,0,10));lh.add(cyl(.95,.95,.9,0xc0392b,0,3.6,0,10));lh.add(cyl(.7,.7,.9,0xfff2c0,0,5.1,0,8,{emissive:0xffe08a,emissiveIntensity:.9}));lh.add(cone(.95,.8,0xc0392b,0,5.95,0,10));lh.position.set(9.5,0,-9);w.scene.add(lh);
+    [[-7,-4],[-3,-9],[3.5,-7.5]].forEach((a,i)=>{const b=new THREE.Group();b.add(box(2,.4,.8,[0x2f5a7a,0xb04a2a,0xe8e0c8][i],0,.15,0));b.add(box(.5,.5,.76,0xf2eadb,.5,.55,0));b.add(cyl(.04,.04,1.8,0x4a3a22,-.5,1.1,0,5));b.position.set(a[0],0,a[1]);w.scene.add(b);w.upd.push(t=>{b.position.y=Math.sin(t*1.6+i)*.07;b.rotation.z=Math.sin(t*1.2+i)*.05})});
+    // 영등 맞이 깃발 줄
+    [-9,-1].forEach(x=>w.scene.add(cyl(.07,.09,3.4,0x5a3d22,x,1.7,-3.2,6)));
+    const cols=[0xc0392b,0xf0b73a,0x2f6aa0,0xf2eadb,0x3f8a5a];const fl=[];
+    for(let i=0;i<8;i++){const f=box(.55,.4,.03,cols[i%5],-8.3+i*.95,3.0-Math.sin(i/7*Math.PI)*.35,-3.2);w.scene.add(f);fl.push(f)}
+    w.upd.push(t=>{fl.forEach((f,i)=>{f.rotation.y=Math.sin(t*4+i)*.35;f.rotation.x=Math.sin(t*3+i*.7)*.15})});
+    for(let i=0;i<3;i++){const c=cloud(-12+i*10,8+i,-26,2.2);w.scene.add(c);const sp=1.1+i*.2;w.upd.push(t=>{c.position.x=((t*sp+i*20+30)%70)-35})}
+    w.npcCfg={body:0x2f5f7a,legs:0x24323a,hat:'scarf'};
+  }
+  if(T==='danggeo'){ // 어둑한 당 숲길: 돌길, 당집, 금줄, 반딧불
+    w=mkWorld(k,gradTex('#2a4034','#b8c9a0'),[0x7f9a80,8,38]);
+    lights(w,{sky:0xa8c4a0,ground:0x2a3a28,hemi:.62,sun:0xf0e8b8,sunI:.75,sunPos:[4,16,6]});
+    const gr=mesh(new THREE.PlaneGeometry(90,70),M(0x3a6a40),0,0,-8);gr.rotation.x=-Math.PI/2;gr.castShadow=false;w.scene.add(gr);
+    const r=rng(47);for(let i=0;i<11;i++){const s=box(1.5-r()*.3,.12,1.1,0x8a8a80,Math.sin(i*.6)*1.4,.04,6-i*1.25);s.rotation.y=(r()-.5)*.4;w.scene.add(s)}
+    for(let i=0;i<16;i++){const x=(i%8-3.5)*4.2+(r()-.5)*1.5,z=-6-Math.floor(i/8)*5-r()*3,s=1.5+r()*.9;const t=tree(x,z,s);t.children.forEach((c,j)=>{if(j>0)c.material.color.set(j===1?0x2f5a3a:0x3a6a44)});w.scene.add(t)}
+    // 당집
+    const d=new THREE.Group();d.add(box(3.2,1.8,2.4,0x8a7050,0,.9,0));const rf=cone(2.7,1.5,0x3a2f24,0,2.5,0,4);rf.rotation.y=Math.PI/4;rf.scale.set(1.15,1,.9);d.add(rf);d.add(box(.8,1.2,.06,0x2a1f16,0,.7,1.22));
+    d.position.set(-6.2,0,-6);w.scene.add(d);
+    // 돌담
+    for(let i=0;i<13;i++)w.scene.add(rock(3.5+i*.95,-3.5-Math.sin(i)*.2,.7+r()*.3,0x4a4a46));
+    // 금줄
+    [-9.5,-3.2].forEach(x=>w.scene.add(cyl(.09,.11,2.6,0x4a3a2a,x,1.3,-4.4,6)));
+    for(let i=0;i<7;i++)w.scene.add(box(.1,.34,.02,0xffffff,-9+i*.9,2.35-Math.sin(i/6*Math.PI)*.1,-4.4));
+    const pts=new Float32Array(48*3);for(let i=0;i<48;i++){pts[i*3]=(r()-.5)*24;pts[i*3+1]=.4+r()*3;pts[i*3+2]=-r()*14}
+    const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pts,3));
+    const ff=new THREE.Points(pg,new THREE.PointsMaterial({color:0xfff0a0,size:.16,transparent:true,opacity:.85,depthWrite:false}));w.scene.add(ff);
+    w.upd.push(t=>{ff.material.opacity=.55+Math.sin(t*2)*.3;ff.position.y=Math.sin(t*.8)*.2});
+    w.npcCfg={body:0x6a7a52,legs:0x3a3a2a,hat:'cap'};
+  }
+  if(T==='udo'){ // 한낮의 우도 항: 부두, 여객선, 둥근 섬과 등대, 갈매기
+    w=mkWorld(k,gradTex('#6cc0ea','#fff4d8'),[0xe6f3f0,24,90]);
+    lights(w,{sky:0xd8f0ff,ground:0xb8a678,hemi:.85,sun:0xfffae0,sunI:1.1,sunPos:[6,18,6]});
+    const sd=mesh(new THREE.PlaneGeometry(70,18),M(0xe9dcb4),0,0,6);sd.rotation.x=-Math.PI/2;sd.castShadow=false;w.scene.add(sd);
+    ocean(w,-.04,150,70,0x2fb0c0).position.z=-30;
+    const dk=box(18,.35,3.4,0x8a6a40,-2,.2,-3);w.scene.add(dk);for(let i=0;i<10;i++)w.scene.add(cyl(.12,.12,1.2,0x4a3a22,-10.5+i*1.9,.05,-4.8,5));
+    for(let i=0;i<7;i++)w.scene.add(cyl(.12,.14,.5,0x3a3a40,-9+i*2.6,.6,-1.6,6));
+    const fy=new THREE.Group();fy.add(box(6,.9,1.9,0xf6f2e8,0,.45,0));fy.add(box(6.02,.25,1.92,0x2f6aa0,0,.28,0));fy.add(box(3,.9,1.6,0xf6f2e8,-.4,1.35,0));fy.add(box(3.05,.28,1.64,0x3a9ad0,-.4,1.25,0));fy.add(cyl(.18,.2,.8,0xd8482f,.6,2.2,0,8));fy.position.set(-5,0,-8);w.scene.add(fy);
+    w.upd.push(t=>{fy.position.y=Math.sin(t*1.1)*.07;fy.rotation.z=Math.sin(t*.9)*.025});
+    const isl=sph(9,0x5aa04a,10,-1.4,-28,1.5,.65,1,{},1);w.scene.add(isl);w.scene.add(cone(3.6,4.2,0x4a8a3a,6,1.2,-27,8));
+    const lh=new THREE.Group();lh.add(cyl(.5,.7,3,0xffffff,0,1.5,0,8));lh.add(cyl(.52,.52,.5,0x222222,0,3.2,0,8));lh.add(cone(.6,.5,0x222222,0,3.7,0,8));lh.position.set(13,3,-27);w.scene.add(lh);
+    const r=rng(53);for(let i=0;i<12;i++)w.scene.add(rock(-14+i*2.6+r(),-8+r()*1.5,.55+r()*.3,0x3a3836));
+    const bd=[];for(let i=0;i<3;i++){const b=new THREE.Group();b.add(box(.5,.04,.14,0xffffff,0,0,0));b.add(box(.22,.04,.4,0xffffff,0,0,0));w.scene.add(b);bd.push(b)}
+    w.upd.push(t=>{bd.forEach((b,i)=>{const a=t*.5+i*2.1;b.position.set(Math.cos(a)*7-2,7+Math.sin(a*2)*.5+i*.6,-12+Math.sin(a)*3);b.rotation.y=-a;b.rotation.z=Math.sin(t*8+i)*.35})});
+    const cl=cloud(-6,13,-30,2.6);w.scene.add(cl);w.upd.push(t=>{cl.position.x=((t*.3+30)%70)-35});
+    w.npcCfg={body:0x1f4a6a,legs:0x1c2a3a,hat:'straw'};
+  }
+  if(T==='haenyeo'){ // 안개 낀 해녀박물관 앞 바닷가: 낮은 전시관, 불턱, 해녀 도구
+    w=mkWorld(k,gradTex('#9db3bd','#e6eef0'),[0xd9e3e6,6,34]);
+    lights(w,{sky:0xe6eef2,ground:0x6a7a78,hemi:.95,sun:0xffffff,sunI:.5,sunPos:[2,14,8]});
+    const gr=mesh(new THREE.PlaneGeometry(80,26),M(0x8a8a82),0,0,2);gr.rotation.x=-Math.PI/2;gr.castShadow=false;w.scene.add(gr);
+    ocean(w,-.04,130,50,0x4a7282).position.z=-26;
+    const mu=new THREE.Group();mu.add(box(12,2.5,3.6,0xe8e6de,0,1.25,0));mu.add(box(12.8,.4,4.2,0x4a5258,0,2.7,0));mu.add(box(8,1.0,.08,0x6a8a9a,0,1.4,1.84,{opacity:.85,transparent:true}));mu.add(box(2.2,1.7,.1,0x3a3a3a,4,.85,1.86));
+    const sp=cone(.5,2.6,0x4a5258,-5.2,4.0,0,6);mu.add(sp);mu.position.set(-1,0,-9);w.scene.add(mu);
+    const r=rng(61);
+    // 불턱: 둥글게 쌓은 돌담
+    for(let i=0;i<14;i++){const a=i/14*Math.PI*2;w.scene.add(rock(-5.5+Math.cos(a)*2.1,-2.2+Math.sin(a)*1.7,.55+r()*.2,0x55524c))}
+    for(let i=0;i<9;i++){w.scene.add(rock(-12+i*3+r()*2,-5+r()*1,.8+r()*.5,0x4a4844))}
+    // 널린 테왁
+    for(let i=0;i<6;i++){w.scene.add(sph(.4,[0xf0661c,0xe8a21c,0xd8482f][i%3],-1.5+i*1.4,.38,-4.4+(i%2)*.5,1,.85,1,{},1))}
+    // 빨래대
+    [[-3,-6.5],[3,-6.5]].forEach(a=>w.scene.add(cyl(.07,.09,2.8,0x5a3d22,a[0],1.4,a[1],6)));w.scene.add(box(6.2,.08,.08,0x5a3d22,0,2.7,-6.5));
+    for(let i=0;i<5;i++)w.scene.add(box(.8,1.4,.03,[0x24406a,0x1c1c20,0x3a5a7a][i%3],-2.4+i*1.2,1.95,-6.5));
+    for(let i=0;i<4;i++){const c=cloud(-12+i*7,1.2+r()*1.4,-4-i*2,1.5);c.children.forEach(m=>m.material.opacity=.4);w.scene.add(c);const s=.18+r()*.15;w.upd.push(t=>{c.position.x=((t*s+i*9+20)%50)-25})}
+    w.npcCfg={body:0x1f3f5a,legs:0x14202c,hat:'hair'};
   }
   // 조사 지점
   L.hot.forEach((h,i)=>{h._i=i;addHotspot(w,k+i,h);if(S.hot[k+i])markHotDone(w.hots[k+i])});
@@ -1678,6 +1825,10 @@ Object.assign(STOPS,{
  haenyeo:{n:'제주해녀박물관',r:'N',o:5.5,easy:1,tags:['myth','sea','walk'],e:'🐚',g:'#4f7f8a,#274a55',wk:1,min:70,rain:'part',walkTxt:'전시관은 실내, 주변은 평지',say:'바다 밭을 일구던 해녀들의 삶과 영등굿 이야기를 만날 수 있어. 사건 속 단서들을 정리하기 좋아!',tip:'비 오는 날에도 전시관은 편하게 볼 수 있어'},
  udo:{n:'우도',r:'N',o:6,easy:0,tags:['sea','photo','walk','myth'],e:'⛵',g:'#5a9aa8,#2a5a68',wk:2,min:180,rain:'out',walkTxt:'섬 안 이동 수단에 따라 걷는 양이 달라요 (배 시간 별도)',say:'영등할망이 제주를 떠나 향한다고 전하는 섬이야. 사건의 마지막 장면도 여기서 끝나!',warn:'배 운항 시간과 기상 상황을 출발 전에 꼭 확인하세요.',tip:'첫 배를 타면 시간이 넉넉해'}
 });
+/* 결과 화면 그림: images 폴더의 AI 생성 이미지. 없는 장소는 프로젝트 색 기본 그림 */
+const STOP_IMG={hamdeok:'hamdeok-beach',gwangot:'gwangot',stone:'stone-culture-park',jeolmul:'jeolmul-forest',mul:'muljangori-oreum',youngsil:'youngsil',sanbang:'sanbang-gulsa',yongmeori:'yongmeori-coast',bokdeok:'bokdeok-gae',haenyeo:'haenyeo-museum',udo:'udo'};
+STOP_IMG.museum='national-museum';STOP_IMG.natural='folk-natural-museum';
+Object.keys(STOP_IMG).forEach(k=>{if(STOPS[k])STOPS[k].img='images/'+STOP_IMG[k]+'.png'});
 const SRC_NOTE='프로토타입 샘플 정보 · 공식 확인 전';
 let CP={start:'',days:'2',who:'friend',move:'car',walk:'mid',tags:['myth'],theme:'story'};
 const COPT={
@@ -1688,7 +1839,13 @@ const COPT={
  theme:[['story','🕵️ 사건 따라가기 (추천)'],['free','🧭 내 취향대로']],
  tags:[['myth','📜 신화·이야기'],['nature','🌿 자연·숲'],['sea','🌊 바다·해안'],['photo','📷 풍경·사진'],['walk','👟 가벼운 산책']]
 };
-function openCourse(){renderCourseForm();$('courseOut').innerHTML='';document.querySelector('#pCourse .sheet').classList.remove('wide');$('pCourse').classList.add('on')}
+function courseView(v){
+  const r=v==='result',sh=document.querySelector('#pCourse .sheet');
+  $('courseForm').style.display=r?'none':'';$('courseBtns').style.display=r?'none':'';$('courseNav').style.display=r?'flex':'none';
+  sh.classList.toggle('wide',r);sh.scrollTop=0;
+}
+function courseBack(){$('courseOut').innerHTML='';courseView('form')}
+function openCourse(){renderCourseForm();$('courseOut').innerHTML='';courseView('form');$('pCourse').classList.add('on')}
 function renderCourseForm(){
   const row=(k,t,multi)=>`<div class="crow"><b>${t}</b><div class="chips">${COPT[k].map(([v,l])=>{const on=multi?CP.tags.includes(v):CP[k]===v;return `<button class="chip ${on?'on':''}" onclick="setC('${k}','${v}')">${l}</button>`}).join('')}</div></div>`;
   $('courseForm').innerHTML=`<div class="say"><span class="gav"></span><p>사건 해결 고생했어! 🍊 여행 조건을 골라 주면 맞춤 코스를 짜 줄게!</p></div>
@@ -1762,7 +1919,7 @@ function makeCourse(){
     h+=`<div class="day2"><div class="dhead"><span class="dbadge">${n===1?'DAY':dayNames[i]}</span><b>${story?CASE.courseTheme+' · ':''}${desc[reg]}</b><small class="muted">머무는 시간 약 ${hh?hh+'시간 ':''}${mm?mm+'분':''} (이동 시간 별도)</small></div>
     <div class="route">${d.map((s,j)=>`${j?'<span class="arr">➜</span>':''}<span class="rs">${s.e} ${s.n}</span>`).join('')}</div>
     <div class="cards">${d.map((s,j)=>{const cl=clueOf(s.id),wb=WKB[s.wk],si=story?ROUTE.indexOf(s.id):-1;
-      return `<div class="scard"><div class="simg" style="background:linear-gradient(150deg,${s.g.split(',')[0]},${s.g.split(',')[1]})"><span class="num">${j+1}</span><span class="big-e">${s.e}</span><i>AI 이미지 자리</i></div><div class="sbody"><b>${s.n}</b>
+      return `<div class="scard"><div class="simg${s.img?'':' noimg'}" style="background:linear-gradient(150deg,${s.g.split(',')[0]},${s.g.split(',')[1]})"><span class="big-e">${s.e}</span>${s.img?`<img src="${s.img}" alt="${esc(s.n)}" loading="lazy" onerror="this.parentNode.classList.add('noimg')">`:''}<span class="num">${j+1}</span><i class="ai">AI로 만든 이미지</i><i class="df">기본 그림</i></div><div class="sbody"><b>${s.n}</b>
       <div class="badges">${si>=0?`<span class="stp">🕵️ 사건 ${si+1}/${ROUTE.length}단계</span>`:''}<span class="wkb" style="background:${wb[1]}">걷기 ${wb[0]}</span><span class="tmb">약 ${s.min}분</span>${s.rain==='in'?'<span class="rnb">☔ 실내</span>':s.rain==='part'?'<span class="rnb">☔ 일부 실내</span>':''}</div>
       <p>${s.say}</p><div class="walkt">👟 ${s.walkTxt}</div>${cl?`<div class="cluet">🧩 사건 단서와 연결: ${cl.join(' · ')}</div>`:''}<div class="tip">💡 ${s.tip}</div>${s.warn?`<div class="warn2">⚠️ ${s.warn}</div>`:''}</div></div>`}).join('')}</div>
     ${outdoor.length&&alt.length?`<div class="rainbox">☔ <b>비 오는 날 대안</b> — ${outdoor.map(s=>s.n).join('·')} 대신 ${alt.map(s=>`${s.e} ${s.n}`).join(' 또는 ')}. 이동 거리는 지도 앱으로 확인해 줘.</div>`:''}</div>`;
@@ -1772,9 +1929,9 @@ function makeCourse(){
   if(skipped.length)h+=`<div class="say"><span class="gav"></span><p>${skipped.map(s=>s.n).join('·')}은(는) 걷는 부담이 커서 이번엔 뺐어. 대신 이야기는 국립제주박물관이나 제주돌문화공원 전시관에서 편하게 만날 수 있어!</p></div>`;
   h+=`<p class="muted lt">※ ${SRC_NOTE}. 걷는 거리·소요 시간·운영 시간·입장 정보는 대략적인 값이고 바뀔 수 있으니 가기 전에 꼭 공식 안내를 확인해 줘. 지금은 규칙 기반 추천이고, 이후 AI 에이전트가 더 자유로운 조건을 반영할 예정이야.</p>`;
   saveCourseRec('규칙',{intro:story?CASE.courseTheme+' · 「'+CASE.title+'」 따라가기':'맞춤 여행 코스',days:plan.map((d,i)=>({day:i+1,stops:d.map(s=>({id:s.id,why:s.say}))})).filter(d=>d.stops.length),notes:sn?[sn]:[]},[]);
-  $('courseOut').innerHTML=h;document.querySelector('#pCourse .sheet').classList.add('wide');
+  h+=`<p class="cbtns"><button class="cback" onclick="courseBack()">↩ 첫 페이지로</button></p>`;
+  $('courseOut').innerHTML=h;courseView('result');
   document.querySelectorAll('#courseOut .gav').forEach(e=>e.innerHTML=GAV);
-  $('courseOut').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 
@@ -1890,14 +2047,16 @@ async function runAI(){
   const res=ai||ruleRecommend(req);
   showAI(res,!!ai);saveCourseRec(ai?'AI':'규칙',res.course,res.words);
 }
+function thumb(src){return src?`<img class="thumb" src="${src}" alt="" onerror="this.remove()" title="AI로 만든 이미지">`:''}
+function termImg(t){const C=window.TAMRA_CHAT;if(!C)return '';const x=C.terms.find(e=>e.img&&e.keys.some(k=>k===t||t.includes(k)));return x?x.img:''}
 function showAI(r,fromAI){
   const lowNote=w=>w.confidence==='low'?' <small class="low">(확실하지 않아요. 확인해 보세요)</small>':'';
   let h=`<span class="src ${fromAI?'':'rule'}">${fromAI?'AI 추천':'규칙 추천 (AI 연결 안 함 또는 답을 쓸 수 없음)'}</span>`;
-  if(r.words.length)h+=`<dl>${r.words.map(w=>`<dt>📖 ${esc(w.term)}</dt><dd>${w.meaning?esc(w.meaning):'아직 뜻을 확인하지 못했어요.'}${lowNote(w)}</dd>`).join('')}</dl>`;
+  if(r.words.length)h+=`<dl>${r.words.map(w=>`<dt>${thumb(termImg(w.term))}📖 ${esc(w.term)}</dt><dd>${w.meaning?esc(w.meaning):'아직 뜻을 확인하지 못했어요.'}${lowNote(w)}</dd>`).join('')}</dl>`;
   else if(AIS.words)h+=`<p>이번 사건 단서에서 풀이가 필요한 낯선 단어를 찾지 못했어요.</p>`;
   if(r.course){
     h+=`<p><b>🧭 ${esc(r.course.intro)}</b></p>`;
-    if(r.course.days.length)h+=`<ol class="crs">${r.course.days.map(d=>`<li><b>DAY ${esc(d.day)}</b><br>${d.stops.map(s=>`${STOPS[s.id].e} ${esc(STOPS[s.id].n)} — ${esc(s.why)}`).join('<br>')}</li>`).join('')}</ol>`;
+    if(r.course.days.length)h+=`<ol class="crs">${r.course.days.map(d=>`<li><b>DAY ${esc(d.day)}</b><br>${d.stops.map(s=>`${thumb(STOPS[s.id].img)}${STOPS[s.id].e} ${esc(STOPS[s.id].n)} — ${esc(s.why)}`).join('<br>')}</li>`).join('')}</ol>`;
     h+=(r.course.notes||[]).map(n=>`<div class="warn2">⚠️ ${esc(n)}</div>`).join('');
     h+=`<p><button class="btn dark" onclick="openCourse()">조건을 골라 맞춤 코스 만들기</button></p>`;
   }
