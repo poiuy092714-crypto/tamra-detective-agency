@@ -140,9 +140,9 @@ const C1_LINKS=[
 ];
 /* 마지막 범인 지목: 누가·왜·어디 */
 const C1_ACCUSE=[
- {q:'누가 도록을 고쳤나요?',o:['민 이사 · 전시 기획 총괄, 도록 최종 승인','오 편집자 · 도록 교정 담당, 한 해설사와 20년 지기','백 팀장 · 후원사 홍보 담당, 완성된 도록을 받아 보기만 함'],a:0,why:'교정쇄 원본 끝 장의 서명 "민"은 도록을 최종 승인한 전시 기획 총괄, 민 이사의 것입니다.'},
- {q:'왜 이야기를 바꿨나요?',o:['후원사가 원하는 시원한 결말로 바꿔 전시를 띄우려고','한 해설사에 대한 개인적인 원한 때문에','전시를 취소시키고 이야기를 숨기려고'],a:0,why:'"다리 완성"처럼 시원한 결말로 고치고 이본을 하나로 단정했습니다. 이야기를 지우려던 게 아니라 팔기 좋게 바꾸려던 것입니다.'},
- {q:'한 해설사는 어디에 있나요?',o:['영실 안개 속 대피소','관곶 어부의 창고','산방산 아래 해녀 쉼터'],a:2,why:'교정쇄 원본을 맡긴 해녀의 쉼터 뒷방입니다. 영실에서 바다 쪽 믿을 사람에게 맡겼다는 말과 이어집니다.'}
+ {q:'누가 도록을 고쳤나요?',o:['민 이사 · 전시 기획 총괄, 도록 최종 승인','오 편집자 · 도록 교정 담당, 한 해설사와 20년 지기','백 팀장 · 후원사 홍보 담당, 완성된 도록을 받아 보기만 함'],a:0,miss:["", "교정쇄 원본 끝 장의 서명이 “오”가 아니에요. “누가 고쳤나” 결론의 서명을 다시 읽어 보세요.", "도록을 보기만 한 사람이 아니라 서명으로 승인한 사람이 있어요. “누가 고쳤나” 결론을 다시 읽어 보세요."],why:'교정쇄 원본 끝 장의 서명 "민"은 도록을 최종 승인한 전시 기획 총괄, 민 이사의 것입니다.'},
+ {q:'왜 이야기를 바꿨나요?',o:['후원사가 원하는 시원한 결말로 바꿔 전시를 띄우려고','한 해설사에 대한 개인적인 원한 때문에','전시를 취소시키고 이야기를 숨기려고'],a:0,miss:["", "어디에도 개인적인 원한을 말한 증언은 없어요. “무엇이 바뀌었나” 결론을 다시 읽어 보세요.", "이야기를 숨기려던 게 아니라 시원한 결말로 고친 흔적이에요. “무엇이 바뀌었나” 결론을 다시 읽어 보세요."],why:'"다리 완성"처럼 시원한 결말로 고치고 이본을 하나로 단정했습니다. 이야기를 지우려던 게 아니라 팔기 좋게 바꾸려던 것입니다.'},
+ {q:'한 해설사는 어디에 있나요?',o:['영실 안개 속 대피소','관곶 어부의 창고','산방산 아래 해녀 쉼터'],a:2,miss:["영실은 원본을 맡기고 떠난 곳이에요. “원본은 어디에” 결론의 “바다 쪽”을 다시 읽어 보세요.", "관곶은 어부를 만난 곳일 뿐이에요. “원본은 어디에” 결론의 “바다 쪽 믿을 사람”을 다시 읽어 보세요.", ""],why:'교정쇄 원본을 맡긴 해녀의 쉼터 뒷방입니다. 영실에서 바다 쪽 믿을 사람에게 맡겼다는 말과 이어집니다.'}
 ];
 const C1_FACTS=[
  '설문대할망은 제주를 만든 거인 여신으로 전해집니다.',
@@ -230,9 +230,9 @@ const C2_LINKS=[
  {id:'L5',a:'E5',b:'W4',tag:'왜',t:'수집가에게 팔고 축제에는 모조품을 쓰려 했다',x:'바다에 씨를 뿌려 풍요를 비는 굿의 그릇은 팔 물건이 아닙니다. 서 대표는 사진을 서울 수집가 강 선생에게 보내 값을 흥정했고, 축제에는 모조품을 쓰려 했습니다.'}
 ];
 const C2_ACCUSE=[
- {q:'누가 제기를 가져갔나요?',o:['서 대표 · 축제 대행사 대표, 행사 준비를 핑계로 당집을 드나듦','이장 · 당집 열쇠를 가진 마을 대표, 서 대표에게 열쇠를 빌려줌','강 선생 · 서울의 민속품 수집가, 제기 사진을 받아 본 구매 희망자'],a:0,why:'당집 앞을 맴돌며 제기를 촬영하고, 새벽 첫 배로 상자를 싣고 우도로 간 사람은 서 대표입니다. 이장은 열쇠를 빌려주었을 뿐이고, 강 선생은 현장에 없었습니다.'},
- {q:'왜 가져갔나요?',o:['진품은 수집가에게 팔고 축제에는 모조품을 쓰려고','마을 굿을 망쳐 경쟁 대행사를 곤란하게 하려고','제기를 더 안전하게 보관하려고 옮긴 것'],a:0,why:'서 대표는 진품 사진을 수집가에게 보내 값을 흥정하고, 축제에는 모조품을 쓰면 모른다고 했습니다. 목적은 돈이었습니다.'},
- {q:'제기는 지금 어디에 있나요?',o:['우도 항 바로 옆 창고','귀덕 포구 당집 뒤 창고','성산 선착장 매표소'],a:0,why:'새벽 첫 배로 건너간 상자가 들어간 곳은 우도 항 바로 옆 창고입니다.'}
+ {q:'누가 제기를 가져갔나요?',o:['서 대표 · 축제 대행사 대표, 행사 준비를 핑계로 당집을 드나듦','이장 · 당집 열쇠를 가진 마을 대표, 서 대표에게 열쇠를 빌려줌','강 선생 · 서울의 민속품 수집가, 제기 사진을 받아 본 구매 희망자'],a:0,miss:["", "이장은 열쇠를 빌려준 쪽이에요. 직접 움직인 사람의 목격 증언을 다시 읽어 보세요.", "강 선생은 사진을 받아 본 구매 희망자예요. 직접 움직인 사람의 목격 증언을 다시 읽어 보세요."],why:'당집 앞을 맴돌며 제기를 촬영하고, 새벽 첫 배로 상자를 싣고 우도로 간 사람은 서 대표입니다. 이장은 열쇠를 빌려주었을 뿐이고, 강 선생은 현장에 없었습니다.'},
+ {q:'왜 가져갔나요?',o:['진품은 수집가에게 팔고 축제에는 모조품을 쓰려고','마을 굿을 망쳐 경쟁 대행사를 곤란하게 하려고','제기를 더 안전하게 보관하려고 옮긴 것'],a:0,miss:["", "경쟁 대행사를 곤란하게 하려던 정황은 없어요. 진품 사진과 값을 흥정한 증언을 다시 읽어 보세요.", "보관이 목적이라면 사진을 보내 값을 물을 이유가 없어요. 수집가와 주고받은 내용을 다시 읽어 보세요."],why:'서 대표는 진품 사진을 수집가에게 보내 값을 흥정하고, 축제에는 모조품을 쓰면 모른다고 했습니다. 목적은 돈이었습니다.'},
+ {q:'제기는 지금 어디에 있나요?',o:['우도 항 바로 옆 창고','귀덕 포구 당집 뒤 창고','성산 선착장 매표소'],a:0,miss:["", "당집 뒤 창고는 상자를 싣고 떠난 곳이에요. 첫 배가 닿은 곳의 증언을 다시 읽어 보세요.", "성산 선착장은 배를 탄 곳이지 도착한 곳이 아니에요. 첫 배가 닿은 곳을 다시 읽어 보세요."],why:'새벽 첫 배로 건너간 상자가 들어간 곳은 우도 항 바로 옆 창고입니다.'}
 ];
 const C2_FACTS=[
  '영등할망은 바람의 신으로, 음력 2월 초하루에 한림읍 귀덕리 복덕개로 들어온다고 전합니다.',
@@ -342,9 +342,9 @@ const C3_LINKS=[
  {id:'L5',a:'E5',b:'W4',tag:'왜',t:'토종 씨앗을 자기 품종으로 등록해 독점하려 했다',x:'씨앗을 나눠 심으며 시작한 농사의 씨앗은 한 사람의 것이 될 수 없습니다. 곽 소장은 사진을 해외 종자 회사에 보내 품종 등록과 독점을 흥정했고, 행사에는 시중 씨앗을 쓰려 했습니다.'}
 ];
 const C3_ACCUSE=[
- {q:'용의자 세 명 중 누가 씨앗을 가져갔나요?',o:['곽 소장 · 종자 연구소 소장, 알리바이가 무너진 사람','우 회장 · 마을 종자 모임 대표, 열쇠를 이미 빌려준 사람','하 팀장 · 행사 설치팀 팀장, 열쇠가 없는 사람'],a:0,why:'우 회장은 열쇠를 이미 곽 소장에게 넘겼고, 하 팀장은 열쇠 자체가 없었습니다. 새벽에 상자를 혼인지 옆 비닐하우스로 옮긴 곽 소장만 알리바이가 무너졌습니다.'},
- {q:'왜 가져갔나요?',o:['토종 씨앗을 자기 품종으로 등록해 독점하려고','경쟁 연구소의 행사를 방해하려고','씨앗을 더 안전하게 보관하려고 옮긴 것'],a:0,why:'곽 소장은 씨앗 사진을 해외 회사에 보내 품종 등록과 독점으로 큰돈이 된다고 했고, 행사에는 시중 씨앗을 쓰려 했습니다. 목적은 독점과 돈이었습니다.'},
- {q:'씨앗은 지금 어디에 있나요?',o:['혼인지 옆 시험 밭 비닐하우스','삼성혈 관리사무소 창고','성산항 냉동 창고'],a:0,why:'새벽에 옮겨진 상자가 들어간 곳은 혼인지 옆 시험 밭 비닐하우스입니다.'}
+ {q:'용의자 세 명 중 누가 씨앗을 가져갔나요?',o:['곽 소장 · 종자 연구소 소장, 알리바이가 무너진 사람','우 회장 · 마을 종자 모임 대표, 열쇠를 이미 빌려준 사람','하 팀장 · 행사 설치팀 팀장, 열쇠가 없는 사람'],a:0,miss:["", "우 회장은 열쇠를 이미 넘겼어요. 용의자 파일의 열쇠·알리바이를 다시 읽어 보세요.", "하 팀장은 열쇠 자체가 없었어요. 용의자 파일의 열쇠·알리바이를 다시 읽어 보세요."],why:'우 회장은 열쇠를 이미 곽 소장에게 넘겼고, 하 팀장은 열쇠 자체가 없었습니다. 새벽에 상자를 혼인지 옆 비닐하우스로 옮긴 곽 소장만 알리바이가 무너졌습니다.'},
+ {q:'왜 가져갔나요?',o:['토종 씨앗을 자기 품종으로 등록해 독점하려고','경쟁 연구소의 행사를 방해하려고','씨앗을 더 안전하게 보관하려고 옮긴 것'],a:0,miss:["", "경쟁 연구소를 방해하려던 정황은 없어요. 해외 회사에 사진을 보낸 증언을 다시 읽어 보세요.", "보관이 목적이라면 품종 등록 얘기를 할 이유가 없어요. 사진을 받은 쪽의 증언을 다시 읽어 보세요."],why:'곽 소장은 씨앗 사진을 해외 회사에 보내 품종 등록과 독점으로 큰돈이 된다고 했고, 행사에는 시중 씨앗을 쓰려 했습니다. 목적은 독점과 돈이었습니다.'},
+ {q:'씨앗은 지금 어디에 있나요?',o:['혼인지 옆 시험 밭 비닐하우스','삼성혈 관리사무소 창고','성산항 냉동 창고'],a:0,miss:["", "삼성혈 사무소는 아니에요. 새벽에 옮겨진 곳의 증언을 다시 읽어 보세요.", "성산항 냉동 창고는 아니에요. 새벽에 옮겨진 곳의 증언을 다시 읽어 보세요."],why:'새벽에 옮겨진 상자가 들어간 곳은 혼인지 옆 시험 밭 비닐하우스입니다.'}
 ];
 /* 용의자 3명: 말(알리바이)과 맞거나 부딪히는 카드를 내밀면 가려진다. proof=받아들이는 카드, v=결과 */
 const C3_SUS=[
@@ -391,7 +391,7 @@ const CASES={
    slip:'의뢰인 <b>한지아</b> · 아버지 한도현 해설사가 사흘 전 사라짐.<br>전시 도록이 누군가에 의해 <b>바뀐 정황</b>. 현장 증거와 증언을 모아 <b>누가·왜·어디</b>를 밝힐 것.',
    places:'제주 네 곳',resNote:'한 해설사의 노트 · 되찾은 설문대할망 이야기',resRoute:'한 해설사가 걸었던 길을 따라',
    topic:'한 선생 일',plead:'한 선생을 꼭 찾아 주시오.',keyHint:'한 선생님의 행적이 담긴 말',seek:'한 선생님을 본 사람일지도 몰라요!',
-   route:['gwangot','mul','youngsil','sanbang'],courseTheme:'설문대할망 이야기 길',courseIntro:'도록이 바뀐 걸 알아챈 한 해설사의 발자취를 사건 순서대로 따라가는 코스야. 단서를 찾던 곳에 직접 서 보면 이야기가 훨씬 또렷해져!',GIST:C1_GIST,VIS:C1_VIS,EV:C1_EV,LOCS:C1_LOCS,WIT:C1_WIT,LINKS:C1_LINKS,ACCUSE:C1_ACCUSE,FACTS:C1_FACTS,INTRO:C1_INTRO,OUTRO:C1_OUTRO,EVIC:C1_EVIC,PH:C1_PH,objection:true,time:'약 10분',lvl:'★★'},
+   route:['gwangot','mul','youngsil','sanbang'],courseTheme:'설문대할망 이야기 길',courseIntro:'도록이 바뀐 걸 알아챈 한 해설사의 발자취를 사건 순서대로 따라가는 코스야. 단서를 찾던 곳에 직접 서 보면 이야기가 훨씬 또렷해져!',GIST:C1_GIST,VIS:C1_VIS,EV:C1_EV,LOCS:C1_LOCS,WIT:C1_WIT,LINKS:C1_LINKS,ACCUSE:C1_ACCUSE,FACTS:C1_FACTS,INTRO:C1_INTRO,OUTRO:C1_OUTRO,EVIC:C1_EVIC,PH:C1_PH,objection:true,time:'약 10분',lvl:'★',ease:2},
  c2:{id:'c2',no:2,tag:'CASE 002',code:'탐라-002',title:'영등할망의 소라',blurb:'굿을 사흘 앞두고, 마을의 소라 제기가 사라졌다. (초안)',
    client:'고은비 (귀덕 마을 영등굿 재현 행사 진행자)',req:'도난 사건 · 영등굿 소라 제기 분실',
    slip:'의뢰인 <b>고은비</b> · 마을 영등굿을 사흘 앞두고 당집의 <b>소라 제기</b>가 사라짐.<br>자물쇠는 멀쩡함. 현장 증거와 증언을 모아 <b>누가·왜·어디</b>를 밝힐 것.',
@@ -404,7 +404,7 @@ CASES.c3={id:'c3',no:3,tag:'CASE 003',code:'탐라-003',title:'씨앗 상자의 
    slip:'의뢰인 <b>부다영</b> · 씨앗 나눔 행사를 열흘 앞두고 마을 <b>토종 씨앗</b>이 보관함에서 사라짐.<br>자물쇠는 멀쩡함. 현장 증거와 증언을 모아 <b>누가·왜·어디</b>를 밝힐 것.',
    places:'제주 네 곳',resNote:'세 신인 이야기 노트 · 되찾은 씨앗의 약속',resRoute:'세 신인의 이야기를 따라',
    topic:'씨앗 일',plead:'씨앗을 꼭 찾아 주시오.',keyHint:'사라진 씨앗의 행방이 담긴 말',seek:'씨앗을 본 사람일지도 몰라요!',
-   route:['samseong','samsa','yeonhon','honin'],courseTheme:'세 신인 씨앗 길',courseIntro:'탐라의 첫 사람이 솟은 숲에서 시작해, 활로 땅을 나눈 풀밭과 나무 상자가 닿은 바닷가를 지나, 혼례를 올린 연못까지 이어지는 코스야. 사건 속 이야기를 따라 걸어 봐!',GIST:C3_GIST,VIS:C3_VIS,EV:C3_EV,LOCS:C3_LOCS,WIT:C3_WIT,LINKS:C3_LINKS,ACCUSE:C3_ACCUSE,FACTS:C3_FACTS,INTRO:C3_INTRO,OUTRO:C3_OUTRO,EVIC:C3_EVIC,PH:C3_PH,SUS:C3_SUS,proof:['W2','W3','W4'],time:'약 12분',lvl:'★★★'};
+   route:['samseong','samsa','yeonhon','honin'],courseTheme:'세 신인 씨앗 길',courseIntro:'탐라의 첫 사람이 솟은 숲에서 시작해, 활로 땅을 나눈 풀밭과 나무 상자가 닿은 바닷가를 지나, 혼례를 올린 연못까지 이어지는 코스야. 사건 속 이야기를 따라 걸어 봐!',GIST:C3_GIST,VIS:C3_VIS,EV:C3_EV,LOCS:C3_LOCS,WIT:C3_WIT,LINKS:C3_LINKS,ACCUSE:C3_ACCUSE,FACTS:C3_FACTS,INTRO:C3_INTRO,OUTRO:C3_OUTRO,EVIC:C3_EVIC,PH:C3_PH,SUS:C3_SUS,proof:['W2','W3','W4'],time:'약 12분',lvl:'★★★★'};
 CASES.c4={id:'c4',no:4,tag:'CASE 004',title:'업데이트 준비 중',blurb:'새로운 사건이 곧 찾아옵니다.',soon:true};
 let CASE,EV,LOCS,WIT,LINKS,ACCUSE,FACTS,INTRO,OUTRO,EVIC,PH,SUS=null;
 let LOCNAME={},evLoc={},CLOC={};
@@ -1504,7 +1504,7 @@ function updHud(){
   document.querySelectorAll('.evN').forEach(e=>e.textContent=S.ev.length);
   document.querySelectorAll('.evT').forEach(e=>e.textContent=n);
   const mg=$('mapGoal');if(mg){const T=LINKS.length;mg.innerHTML=S.ev.length<n?`🎯 지금 할 일: 장소를 돌며 단서 모으기 <b>${S.ev.length}/${n}</b>`:S.links.length<T?`🎯 지금 할 일: 🧩 사건 보드에서 카드 이어 보기 <b>${S.links.length}/${T}</b>`:(susPending()?'🎯 지금 할 일: 🕵️ 보드에서 용의자 3명의 알리바이 확인':'🎯 지금 할 일: 🧩 보드에서 “범인 지목하기”')}
-  ['heartsM','heartsS','heartsE'].forEach(i=>{const e=$(i);if(e)e.innerHTML=`연결 <b>${S.links.length}</b>/${LINKS.length}<span class="sc" title="헛짚기와 힌트 횟수를 합쳐 등급이 정해져요 (2회 이하 S · 5회 이하 A)"> · 등급점수 <b class="${S.mistakes+S.hints>5?'bad':S.mistakes+S.hints>2?'mid':''}">${S.mistakes+S.hints}</b></span>`});
+  ['heartsM','heartsS','heartsE'].forEach(i=>{const e=$(i);if(e)e.innerHTML=`연결 <b>${S.links.length}</b>/${LINKS.length}<span class="sc" title="헛짚기와 힌트 횟수를 합쳐 등급이 정해져요 (${2+(CASE.ease||0)}회 이하 S · ${5+(CASE.ease||0)}회 이하 A)"> · 등급점수 <b class="${S.mistakes+S.hints>5+(CASE.ease||0)?'bad':S.mistakes+S.hints>2+(CASE.ease||0)?'mid':''}">${S.mistakes+S.hints}</b></span>`});
   $('progM').textContent=`단서 ${S.ev.length} / ${n} · 연결 ${S.links.length} / ${LINKS.length}`;
 }
 function fadeTo(fn,delay){
@@ -1944,10 +1944,14 @@ function renderAcc(){
   el.classList.add('on');
   el.innerHTML=`<div class="accbox"><span class="stamp">범인 지목 ${ACC.i+1}/${ACCUSE.length}</span><h3>${Q.q}</h3>${accOrder(ACC.i).map((k,j)=>`<button class="btn" onclick="answerAcc(${j})">${Q.o[k]}</button>`).join('')}<p style="margin:.6em 0 0"><button class="btn dark" onclick="ACC=null;renderBoard()">보드로 돌아가기</button></p></div>`;
 }
+/* 틀린 선택지를 왜 아닌지 한 줄로: 문항의 why(정답 이유)와 이어 보게 한다 */
+function accMiss(Q,j){
+  const pick=(Q.o[j]||'').split(' · ')[0];
+  return '“'+pick+'”는 아니에요. '+((Q.miss&&Q.miss[j])||'연결된 결론을 다시 읽어 보세요.')}
 function answerAcc(j){
   const Q=ACCUSE[ACC.i];
   j=accOrder(ACC.i)[j];
-  if(j!==Q.a){S.mistakes++;persist();updHud();sfx('bad');shakeEls(['.accbox']);toast('단서와 맞지 않아요. 연결된 결론을 다시 읽어 보세요.');return}
+  if(j!==Q.a){S.mistakes++;persist();updHud();sfx('bad');shakeEls(['.accbox']);toast(accMiss(Q,j));return}
   sfx('ok');toast('✔ '+Q.why);
   if(ACC.i===0&&CASE.proof){setTimeout(askProof,1400);return}
   advanceAcc();
@@ -1956,7 +1960,7 @@ function answerAcc(j){
 /* ===== 종결: 사무소로 돌아와 의뢰인에게 보고 ===== */
 function finish(){
   S.solved=true;
-  const pt=S.mistakes+S.hints,grade=pt<=2?'S':pt<=5?'A':'B',xp={S:300,A:200,B:120}[grade];
+  const pt=S.mistakes+S.hints,ez=CASE.ease||0,grade=pt<=2+ez?'S':pt<=5+ez?'A':'B',xp={S:300,A:200,B:120}[grade];
   const prev=profile.cases[CASE.id];
   if(!prev||xp>(prev.xp||0)){profile.xp+=xp-(prev?prev.xp:0);profile.cases[CASE.id]={grade,xp,mistakes:S.mistakes,hints:S.hints,date:new Date().toISOString().slice(0,10)}}
   persist();
@@ -2289,6 +2293,11 @@ function copyCourse(btn){
   const old=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>done(true),()=>done(old()));else done(old());
 }
+/* 사건 따라가기에서 빠진 장소도 이야기는 이어 가도록: 단서와 "걷지 않고 만나는 법"을 보여 준다 */
+function skipBox(ids,maxWk){
+  if(!ids.length)return '';
+  const how={mul:'멀리서 오름 능선을 바라보거나, 제주돌문화공원 전시관에서 설문대할망 이야기를 만나요',youngsil:'오백장군 이야기는 전시관·안내판으로 만나고, 가까운 전망 지점에서 한라산을 올려다봐요',sanbang:'굴사까지 오르지 않아도 산방산 아래에서 올려다보는 것만으로 이야기가 또렷해져요'};
+  return `<div class="skipbox"><b>이번엔 직접 가지 않는 곳 · 이야기는 그대로 이어져요</b>${ids.map(id=>{const s=STOPS[id],cl=clueOf(id);return `<div class="sk"><span>${s.e} <b>${s.n}</b> <small>${s.wk>maxWk?'걷는 부담이 커서':'일정·이동 때문에'} 뺐어요</small></span>${cl?`<em>🧩 사건 단서: ${cl.join(' · ')}</em>`:''}<span>👉 ${how[id]||'전시관·안내판으로 이야기를 만나요'}</span></div>`}).join('')}<small class="muted">조건을 바꾸면 다시 코스에 들어올 수 있어요. 걷는 정도는 방문 전 공식 안내로 확인해 주세요.</small></div>`}
 function buildCourse(){
   const n=+CP.days,slow=CP.who==='slow',story=CP.theme==='story',ROUTE=CASE.route||[];
   const maxWk=slow||CP.walk==='low'?1:(CP.who==='kid'||CP.who==='parent'||CP.walk==='mid')?2:3;
@@ -2310,6 +2319,12 @@ function buildCourse(){
   if(n>=2){plan.push(pick('N',Math.min(maxN,3)));plan.push(pick('S',Math.min(maxN,3)))}
   if(n===3)plan.push(pick('*',Math.min(maxN,3)));
   if(!plan.some(d=>d.length)){courseEmpty();return}
+  /* 일정은 길게 골랐는데 한 지역이 비면, 남은 장소로 다음 날을 채운다 */
+  if(story&&plan.some((d,i)=>i<n&&!d.length)){ // 그래도 비면 다른 사건 길의 쉬운 장소를 빌려 온다
+    Object.entries(STOPS).filter(([id,s])=>!s.alt&&other.has(id)&&s.wk<=maxWk&&!used.has(id)).forEach(([id,s])=>pool.push({id,...s,x:1,sc:s.tags.filter(t=>CP.tags.includes(t)).length+(s.core?1.2:0)}))}
+  for(let i=0;i<n;i++)if(!plan[i].length){
+    const rem=['N','S'].map(r=>[r,pool.filter(s=>!used.has(s.id)&&s.r===r).length]).sort((a,b)=>b[1]-a[1])[0];
+    if(rem[1])plan[i]=pick(rem[0],Math.min(maxN,3))}
   const dayNames=['DAY 1','DAY 2','DAY 3'];
   const desc={N:'제주시 · 북동쪽 이야기 길 🧭','S':'서귀포 · 남서쪽 이야기 길 🧭','*':'여유롭게 즐기는 날 ☕'};
   const whoTxt={solo:'혼자서도 충분히 재밌을 거야!',friend:'친구랑 가면 사진 찍을 곳이 가득해!',kid:'아이랑 걷기 편한 곳 위주로 골랐어!',parent:'부모님 모시고 무리 없는 곳 위주로 골랐어!',slow:'천천히, 힘들지 않게 다닐 수 있는 곳만 골랐어!'}[CP.who];
@@ -2319,7 +2334,7 @@ function buildCourse(){
   if(story){
     const inPlan=new Set(plan.flat().map(s=>s.id));
     const strip=ROUTE.map((id,i)=>{const s=STOPS[id],ok=inPlan.has(id);return `<span class="rt ${ok?'ok':'no'}">${i+1}. ${s.e} ${s.n}${ok?'':' <small>(이번엔 제외)</small>'}</span>`}).join('<span class="arr">➜</span>');
-    h+=`<div class="stbox"><b>🕵️ ${CASE.courseTheme} · 「${CASE.title}」 따라가기</b><p>${CASE.courseIntro}</p><div class="route">${strip}</div>${ROUTE.some(id=>!inPlan.has(id))?'<small class="muted">제외된 곳은 걷기 부담·일정·이동 수단 때문에 뺐어. 조건을 바꾸면 다시 들어올 수 있어!</small>':''}</div>`;
+    h+=`<div class="stbox"><b>🕵️ ${CASE.courseTheme} · 「${CASE.title}」 따라가기</b><p>${CASE.courseIntro}</p><div class="route">${strip}</div>${skipBox(ROUTE.filter(id=>!inPlan.has(id)),maxWk)}</div>`;
   }
   const sn=seasonNote(CP.start);if(sn)h+=`<div class="warn2">🌦️ ${sn}</div>`;
   if(CP.move==='bus')h+=`<div class="warn2">🚌 버스는 노선과 배차 간격에 따라 이동이 오래 걸릴 수 있어서 하루 장소를 줄였어. 가기 전에 노선과 시간표를 꼭 확인해 줘.</div>`;
@@ -2338,9 +2353,10 @@ function buildCourse(){
       <p>${s.say}</p><div class="walkt">👟 ${s.walkTxt}</div>${cl?`<div class="cluet">🧩 사건 단서와 연결: ${cl.join(' · ')}</div>`:''}<div class="tip">💡 ${s.tip}</div>${s.warn?`<div class="warn2">⚠️ ${s.warn}</div>`:''}</div></div>`}).join('')}</div>
     ${outdoor.length&&alt.length?`<div class="rainbox">☔ <b>비 오는 날 대안</b> — ${outdoor.map(s=>s.n).join('·')} 대신 ${alt.map(s=>`${s.e} ${s.n}`).join(' 또는 ')}. 이동 거리는 지도 앱으로 확인해 줘.</div>`:''}</div>`;
   });
+  if(plan.some(d=>d.some(s=>s.x)))h+=`<div class="warn2">🧭 사건 장소만으로는 걷기 편한 곳이 모자라서, 이 날은 다른 사건 길의 쉬운 장소로 채웠어. 이야기가 조금 달라도 제주의 옛 이야기를 만나는 길이야!</div>`;
   const got=plan.filter(d=>d.length).length;
   if(got<n)h+=`<div class="warn2">🐢 걷는 부담이 적은 장소가 아직 부족해서 ${got}일 코스만 만들었어. 남는 날은 숙소 근처에서 쉬거나, 장소 데이터가 늘어나면 다시 짜 줄게!</div>`;
-  if(skipped.length)h+=`<div class="say"><span class="gav"></span><p>${skipped.map(s=>s.n).join('·')}은(는) 걷는 부담이 커서 이번엔 뺐어. 대신 이야기는 국립제주박물관이나 제주돌문화공원 전시관에서 편하게 만날 수 있어!</p></div>`;
+  if(skipped.length&&!story)h+=`<div class="say"><span class="gav"></span><p>${skipped.map(s=>s.n).join('·')}은(는) 걷는 부담이 커서 이번엔 뺐어. 대신 이야기는 국립제주박물관이나 제주돌문화공원 전시관에서 편하게 만날 수 있어!</p></div>`;
   h+=`<p class="muted lt">※ ${SRC_NOTE}. 걷는 거리·소요 시간·운영 시간·입장 정보는 대략적인 값이고 바뀔 수 있으니 가기 전에 꼭 공식 안내를 확인해 줘. 지금은 규칙 기반 추천이고, 이후 AI 에이전트가 더 자유로운 조건을 반영할 예정이야.</p>`;
   saveCourseRec('규칙',{intro:story?CASE.courseTheme+' · 「'+CASE.title+'」 따라가기':'맞춤 여행 코스',days:plan.map((d,i)=>({day:i+1,stops:d.map(s=>({id:s.id,why:s.say}))})).filter(d=>d.stops.length),notes:sn?[sn]:[]},[]);
   window.LASTC=courseText(plan,story,n);

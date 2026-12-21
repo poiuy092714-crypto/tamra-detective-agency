@@ -698,6 +698,9 @@ h1,h2,h3,.big{text-wrap:balance}
 
 .mycrs{display:flex;align-items:center;justify-content:space-between;gap:.8em;padding:.7em .8em;margin:.5em 0;background:#fff8e0;border:1px solid #a98f5a;border-radius:6px}
 .mycrs b{display:block}.mycrs small{display:block;color:var(--ink2);line-height:1.5;margin-top:.15em}.mycrs .btn{min-height:44px;flex:none}
+
+.skipbox{margin-top:.6em;padding:.6em .7em;border:1px dashed #a98f5a;border-radius:6px;background:#fffbea;font-size:.9em;line-height:1.5}
+.skipbox>b{display:block;margin-bottom:.3em}.skipbox .sk{display:flex;flex-direction:column;gap:.1em;padding:.4em 0;border-top:1px solid #e6d8ac}.skipbox em{font-style:normal;color:#7a5a1a}
 </style>
 </head>
 <body>
@@ -836,7 +839,7 @@ h1,h2,h3,.big{text-wrap:balance}
       <p class="muted lt">탐방 가능 여부·입산 시간·통제 정보는 방문 전 공식 안내를 확인하세요. 설화 내용은 정식 공개 전 원문 대조와 전문가 검수가 필요합니다.</p>
     </div></div></div></div>
   <div class="panel" id="pCourse"><div class="sheet"><h2>🍊 감귤의 여행 수첩 <small>우리끼리 떠나는 제주 이야기 여행</small></h2>
-    <div id="courseNav"><button class="cback" onclick="courseBack()">↩ 첫 페이지로</button><span class="sp"></span><button class="cback ghost" onclick="closeP('pCourse')">닫기</button></div>
+    <div id="courseNav"><button class="cback" onclick="courseBack()">↩ 조건 다시 고르기</button><span class="sp"></span><button class="cback ghost" onclick="closeP('pCourse')">닫기</button></div>
     <div id="courseForm"></div>
     <div class="acts" id="courseBtns"><button class="btn red act-main" onclick="makeCourse()">✨ 코스 만들어 줘!</button><div class="act-links"><button onclick="closeP('pCourse')">닫기</button></div></div>
     <div id="courseOut"></div></div></div>
