@@ -1482,13 +1482,15 @@ function finish(){
   persist();
   if(EX){const W3=WORLDS[EX.k];W3.drag=false;W3.npc.userData.lab.visible=true;W3.follow=true;W3.gam.visible=true;W3.followCam(false);EX=null}
   closeP('pEvid');gamHide();
-  fadeTo(()=>{
+  const toOffice=()=>fadeTo(()=>{
     const w=WORLDS.office;showWorld('office',true);showUi([]);
     w.door.rotation.y=-1.45;w.doorGlow.intensity=0;
     w.jia.visible=true;w.jia.position.set(-.1,0,1.7);w.jia.rotation.y=Math.PI;
     setCam(w,[0,1.62,-2.7],[0,1.45,1.8],true);sfx('ok');
     runSeq(OUTRO,()=>fadeTo(()=>showResult(grade,xp)),w);
   });
+  /* 사건 경위 애니메이션을 먼저 보여 주고, 끝나면(또는 건너뛰면) 사무소 장면으로 */
+  if(typeof Recap!=='undefined'&&Recap.has(CASE.id))Recap.play(CASE.id,toOffice);else toOffice();
 }
 function showResult(grade,xp){
   $('rTitle').textContent={S:'완벽한 추리',A:'날카로운 추리',B:'사건 해결'}[grade];

@@ -25,6 +25,15 @@ SESSIONS = {}   # 토큰 → {uid, exp}   (서버를 다시 켜면 로그인이 
 FAILS = {}      # 로그인 실패 기록: 키 → {n, until}
 SIGNUPS = {}    # IP별 가입 횟수 제한
 
+# ---- AI 응답 테스트 모드: python server.py --ai-test
+# 대화창 질문을 data/ai-queue/ 폴더에 요청 파일로 남기고, 그 폴더에 res-<번호>.json 이 생기면 돌려준다.
+# (하위 에이전트가 prompts/system-prompt.md 를 지시로 받아 AI 역할을 맡아 res 파일을 만든다.)
+# 실제 서비스에서는 쓰지 않는다. 켜지 않으면 /api/chat-ai 는 없는 주소다.
+AI_TEST = '--ai-test' in sys.argv
+QUEUE = os.path.join(DATA, 'ai-queue')
+AI_WAIT = 40            # 초
+AI_PENDING_MAX = 5
+
 
 # ---------------------------------------------------------------- 파일 읽기/쓰기
 def read_json(path, default):
@@ -263,9 +272,47 @@ class Handler(SimpleHTTPRequestHandler):
             sys.stderr.write('서버 오류: %r\n' % (e,))
             self.send_json(500, {'error': 'server', 'message': '서버에 문제가 생겼어요.'})
 
+    def chat_ai(self):
+        """테스트용 중계: 질문 요청을 파일로 넘기고 답 파일을 기다린다."""
+        b = self.read_body()
+        d = b.get('data')
+        ok = (b.get('mode') == 'chat' and isinstance(b.get('question'), str) and 0 < len(b['question']) <= 60
+              and isinstance(d, list) and len(d) <= 3
+              and all(isinstance(x, dict) and isinstance(x.get('id'), str) and isinstance(x.get('a'), str) and len(x['a']) <= 400 for x in d))
+        if not ok:
+            raise Bad('invalid', '요청 형식이 올바르지 않아요.')
+        os.makedirs(QUEUE, exist_ok=True)
+        pending = [f for f in os.listdir(QUEUE) if f.startswith('req-')]
+        if len(pending) >= AI_PENDING_MAX:
+            raise Bad('busy', '처리 중인 요청이 많아요.', 503)
+        rid = secrets.token_hex(4)
+        req = {'schemaVersion': b.get('schemaVersion', 1), 'mode': 'chat', 'question': b['question'],
+               'case': {'id': str((b.get('case') or {}).get('id', 'c1'))[:8]},
+               'data': [{'id': x['id'][:20], 'kind': str(x.get('kind', ''))[:10], 'a': x['a'], 'status': str(x.get('status', ''))[:10]} for x in d]}
+        rp, sp = os.path.join(QUEUE, 'req-%s.json' % rid), os.path.join(QUEUE, 'res-%s.json' % rid)
+        write_json(rp, req)
+        try:
+            end = time.time() + AI_WAIT
+            while time.time() < end:
+                if os.path.exists(sp):
+                    time.sleep(0.05)
+                    out = read_json(sp, None)
+                    if out is not None:
+                        return self.send_json(200, out)
+                time.sleep(0.3)
+            raise Bad('timeout', 'AI 응답이 없어요.', 504)
+        finally:
+            for f in (rp, sp):
+                try:
+                    os.remove(f)
+                except OSError:
+                    pass
+
     def route(self, method, path):
         parts = [p for p in path.split('/') if p][1:]  # 'api' 제거
         ip = self.client_address[0]
+        if parts == ['chat-ai'] and method == 'POST' and AI_TEST:
+            return self.chat_ai()
         if parts == ['me'] and method == 'GET':
             return self.send_json(200, {'user': self.current_user()})
         if parts == ['signup'] and method == 'POST':
@@ -399,6 +446,17 @@ class Handler(SimpleHTTPRequestHandler):
             return self.api('GET')
         if self.blocked():
             return self.send_error(404)
+        if AI_TEST and urlparse(self.path).path == '/config.js':   # 테스트 모드에서만 설정을 AI 켜짐으로 바꿔 내보낸다(파일은 그대로)
+            t = open(os.path.join(ROOT, 'config.js'), encoding='utf-8').read()
+            for o, n in (('enabled: false', 'enabled: true'), ("chatEndpoint: ''", "chatEndpoint: '/api/chat-ai'"), ('timeoutMs: 8000', 'timeoutMs: 45000')):
+                t = t.replace(o, n)
+            body = t.encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/javascript; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            return self.wfile.write(body)
         super().do_GET()
 
     def do_HEAD(self):
@@ -420,9 +478,12 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main():
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
+    nums = [a for a in sys.argv[1:] if not a.startswith('--')]
+    port = int(nums[0]) if nums else 8765
     srv = ThreadingHTTPServer(('127.0.0.1', port), Handler)  # 내 컴퓨터에서만 접속
     print('탐라 수사국 서버: http://127.0.0.1:%d/game.html  (끄기: Ctrl+C)' % port)
+    if AI_TEST:
+        print('AI 테스트 모드: 대화창 질문이 data/ai-queue/ 로 전달됩니다.')
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

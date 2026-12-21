@@ -229,6 +229,7 @@ button.bcard:hover{transform:translateY(-3px) rotate(0)}
 .accbox{background:linear-gradient(#f6ecd0,#ecdcb0);border:1px solid #a98f5a;border-top:.5em solid var(--stamp);padding:1.2em 1.6em;width:min(40em,90%);display:flex;flex-direction:column;gap:.5em;color:var(--ink);box-shadow:0 12px 40px #000}
 .accbox h3{margin:.2em 0;font-size:1.25em;font-weight:600;font-family:var(--serif)}
 .accbox .btn{text-align:left;font-weight:500}
+.accbox .stamp{align-self:flex-start;margin:.1em 0 .3em .3em}
 
 .tc{display:none}body.touch .tc{display:inline}body.touch .kb{display:none}
 .bcard small{font-size:.9em}.bhead .bhelp{font-weight:400}
@@ -491,7 +492,47 @@ h1,h2,h3,.big{text-wrap:balance}
 .cbtns button:hover,#chatChips button:hover{background:#ffe9a8}
 #chatForm{display:flex;gap:.5em}
 #chatIn{flex:1;font:inherit;font-family:var(--type);padding:.5em .7em;border:1px solid #a98f5a;border-radius:3px;background:#fffdf5;color:var(--ink);min-width:0}
+.ctag{display:block;margin-top:.35em;font-style:normal;font-size:.75em;color:#5b4a38;opacity:.8}
 @media(max-width:700px){.cb{max-width:88%}}
+
+.gtabs{display:flex;gap:.3em;margin:.2em 0 .7em;border-bottom:2px solid var(--ink2)}
+.gtabs button{font:inherit;font-family:var(--type);font-weight:600;padding:.45em 1.1em;border:1px solid #a98f5a;border-bottom:0;border-radius:6px 6px 0 0;background:#e9d9ae;color:var(--ink2);cursor:pointer;margin-bottom:-2px}
+.gtabs button[aria-selected=true]{background:#fff6dc;color:var(--ink);box-shadow:0 -2px 0 #d97a0a inset}
+.gtabs button:hover{background:#fff0c4}
+[hidden]{display:none!important}
+#hintLog{min-height:6em;max-height:42vh;overflow:auto;padding:.4em .2em;background:#fffaf0aa;border:1px dashed var(--line);border-radius:3px}
+#hintLog .empty{margin:1.4em 0;text-align:center;color:var(--ink2);font-size:.9em}
+
+/* 감귤 조수 탭 옆에 가끔 뜨는 작은 말풍선 */
+.hud .btn:has(.gbtn){position:relative}
+.gtip{position:absolute;right:0;top:calc(100% + .55em);width:max-content;max-width:15em;padding:.4em .75em;border:1px solid #d9a94a;border-radius:10px;background:#fff6aef0;color:#2a1400;font-size:.8em;font-weight:500;line-height:1.4;text-align:left;text-wrap:pretty;box-shadow:0 3px 8px #0006;opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:15}
+.gtip::before{content:'';position:absolute;right:1.4em;top:-.42em;width:.7em;height:.7em;background:#fff6ae;border-left:1px solid #d9a94a;border-top:1px solid #d9a94a;transform:rotate(45deg)}
+.gtip.on{opacity:1;transform:none}
+@media(max-width:700px){.gtip{max-width:12em}}
+
+/* ===== 사건 경위 화면 ===== */
+.recap{width:min(46em,94%);max-height:94%;overflow:auto;background:linear-gradient(#f6ecd0,#ecdcb0);border:1px solid #a98f5a;border-top:.5em solid var(--stamp);border-radius:3px;padding:.9em 1.2em 1em;box-shadow:0 18px 50px #000c;color:var(--ink);font-family:var(--type)}
+.rc-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3em .8em;margin-bottom:.5em}
+.rc-head b{font-size:1.2em;font-family:var(--serif)}.rc-head span{font-size:.82em;color:var(--ink2)}
+.rc-3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rc-stage{position:relative;height:min(20em,40vh);border-radius:6px;overflow:hidden;border:2px solid #5b4a38;box-shadow:inset 0 0 30px #0002;transition:background .5s}
+.rc-act{position:absolute;transform:translate(-50%,-50%) scale(.4);opacity:0;display:flex;flex-direction:column;align-items:center;line-height:1;transition:opacity .4s,transform .4s,left 1.5s ease-in-out,top 1.5s ease-in-out;white-space:nowrap}
+.rc-act.in{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.rc-face.txt{font-size:.34em;font-weight:700;background:#fffbe8;border:2px solid #5b4a38;border-radius:8px;padding:.25em .6em;color:var(--ink);font-family:var(--type)}
+.rc-face.bob{animation:rcbob 1.4s ease-in-out infinite}
+@keyframes rcbob{50%{transform:translateY(-.12em)}}
+.rc-lab{margin-top:.3em;font-size:.28em;font-weight:600;color:#2a1f16;background:#fffbe8d9;padding:.15em .55em;border-radius:99px;font-family:var(--type)}
+.rc-wave{position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(100deg,#ffffff55 0 14px,#ffffff00 14px 32px),linear-gradient(#3f86a8aa,#1f5a78cc);background-size:64px 100%,100% 100%;animation:rcwave 3s linear infinite}
+@keyframes rcwave{to{background-position:64px 0,0 0}}
+.rc-bar{height:4px;background:#d9c79a;margin:.55em 0 .5em;border-radius:2px;overflow:hidden}
+.rc-bar i{display:block;height:100%;width:0;background:#d97a0a}
+@keyframes rcbar{from{width:0}to{width:100%}}
+.rc-text{margin:.2em 0 .5em;font-size:1.02em;line-height:1.6;font-weight:500;min-height:4.8em;text-wrap:pretty;word-break:keep-all}
+.rc-dots{display:flex;gap:.4em;justify-content:center;margin-bottom:.6em}
+.rc-dot{width:.7em;height:.7em;border-radius:50%;background:#cdb98a}.rc-dot.past{background:#a98f5a}.rc-dot.on{background:#d97a0a;transform:scale(1.25)}
+.rc-btns{display:flex;gap:.5em;align-items:center}
+.rc-foot{margin:.6em 0 0;font-size:.74em;color:var(--ink2);text-align:center}
+@media(prefers-reduced-motion:reduce){.rc-act{transition:opacity .2s}.rc-wave,.rc-face.bob{animation:none}}
 </style>
 </head>
 <body>
@@ -535,12 +576,12 @@ h1,h2,h3,.big{text-wrap:balance}
   </section>
 
   <section id="mapUi" class="screen">
-    <div class="hud"><div class="loc">제주 현장 지도</div><div class="right"><button class="btn gear" title="설정 (소리·볼륨)" onclick="openSettings()" style="padding:.35em .7em">⚙️</button><span class="pill">단서 <b class="evN">0</b>/<span class="evT">10</span></span><span class="pill" id="heartsM"></span><button class="btn" onclick="openBoard()">🧩 사건 보드</button><button class="btn" onclick="openEvid()">📁 사건 파일</button><button class="btn" onclick="hint()"><span class="gbtn"><span class="gav"></span>감귤 조수</span></button><button class="btn" onclick="openChat()" title="감귤 조수에게 물어보기">💬 물어보기</button></div></div>
+    <div class="hud"><div class="loc">제주 현장 지도</div><div class="right"><button class="btn gear" title="설정 (소리·볼륨)" onclick="openSettings()" style="padding:.35em .7em">⚙️</button><span class="pill">단서 <b class="evN">0</b>/<span class="evT">10</span></span><span class="pill" id="heartsM"></span><button class="btn" onclick="openBoard()">🧩 사건 보드</button><button class="btn" onclick="openEvid()">📁 사건 파일</button><button class="btn" onclick="openGam()" title="힌트 얻기 · 질문하기"><span class="gbtn"><span class="gav"></span>감귤 조수</span><span class="gtip" aria-hidden="true"></span></button></div></div>
     <div class="bottom-bar"><span class="pill lt"><span class="kb">드래그: 시점 회전 · 휠: 확대/축소 · 깃발: 이동</span><span class="tc">드래그: 시점 회전 · 두 손가락: 확대/축소 · 깃발을 눌러 이동</span></span><span class="pill lt"><i class="lg g"></i>자료 미확보<i class="lg b"></i>심문 차례<i class="lg ok"></i>완료 · <span id="progM"></span></span></div>
   </section>
 
   <section id="sceneUi" class="screen">
-    <div class="hud"><div class="loc" id="sceneName"></div><div class="right"><button class="btn gear" title="설정 (소리·볼륨)" onclick="openSettings()" style="padding:.35em .7em">⚙️</button><span class="pill">단서 <b class="evN">0</b>/<span class="evT">10</span></span><span class="pill" id="heartsS"></span><button class="btn" onclick="openBoard()">🧩 사건 보드</button><button class="btn" onclick="openEvid()">📁 사건 파일</button><button class="btn" onclick="hint()"><span class="gbtn"><span class="gav"></span>감귤 조수</span></button><button class="btn" onclick="openChat()" title="감귤 조수에게 물어보기">💬 물어보기</button></div></div>
+    <div class="hud"><div class="loc" id="sceneName"></div><div class="right"><button class="btn gear" title="설정 (소리·볼륨)" onclick="openSettings()" style="padding:.35em .7em">⚙️</button><span class="pill">단서 <b class="evN">0</b>/<span class="evT">10</span></span><span class="pill" id="heartsS"></span><button class="btn" onclick="openBoard()">🧩 사건 보드</button><button class="btn" onclick="openEvid()">📁 사건 파일</button><button class="btn" onclick="openGam()" title="힌트 얻기 · 질문하기"><span class="gbtn"><span class="gav"></span>감귤 조수</span><span class="gtip" aria-hidden="true"></span></button></div></div>
     <div id="spots"></div>
     <div class="bottom-bar"><button class="btn" onclick="goMap()">← 지도로</button><span class="pill lt">반짝이는 곳이나 인물을 눌러 조사 · 위 목록으로도 이동 · H 힌트</span></div>
   </section>
@@ -608,7 +649,7 @@ h1,h2,h3,.big{text-wrap:balance}
       <h3 id="rhNote">■ 한 해설사의 노트 · 되찾은 설문대할망 이야기</h3>
       <ol class="facts" id="rFacts"></ol>
       <p class="muted lt" id="rMeta"></p><p class="muted lt" id="rSave"></p>
-      <p><button class="btn red" onclick="openCourse()">🍊 감귤에게 여행 코스 받기</button> <button class="btn dark" onclick="toTitle()">타이틀로</button> <button class="btn dark" onclick="openRecord()">내 기록</button></p>
+      <p><button class="btn red" onclick="openCourse()">🍊 감귤에게 여행 코스 받기</button> <button class="btn dark" onclick="Recap.play(CASE.id,null)">🔎 경위 다시 보기</button> <button class="btn dark" onclick="toTitle()">타이틀로</button> <button class="btn dark" onclick="openRecord()">내 기록</button></p>
       <div class="aibox" id="aiBox"></div>
     </div>
     <div>
@@ -625,11 +666,32 @@ h1,h2,h3,.big{text-wrap:balance}
     <div id="courseForm"></div>
     <p class="cbtns"><button class="btn red" onclick="makeCourse()">✨ 코스 만들어 줘!</button> <button class="btn dark" onclick="closeP('pCourse')">닫기</button></p>
     <div id="courseOut"></div></div></div>
-  <div class="panel" id="pChat"><div class="sheet chat" role="dialog" aria-label="감귤 조수에게 물어보기">
-    <h2>🍊 감귤 조수에게 물어보기<small>노트에 있는 것만 답해요</small></h2>
-    <div id="chatLog" aria-live="polite"></div>
-    <div id="chatChips"></div>
-    <form id="chatForm" onsubmit="Chat.submit();return false"><input id="chatIn" type="text" maxlength="60" autocomplete="off" placeholder="궁금한 말이나 이야기를 적어 보세요 (이름·연락처는 적지 마세요)"><button class="btn red" type="submit">보내기</button></form>
+  <div class="panel" id="pRecap" role="dialog" aria-label="사건 경위"><div class="recap">
+    <div class="rc-head"><b>🔎 사건 경위</b><span>실마리가 모두 풀렸어요. 사건은 이렇게 된 거예요.</span></div>
+    <div id="rcStage" class="rc-stage" aria-hidden="true"></div>
+    <div class="rc-bar"><i id="rcBar"></i></div>
+    <p id="rcText" class="rc-text" aria-live="polite"></p>
+    <div id="rcDots" class="rc-dots"></div>
+    <div class="rc-btns"><button class="btn dark" onclick="Recap.skip()">건너뛰기</button><span style="flex:1"></span><button class="btn dark" id="rcPrev" onclick="Recap.go(-1)">◀ 이전</button><button class="btn red" id="rcNext" onclick="Recap.go(1)">다음 ▶</button></div>
+    <p id="rcFoot" class="rc-foot"></p>
+  </div></div>
+  <div class="panel" id="pChat"><div class="sheet chat" role="dialog" aria-label="감귤 조수">
+    <h2>🍊 감귤 조수<small>막히면 힌트를, 궁금하면 질문을</small></h2>
+    <div class="gtabs" role="tablist">
+      <button id="gtHint" role="tab" aria-selected="false" onclick="Chat.tab('hint')">💡 힌트 얻기</button>
+      <button id="gtAsk" role="tab" aria-selected="true" onclick="Chat.tab('ask')">💬 질문하기</button>
+    </div>
+    <div id="gvHint" role="tabpanel" hidden>
+      <p class="muted" style="margin:.2em 0 .6em;font-size:.9em">막혔을 때 누르면 지금 하는 일에 맞는 힌트를 한 단계씩 드려요. 정답은 알려 드리지 않아요.</p>
+      <div id="hintLog" aria-live="polite"></div>
+      <p style="margin:.6em 0 0"><button class="btn red" id="hintGo" onclick="Chat.getHint()">힌트 받기</button> <span id="hintCnt" class="muted" style="font-size:.85em"></span></p>
+    </div>
+    <div id="gvAsk" role="tabpanel">
+      <p id="chatMode" class="muted" style="margin:0 0 .5em;font-size:.82em"></p>
+      <div id="chatLog" aria-live="polite"></div>
+      <div id="chatChips"></div>
+      <form id="chatForm" onsubmit="Chat.submit();return false"><input id="chatIn" type="text" maxlength="60" autocomplete="off" placeholder="궁금한 말이나 이야기를 적어 보세요 (이름·연락처는 적지 마세요)"><button class="btn red" type="submit">보내기</button></form>
+    </div>
     <p style="margin:.6em 0 0;text-align:right"><button class="btn dark" onclick="Chat.close()">닫기</button></p>
   </div></div>
   <div class="panel" id="pSet"><div class="sheet" style="width:min(34em,94%)"><h2>⚙️ 설정</h2><p class="muted">소리를 켜고 끄고, 크기를 조절해요. 이 브라우저에만 저장돼요.</p><div id="setBody"></div><p><button class="btn red" onclick="closeP('pSet')">닫기</button></p></div></div>
@@ -640,5 +702,6 @@ h1,h2,h3,.big{text-wrap:balance}
 <script src="chat-data.js"></script>
 <script src="game.js"></script>
 <script src="chat.js"></script>
+<script src="recap.js"></script>
 </body>
 </html>

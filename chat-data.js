@@ -102,6 +102,7 @@ const chips=[
  {id:'Q03',text:'설문대할망이 누구예요?',kind:'term',target:'T01'},
  {id:'Q04',text:'영등할망이 누구예요?',kind:'term',target:'T02'},
  {id:'Q05',text:'지금 단서 카드는 무슨 뜻이에요?',kind:'card'},
+ {id:'Q09',text:'힌트 좀 줘',kind:'hint'},
  {id:'Q06',text:'등급은 어떻게 정해져요?',kind:'game',target:'G05'},
  {id:'Q07',text:'사건 보드는 어떻게 써요?',kind:'game',target:'G02'},
  {id:'Q08',text:'로그인 없이 하면 기록이 남나요?',kind:'game',target:'G08'}

@@ -7,8 +7,9 @@
    ===================================================================== */
 window.TAMRA_CONFIG = {
   ai: {
-    enabled: false,                 // true: AI 추천 사용 / false: 연결 안 함(규칙 추천만)
+    enabled: false,                 // true: AI 추천 사용 / false: 연결 안 함(규칙 추천·규칙 대화만)
     endpoint: '',                   // 예) 'https://내서버/api/tamra-recommend'  (POST, JSON)
+    chatEndpoint: '',               // 물어보기 대화창용 주소(비우면 위 endpoint를 같이 씀). 요청의 mode가 'chat'이다
     timeoutMs: 8000,                // 이 시간 안에 답이 없으면 규칙 추천으로 대신한다
     schemaVersion: 1,               // 요청·응답 형식 버전 (prompts/system-prompt.md 와 같아야 함)
     maxWords: 5,                    // 한 번에 풀이를 요청할 낯선 단어의 최대 개수
