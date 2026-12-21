@@ -113,6 +113,7 @@ function bubble(who,text,extra){
   const row=document.createElement('div');row.className='cm '+who;
   if(who==='bot'){const av=document.createElement('span');av.className='gav';av.innerHTML=GAV;row.appendChild(av)}
   const b=document.createElement('div');b.className='cb';
+  if(who==='bot'&&typeof addrName==='function')text=addrName(text,true);
   const p=document.createElement('p');p.textContent=text;b.appendChild(p);   /* 텍스트로만 넣는다(코드로 해석되지 않음) */
   if(extra&&extra.note){const n=document.createElement('small');n.textContent=extra.note;b.appendChild(n)}
   if(extra&&extra.tag){const g=document.createElement('em');g.className='ctag';g.textContent=extra.tag;b.appendChild(g)}

@@ -38,6 +38,20 @@ let AC=null;
 /* 볼륨: 0~100 (기본 50 = 지금까지의 크기, 100 = 두 배). 이 브라우저에만 저장하는 설정이다. */
 const VOL=Object.assign({sfx:50,voice:50,bgm:50},(()=>{try{return JSON.parse(localStorage.getItem('tamra_vol'))||{}}catch(e){return {}}})());
 const vm=k=>Math.max(0,Math.min(100,+VOL[k]||0))/50;
+/* 사용자 이름 호칭: 이름을 적었으면 감귤 조수가 가끔 "○○ 탐정님"이라고 불러요 */
+function myName(){
+  const n=((typeof profile!=='undefined'&&profile&&profile.name)||'').trim();
+  if(n&&n!=='이름 없는 조사관')return n;
+  try{return (localStorage.getItem('tamra_name')||'').trim()}catch(e){return ''}
+}
+let lastCalled=false;
+function addrName(text,allowPrefix){
+  const n=myName();if(!n||typeof text!=='string'||text.length<6)return text;
+  const call=n+' 탐정님';
+  if(text.includes('조사관님')){lastCalled=Math.random()<.5;return lastCalled?text.replace('조사관님',call):text}
+  if(allowPrefix&&!lastCalled&&!/^[(\[]/.test(text)&&Math.random()<.3){lastCalled=true;return call+', '+text}
+  lastCalled=false;return text;
+}
 function sfx(type){
   try{
     AC=AC||new (window.AudioContext||window.webkitAudioContext)();
@@ -1500,6 +1514,7 @@ function fadeTo(fn,delay){
 let typer=null,typeFull='',typeEl=null;
 function finishTyping(){if(typer){clearInterval(typer);typer=null;if(typeEl)typeEl.textContent=typeFull;return true}return false}
 function say(who,text,src,choices,me){
+  if(who==='감귤 조수')text=addrName(text,false);
   const d=$('dlg');d.classList.add('on');const wh=$('dWho');wh.textContent=who;wh.className='who'+(me?' me':'')+(who==='감귤 조수'?' gam':'');$('dSrc').textContent=src?'출처: '+src:'';
   const el=$('dTxt');el.textContent='';let i=0;clearInterval(typer);typeFull=text;typeEl=el;
   typer=setInterval(()=>{el.textContent=text.slice(0,++i);blip(text[i-1],who,i);if(i>=text.length){clearInterval(typer);typer=null}},34);
@@ -1541,6 +1556,7 @@ function pickCase(id){if(CASES[id].soon)return;selCase=id;CASE_PICKED=true;rende
 function replayCase(){selCase=CASE.id;closeP('pRes');closeP('pRec');fadeTo(()=>{initTitle();beginGame()})}
 function beginGame(){
   profile.name=($('nickIn').value.trim()||'이름 없는 조사관');
+  try{if(myName())localStorage.setItem('tamra_name',myName());else localStorage.removeItem('tamra_name')}catch(e){}
   useCase(selCase);
   Object.keys(LOCS).forEach(k=>{if(WORLDS[k])delete WORLDS[k]});
   S=freshRun(selCase);persist();
@@ -1689,6 +1705,7 @@ function kstDay(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',
 function tipHiddenToday(){try{return localStorage.getItem('tamra_tipday')===kstDay()}catch(e){return false}}
 function hideTipToday(){try{localStorage.setItem('tamra_tipday',kstDay())}catch(e){}gamHide();toast('오늘은 공간 안내를 띄우지 않을게요. (한국 시간 자정까지)')}
 function gamSay(text,btns,ttl){
+  text=addrName(text,true);
   $('gTxt').textContent=text;$('gBtns').innerHTML='';
   (btns||[]).forEach(b=>{const e=document.createElement('button');e.textContent=b.l;e.onclick=b.f;$('gBtns').appendChild(e)});
   $('gbub').classList.add('on');clearTimeout(gTimer);gTimer=setTimeout(gamHide,ttl||15000);
@@ -2037,7 +2054,8 @@ async function afterLogin(){
 }
 function enterTitle(){
   initTitle();
-  $('nickIn').value=profile.name||'';
+  $('nickIn').value=(profile.name&&profile.name!=='이름 없는 조사관'?profile.name:'')||myName();
+  myCourseBtn();
   $('btnCont').style.display=S.intro&&!S.solved?'':'none';
   if(S.intro&&!S.solved)$('btnCont').textContent='이어하기 · '+(CASES[S.caseId]||CASE).title;
   updAuthBar();
@@ -2181,6 +2199,26 @@ const COPT={
  theme:[['story','🕵️ 사건 따라가기 (추천)'],['free','🧭 내 취향대로']],
  tags:[['myth','📜 신화·이야기'],['nature','🌿 자연·숲'],['sea','🌊 바다·해안'],['photo','📷 풍경·사진'],['walk','👟 가벼운 산책']]
 };
+/* 받은 코스를 첫 화면에서 다시 보기: 사건별로 마지막에 고른 조건을 이 브라우저에 저장해 두고, 같은 조건으로 코스를 다시 짠다 */
+const MYC_KEY='tamra_courses';
+function loadMyCourses(){try{return JSON.parse(localStorage.getItem(MYC_KEY)||'{}')||{}}catch(e){return {}}}
+function saveMyCourse(){try{const m=loadMyCourses();m[CASE.id]={cp:JSON.parse(JSON.stringify(CP)),t:new Date().toISOString().slice(0,10),title:CASE.title};localStorage.setItem(MYC_KEY,JSON.stringify(m))}catch(e){}myCourseBtn()}
+function cpSummary(cp){const lb=(k,v)=>((COPT[k].find(x=>x[0]===v)||[])[1]||'').replace(/^\S+\s/,'');return [lb('days',cp.days),lb('who',cp.who),lb('move',cp.move)].filter(Boolean).join(' · ')}
+function myCourseBtn(){const b=$('btnMyCourse');if(b)b.style.display=Object.keys(loadMyCourses()).some(id=>CASES[id]&&!CASES[id].soon)?'':'none'}
+function openMyCourses(){
+  const m=loadMyCourses(),ids=Object.keys(m).filter(id=>CASES[id]&&!CASES[id].soon);
+  $('myCourseList').innerHTML=ids.length?ids.map(id=>`<div class="mycrs"><div><b>${esc(CASES[id].title)}</b><small>${esc(CASES[id].courseTheme||'')} · ${esc(cpSummary(m[id].cp))}<br>받은 날 ${esc(m[id].t||'')}</small></div><button class="btn red" onclick="viewSavedCourse('${id}')">코스 보기</button></div>`).join(''):'<p class="muted">아직 받은 코스가 없어요. 사건을 풀고 감귤에게 코스를 받아 보세요.</p>';
+  $('pMyCourse').classList.add('on');
+}
+function viewSavedCourse(id){
+  const m=loadMyCourses()[id];if(!m||!CASES[id]||CASES[id].soon)return;
+  closeP('pMyCourse');useCase(id);
+  const ok=(k,v)=>COPT[k].some(x=>x[0]===v);
+  ['days','who','move','walk','theme'].forEach(k=>{if(m.cp&&ok(k,m.cp[k]))CP[k]=m.cp[k]});
+  CP.start=(m.cp&&/^\d{4}-\d{2}-\d{2}$/.test(m.cp.start))?m.cp.start:'';
+  CP.tags=(m.cp&&Array.isArray(m.cp.tags)?m.cp.tags.filter(t=>ok('tags',t)):[]);if(!CP.tags.length)CP.tags=['myth'];
+  openCourse();makeCourse();
+}
 function courseView(v){
   const r=v==='result',sh=document.querySelector('#pCourse .sheet');
   $('courseForm').style.display=r?'none':'';$('courseBtns').style.display=r?'none':'';$('courseNav').style.display=r?'flex':'none';
@@ -2306,6 +2344,7 @@ function buildCourse(){
   h+=`<p class="muted lt">※ ${SRC_NOTE}. 걷는 거리·소요 시간·운영 시간·입장 정보는 대략적인 값이고 바뀔 수 있으니 가기 전에 꼭 공식 안내를 확인해 줘. 지금은 규칙 기반 추천이고, 이후 AI 에이전트가 더 자유로운 조건을 반영할 예정이야.</p>`;
   saveCourseRec('규칙',{intro:story?CASE.courseTheme+' · 「'+CASE.title+'」 따라가기':'맞춤 여행 코스',days:plan.map((d,i)=>({day:i+1,stops:d.map(s=>({id:s.id,why:s.say}))})).filter(d=>d.stops.length),notes:sn?[sn]:[]},[]);
   window.LASTC=courseText(plan,story,n);
+  saveMyCourse();
   h+=`<div class="cact"><button class="btn red" onclick="copyCourse(this)">📋 친구에게 보낼 글 복사하기</button><button class="btn dark" onclick="makeCourse(true)">🔄 다시 받기</button><button class="btn dark" onclick="courseBack()">✏️ 입력 바꾸기</button></div><textarea id="copyFallback" readonly style="display:none" aria-label="복사할 글"></textarea>`;
   $('courseOut').innerHTML=h;courseView('result');
   document.querySelectorAll('#courseOut .gav').forEach(e=>e.innerHTML=GAV);

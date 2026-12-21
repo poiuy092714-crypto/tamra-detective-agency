@@ -695,6 +695,9 @@ h1,h2,h3,.big{text-wrap:balance}
 .lbtn b{font-size:1em}.lbtn small{font-size:.74em;color:#7a6a4a}
 .lbtn.on{border-color:#982a22;background:#ffe7c4;box-shadow:0 0 0 2px #982a22}.lbtn.on small{color:#982a22;font-weight:700}
 .lbtn:disabled{opacity:.6;cursor:not-allowed;background:#efe6cc;border-style:dashed}
+
+.mycrs{display:flex;align-items:center;justify-content:space-between;gap:.8em;padding:.7em .8em;margin:.5em 0;background:#fff8e0;border:1px solid #a98f5a;border-radius:6px}
+.mycrs b{display:block}.mycrs small{display:block;color:var(--ink2);line-height:1.5;margin-top:.15em}.mycrs .btn{min-height:44px;flex:none}
 </style>
 </head>
 <body>
@@ -732,7 +735,7 @@ h1,h2,h3,.big{text-wrap:balance}
       <div>제주 신화 추리 · 사건을 골라 주세요</div>
       <div class="csel" id="caseSel"></div>
       <div class="nick"><input id="nickIn" maxlength="10" placeholder="조사관 이름"><button class="btn red" onclick="beginGame()">사무소 문 열기</button></div>
-      <div class="nick" style="margin-top:.3em"><button class="btn" id="btnCont" onclick="continueGame()" style="display:none">이어하기</button><button class="btn" onclick="openRecord()">내 기록</button><button class="btn" onclick="openChat()">🍊 물어보기</button><button class="btn gear" onclick="openSettings()">⚙️ 설정</button></div>
+      <div class="nick" style="margin-top:.3em"><button class="btn" id="btnCont" onclick="continueGame()" style="display:none">이어하기</button><button class="btn" onclick="openRecord()">내 기록</button><button class="btn" id="btnMyCourse" onclick="openMyCourses()" style="display:none">🧭 내 코스</button><button class="btn" onclick="openChat()">🍊 물어보기</button><button class="btn gear" onclick="openSettings()">⚙️ 설정</button></div>
       <div class="sub" id="authBar"></div>
     </div>
   </section>
@@ -865,6 +868,7 @@ h1,h2,h3,.big{text-wrap:balance}
     </div>
     <p style="margin:.6em 0 0;text-align:right"><button class="btn dark" onclick="Chat.close()">닫기</button></p>
   </div></div>
+  <div class="panel" id="pMyCourse"><div class="sheet" style="width:min(34em,94%)"><h2>🧭 내 여행 코스</h2><p class="muted">사건을 풀고 받은 코스를 다시 볼 수 있어요. 이 브라우저에 저장돼요.</p><div id="myCourseList"></div><p><button class="btn red" onclick="closeP('pMyCourse')">닫기</button></p></div></div>
   <div class="panel" id="pSet"><div class="sheet" style="width:min(34em,94%)"><h2>⚙️ 설정</h2><p class="muted">소리를 켜고 끄고 크기를 조절해요. 언어도 볼 수 있어요. 이 브라우저에만 저장돼요.</p><div id="setBody"></div><p><button class="btn red" onclick="closeP('pSet')">닫기</button></p></div></div>
   <div class="panel" id="pRec"><div class="sheet" style="width:min(46em,94%)"><h2>조사관 인사 기록</h2><div id="recBody"></div><p><button class="btn red" onclick="closeP('pRec')">닫기</button></p></div></div>
 </div>
