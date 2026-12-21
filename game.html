@@ -614,6 +614,87 @@ h1,h2,h3,.big{text-wrap:balance}
 .btn:active,.chip:active,.bcard:active,.cback:active,.tab:active{transform:translateY(2px) scale(.98);filter:brightness(.93)}
 .btn,.chip,.bcard{transition:transform .08s,filter .08s}
 @media (prefers-reduced-motion:reduce){.shake{animation:none}.btn:active,.chip:active,.bcard:active{transform:none}}
+
+/* 버튼 배열: 주 버튼 1개(전체 너비) → 보조 2개(같은 크기) → 글자 링크 */
+.acts{display:flex;flex-direction:column;gap:.55em;margin:1.1em 0 .4em}
+.acts .btn{min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;font-size:.98em}
+.act-main{width:100%;font-size:1.08em!important}
+.act-sub{display:grid;grid-template-columns:1fr 1fr;gap:.55em}
+.act-sub .btn{padding:.45em .6em}
+.act-links{display:flex;justify-content:center;align-items:center;gap:.4em}
+.act-links i{width:1px;height:1em;background:#a98f5a88}
+.act-links button{font:inherit;font-size:.92em;background:none;border:0;color:#5a4a30;padding:.7em .9em;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.act-links button:hover{color:#982a22}
+.cact{display:grid;grid-template-columns:1fr 1fr;gap:.55em}
+.cact .btn{display:flex;align-items:center;justify-content:center;text-align:center;padding:.45em .6em}
+.cact .btn.red{grid-column:1/-1;font-size:1.08em}
+#aiBox .row{display:grid;grid-template-columns:1fr 1fr;gap:.5em;margin:.5em 0}#aiBox .row .chip{min-height:44px;justify-content:center;text-align:center}#aiBox #aiGo{width:100%;min-height:46px;margin-top:.2em}
+
+/* 증거 고르기·용의자 파일·이의 버튼 */
+#pPick{z-index:30}
+#pPick .sheet{width:min(46em,94%);max-height:88%;overflow:auto}
+#pkGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:.55em;margin:.7em 0}
+.pkcard{font:inherit;text-align:left;display:flex;flex-direction:column;gap:.2em;padding:.55em .65em;background:#fff8e0;border:2px solid #a98f5a;border-radius:6px;color:var(--ink);cursor:pointer;min-height:44px}
+.pkcard .ic{font-size:1.5em}.pkcard b{font-size:.92em}.pkcard small{font-size:.78em;color:var(--ink2);line-height:1.35}
+.pkcard.sel{border-color:#982a22;background:#ffe7c4;box-shadow:0 0 0 2px #982a22}
+.pkbtns{display:flex;gap:.6em;justify-content:flex-end;flex-wrap:wrap}.pkbtns .btn{min-height:44px}.pkbtns .btn[disabled]{opacity:.45;pointer-events:none}
+#bSus h3{margin:.4em 0 .3em;color:#f4dca0;font-size:.95em;font-weight:600}#bSus h3 small{opacity:.8}
+.sus{display:flex;gap:.6em;background:#fbf5e0;border:1px solid #a98f5a;border-left:4px solid #a98f5a;padding:.55em .7em;color:var(--ink);font-size:.88em;line-height:1.5;margin-bottom:.45em}
+.sus .face{font-size:1.8em}.sus small{color:var(--ink2)}.sus .q{margin:.2em 0 .4em;font-style:italic}.sus .btn{min-height:40px}
+.sus.clear{border-left-color:#3d7a4a}.sus.guilty{border-left-color:#b32222;background:#fde9e4}.sus .res{margin:.2em 0 0;font-weight:600}
+#exObj{background:#fff3c8;border-color:#982a22;color:#982a22}
+
+@media (max-width:700px){.bmain{grid-auto-rows:min-content}.bside{overflow:visible;min-height:auto}}
+
+/* 감귤 조수 답변 준비 중 팝업 */
+#chatStat{display:none;align-items:center;gap:.55em;margin:0 0 .6em;padding:.55em 1em;background:#fff2b8;border:2px solid #e8860f;border-radius:999px;color:#5a3a10;font-size:.92em;box-shadow:0 3px 10px #0004;animation:statIn .25s ease-out}
+#chatStat.on{display:flex}
+#chatStat .ci{font-size:1.25em}
+#chatStat .sp{width:.95em;height:.95em;border:3px solid #e8860f55;border-top-color:#e8860f;border-radius:50%;animation:statSpin .8s linear infinite}
+@keyframes statSpin{to{transform:rotate(360deg)}}
+@keyframes statIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+
+/* 등급 도장: 쾅 찍히는 효과 */
+.res>div:first-child{position:relative}
+.gstamp{position:absolute;right:.2em;top:-.2em;width:6.6em;height:6.6em;display:none;align-items:center;justify-content:center;flex-direction:column;border:.28em double var(--gc,#b32222);border-radius:50%;color:var(--gc,#b32222);font-family:var(--serif);transform:rotate(-14deg);pointer-events:none;mix-blend-mode:multiply;background:radial-gradient(circle,#ffffff00 55%,color-mix(in srgb,var(--gc,#b32222) 12%,transparent))}
+.gstamp.go{display:flex;animation:gsDrop .55s cubic-bezier(.2,1.4,.4,1) both}
+.gstamp b{font-size:3em;line-height:1;font-weight:800;letter-spacing:.02em}
+.gstamp small{font-size:.72em;font-weight:700;letter-spacing:.12em;margin-top:.1em}
+.gstamp .ring{position:absolute;inset:-.28em;border-radius:50%;border:3px solid var(--gc,#b32222);opacity:0}
+.gstamp.go .ring{animation:gsRing .7s .35s ease-out both}
+.gstamp.g-S{--gc:#c27a00}.gstamp.g-A{--gc:#b32222}.gstamp.g-B{--gc:#2f5f8a}
+.gstamp.g-S b{text-shadow:0 0 .4em #ffd54a}
+@keyframes gsDrop{0%{opacity:0;transform:rotate(-30deg) scale(3.2)}60%{opacity:1;transform:rotate(-12deg) scale(.88)}80%{transform:rotate(-15deg) scale(1.06)}100%{opacity:.95;transform:rotate(-14deg) scale(1)}}
+@keyframes gsRing{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+.sheet.thump{animation:thump .3s}
+@keyframes thump{0%,100%{transform:none}25%{transform:translateY(5px) scale(.995)}60%{transform:translateY(-2px)}}
+@media (max-width:700px){.gstamp{width:5em;height:5em}.gstamp b{font-size:2.3em}}
+#pRes .sheet{overflow-x:hidden}
+
+/* 첫 접속·카드·증언·이동 문구 */
+.gopts{flex-direction:column;align-items:center;gap:.7em}
+.gopt.main{width:min(26em,92vw);padding:1.3em 1.2em;border-color:#f2d98a;background:linear-gradient(#6a4a22ee,#3a2512f2);box-shadow:0 0 0 2px #f2d98a66,0 8px 24px #000a}
+.gopt.main b{font-size:1.35em}.gopt.sub{width:min(26em,92vw);padding:.7em 1em;background:transparent;border-color:#b8934a88}
+.gopt.sub b{font-size:1em}.gopt.sub span{font-size:.8em}
+.ccard .meta{display:block;font-style:normal;font-size:.82em;font-weight:700;color:#8a4a12;margin-top:.25em;z-index:1}
+.sbox .stmt{white-space:pre-line}
+.sbox .stmt mark.hl{background:linear-gradient(transparent 52%,#ffe36a 52%);color:inherit;padding:0 .08em;border-radius:2px}
+#wayBox{position:absolute;left:50%;bottom:22%;transform:translateX(-50%) translateY(8px);z-index:25;width:min(30em,90%);padding:.7em 1em;background:#2a1d14e6;border:2px solid #f2d98a;border-radius:10px;color:#f6ecd2;font-size:.95em;line-height:1.55;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#wayBox.on{opacity:1;transform:translateX(-50%)}
+#wayBox span{display:block;font-weight:700;color:#f4dca0;margin-bottom:.15em}
+
+/* 손글씨로 적는 추리 노트 */
+.note.fresh .cn mark{animation:none;background:linear-gradient(transparent 55%,#ffe45c88 55%)}
+.note .cn mark.writing::after{content:'✒️';display:inline-block;margin-left:.1em;font-size:.9em;animation:penwob .18s infinite alternate;transform-origin:left bottom}
+@keyframes penwob{from{transform:rotate(-18deg) translateY(0)}to{transform:rotate(6deg) translateY(-2px)}}
+
+/* 설정: 언어 선택 */
+.srow.lang{display:flex!important;flex-direction:column;align-items:stretch;gap:.5em}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:.5em}
+.lbtn{font:inherit;display:flex;flex-direction:column;align-items:center;gap:.1em;padding:.55em .5em;min-height:46px;border-radius:8px;border:2px solid #a98f5a;background:#fff8e0;color:var(--ink);text-align:center}
+.lbtn b{font-size:1em}.lbtn small{font-size:.74em;color:#7a6a4a}
+.lbtn.on{border-color:#982a22;background:#ffe7c4;box-shadow:0 0 0 2px #982a22}.lbtn.on small{color:#982a22;font-weight:700}
+.lbtn:disabled{opacity:.6;cursor:not-allowed;background:#efe6cc;border-style:dashed}
 </style>
 </head>
 <body>
@@ -628,15 +709,15 @@ h1,h2,h3,.big{text-wrap:balance}
       <div id="gChoose">
         <div>어떻게 사용할까요?</div>
         <div class="gopts">
-          <button class="gopt" onclick="chooseGuest()"><b>🚪 로그인 없이 쓰기</b><span>바로 시작해요.<br>기록은 어디에도 남지 않고, 새로고침하면 처음부터예요.</span></button>
-          <button class="gopt" id="gLoginBtn" onclick="gateStep('form')"><b>🔑 로그인하고 쓰기</b><span>아이디와 비밀번호만 있으면 돼요.<br>풀던 사건, 해결 기록, 여행 코스가 내 계정에 저장돼요.</span></button>
+          <button class="gopt main" onclick="chooseGuest()"><b>🚪 바로 시작하기</b><span>로그인 없이 지금 바로 시작해요.<br>기록은 사건을 푼 뒤에 로그인해서 남길 수도 있어요.</span></button>
+          <button class="gopt sub" id="gLoginBtn" onclick="gateStep('form')"><b>🔑 로그인하고 시작하기</b><span>풀던 사건과 해결 기록이 내 계정에 저장돼요.</span></button>
         </div>
         <div class="sub" id="gNote"></div>
       </div>
       <div id="gForm" style="display:none">
         <div>로그인하고 쓰기</div>
         <div class="nick gfield"><input id="gId" maxlength="16" placeholder="아이디" autocomplete="username" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')$('gPw').focus()"><input id="gPw" type="password" maxlength="64" placeholder="비밀번호" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitAuth('login')"></div>
-        <div class="nick"><button class="btn red" onclick="submitAuth('login')">로그인</button><button class="btn" onclick="submitAuth('signup')">새로 가입</button><button class="btn" onclick="gateStep('choose')">← 뒤로</button></div>
+        <div class="nick"><button class="btn red" onclick="submitAuth('login')">로그인</button><button class="btn" onclick="submitAuth('signup')">새로 가입</button><button class="btn" onclick="gateBack()">← 뒤로</button></div>
         <div class="gerr" id="gErr" role="alert"></div>
         <div class="sub">아이디: 영문 소문자·숫자·_ 4~16자 · 비밀번호: 8~64자<br>가입 때 받는 것은 이 둘뿐이에요. 비밀번호는 되돌릴 수 없게 암호화해 저장하고, 잊으면 찾을 수 없어요.</div>
       </div>
@@ -679,6 +760,7 @@ h1,h2,h3,.big{text-wrap:balance}
           <button class="btn" onclick="stepS(-1)">◀ 앞</button>
           <button class="btn" onclick="stepS(1)">뒤 ▶</button>
           <button class="btn" onclick="pressS()">되묻는다</button>
+          <button class="btn" id="exObj" onclick="objectS()">☝️ 이의 있습니다!</button>
           <button class="btn red" onclick="noteS()">📝 수첩에 적는다</button>
           <button class="btn" onclick="leaveExam()">이야기 마치기</button>
         </div>
@@ -691,6 +773,7 @@ h1,h2,h3,.big{text-wrap:balance}
   <div class="dlg" id="dlg"><span class="who" id="dWho"></span><div class="txt" id="dTxt"></div><div class="src" id="dSrc"></div><div class="ch" id="dCh"></div></div>
   <div class="cutin" id="cutin"><span id="cutTxt">잠깐!</span></div>
   <div class="toast" id="toast"></div>
+  <div id="wayBox" role="status"></div>
 
   <!-- 사건 파일 -->
   <div class="panel" id="pEvid"><div class="folder">
@@ -710,13 +793,14 @@ h1,h2,h3,.big{text-wrap:balance}
 
 
   <div class="panel" id="pBoard"><div class="bwrap">
-    <div class="bhead"><h2>🧩 사건 보드</h2><span class="pill">연결 <b id="bProg">0</b>/<span id="bTot">5</span></span><span class="bhelp">단서 카드 두 장을 차례로 눌러 붉은 실로 이어 보세요. 틀려도 괜찮지만 헛짚은 횟수는 등급에 반영돼요.</span><button class="btn red" id="bAccBtn" onclick="startAccuse()" style="display:none">🔍 범인 지목하기</button><button class="btn" onclick="hint()"><span class="gbtn"><span class="gav"></span>힌트</span></button><button class="btn dark" style="color:#f3e8cf;border-color:#f3e8cf" onclick="closeP('pBoard')">닫기</button></div>
+    <div class="bhead"><h2>🧩 사건 보드</h2><span class="pill">연결 <b id="bProg">0</b>/<span id="bTot">5</span></span><span class="bhelp">단서 카드 두 장을 차례로 눌러 붉은 실로 이어 보세요. 틀려도 괜찮지만 헛짚은 횟수는 등급에 반영돼요.</span><button class="btn" id="bSusBtn" style="display:none" onclick="document.getElementById('bSus').scrollIntoView({behavior:'smooth',block:'start'})"></button><button class="btn red" id="bAccBtn" onclick="startAccuse()" style="display:none">🔍 범인 지목하기</button><button class="btn" onclick="hint()"><span class="gbtn"><span class="gav"></span>힌트</span></button><button class="btn dark" style="color:#f3e8cf;border-color:#f3e8cf" onclick="closeP('pBoard')">닫기</button></div>
     <div class="bmain">
       <div class="cork" id="bCork"><svg id="bStr"></svg><div class="bcards" id="bCards"></div></div>
-      <div class="bside"><div class="bdetail" id="bDetail"></div><h3>알아낸 것</h3><div id="bConc"></div></div>
+      <div class="bside"><div class="bdetail" id="bDetail"></div><div id="bSus"></div><h3>알아낸 것</h3><div id="bConc"></div></div>
     </div>
     <div class="bacc" id="bAcc"></div>
   </div></div>
+  <div class="panel" id="pPick"><div class="sheet"><h2 id="pkTitle"></h2><p class="muted" id="pkSub"></p><div id="pkGrid"></div><div class="pkbtns" id="pkBtns"></div></div></div>
   <div class="panel" id="pGoals"><div class="sheet" style="width:64%">
     <span class="stamp">의뢰 접수</span>
     <h2 style="margin-top:.4em" id="rcpTitle">사건 접수증 · 사라진 해설사</h2>
@@ -726,12 +810,16 @@ h1,h2,h3,.big{text-wrap:balance}
     <button class="btn red" onclick="closeP('pGoals');goMap()">수사 시작</button></div></div>
   <div class="panel" id="pRes"><div class="sheet"><div class="res">
     <div>
-      <span class="stamp">사건 종결</span>
+      <span class="stamp">사건 종결</span><div class="gstamp" id="gStamp" aria-hidden="true"><i class="ring"></i><b id="gsL"></b><small id="gsT"></small></div>
       <h2 id="rTitle" style="margin-top:.4em"></h2>
       <h3 id="rhNote">■ 한 해설사의 노트 · 되찾은 설문대할망 이야기</h3>
       <ol class="facts" id="rFacts"></ol>
       <p class="muted lt" id="rMeta"></p><p class="muted lt" id="rSave"></p>
-      <p><button class="btn red" onclick="openCourse()">🍊 감귤에게 여행 코스 받기</button> <button class="btn dark" onclick="Recap.play(CASE.id,null)">🔎 경위 다시 보기</button> <button class="btn dark" onclick="replayCase()">🔁 등급 올리러 다시 도전</button> <button class="btn dark" onclick="toTitle()">타이틀로</button> <button class="btn dark" onclick="openRecord()">내 기록</button></p>
+      <div class="acts">
+        <button class="btn red act-main" onclick="openCourse()">🍊 감귤에게 여행 코스 받기</button>
+        <div class="act-sub"><button class="btn dark" onclick="Recap.play(CASE.id,null)">🔎 경위 다시 보기</button><button class="btn dark" onclick="replayCase()">🔁 등급 올리러 다시 도전</button></div>
+        <div class="act-links"><button onclick="openRecord()">📒 내 기록</button><i></i><button onclick="toTitle()">🏠 타이틀로</button></div>
+      </div>
       <div class="aibox" id="aiBox"></div>
     </div>
     <div>
@@ -747,7 +835,7 @@ h1,h2,h3,.big{text-wrap:balance}
   <div class="panel" id="pCourse"><div class="sheet"><h2>🍊 감귤의 여행 수첩 <small>우리끼리 떠나는 제주 이야기 여행</small></h2>
     <div id="courseNav"><button class="cback" onclick="courseBack()">↩ 첫 페이지로</button><span class="sp"></span><button class="cback ghost" onclick="closeP('pCourse')">닫기</button></div>
     <div id="courseForm"></div>
-    <p class="cbtns" id="courseBtns"><button class="btn red" onclick="makeCourse()">✨ 코스 만들어 줘!</button> <button class="btn dark" onclick="closeP('pCourse')">닫기</button></p>
+    <div class="acts" id="courseBtns"><button class="btn red act-main" onclick="makeCourse()">✨ 코스 만들어 줘!</button><div class="act-links"><button onclick="closeP('pCourse')">닫기</button></div></div>
     <div id="courseOut"></div></div></div>
   <div class="panel" id="pRecap" role="dialog" aria-label="사건 경위"><div class="recap">
     <div class="rc-head"><b>🔎 사건 경위</b><span>실마리가 모두 풀렸어요. 사건은 이렇게 된 거예요.</span></div>
@@ -777,7 +865,7 @@ h1,h2,h3,.big{text-wrap:balance}
     </div>
     <p style="margin:.6em 0 0;text-align:right"><button class="btn dark" onclick="Chat.close()">닫기</button></p>
   </div></div>
-  <div class="panel" id="pSet"><div class="sheet" style="width:min(34em,94%)"><h2>⚙️ 설정</h2><p class="muted">소리를 켜고 끄고, 크기를 조절해요. 이 브라우저에만 저장돼요.</p><div id="setBody"></div><p><button class="btn red" onclick="closeP('pSet')">닫기</button></p></div></div>
+  <div class="panel" id="pSet"><div class="sheet" style="width:min(34em,94%)"><h2>⚙️ 설정</h2><p class="muted">소리를 켜고 끄고 크기를 조절해요. 언어도 볼 수 있어요. 이 브라우저에만 저장돼요.</p><div id="setBody"></div><p><button class="btn red" onclick="closeP('pSet')">닫기</button></p></div></div>
   <div class="panel" id="pRec"><div class="sheet" style="width:min(46em,94%)"><h2>조사관 인사 기록</h2><div id="recBody"></div><p><button class="btn red" onclick="closeP('pRec')">닫기</button></p></div></div>
 </div>
 <script src="lib/three.min.js"></script>

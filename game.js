@@ -44,11 +44,17 @@ function sfx(type){
     const tone=(f,t0,d,v,ty)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.value=f;
       g.gain.setValueAtTime(0,AC.currentTime+t0);g.gain.linearRampToValueAtTime(Math.max(.0002,v*vm('sfx')),AC.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t0+d);
       o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+.05)};
+    const noise=(t0,d,v,f)=>{const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
+      const s=AC.createBufferSource();s.buffer=b;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=1.1;const gn=AC.createGain();
+      gn.gain.setValueAtTime(0,AC.currentTime+t0);gn.gain.linearRampToValueAtTime(Math.max(.0002,v*vm('sfx')),AC.currentTime+t0+.015);gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t0+d);
+      s.connect(bp);bp.connect(gn);gn.connect(AC.destination);s.start(AC.currentTime+t0)};
+    if(type==='pen')noise(0,.11,.045,2400+Math.random()*1400);
+    if(type==='penEnd'){noise(0,.07,.05,3600);tone(1500,.04,.12,.035)}
     if(type==='bell'){tone(1318,0,1.2,.18);tone(1760,.12,1.4,.12)}
     if(type==='ding'){tone(880,0,.35,.15);tone(1320,.08,.45,.12)}
     if(type==='hit'){tone(110,0,.5,.16,'sawtooth');tone(660,.02,.3,.08,'square')}
     if(type==='bad'){tone(160,0,.45,.2,'triangle');tone(120,.12,.5,.2,'triangle')}
-    if(type==='stamp'){tone(90,0,.28,.3,'square');tone(220,.01,.12,.12,'triangle')}
+    if(type==='stamp'){tone(90,0,.25,.13,'square');tone(220,.01,.1,.05,'triangle')}
     if(type==='ok'){tone(523,0,.3,.14);tone(659,.12,.3,.14);tone(784,.24,.5,.14)}
   }catch(e){}
 }
@@ -94,11 +100,11 @@ const C1_LOCS={
 const C1_WIT={
  fish:{name:'조천 바닷가 어부',role:'관곶 앞바다에서 평생 일한 어부',loc:'gwangot',clue:'W1',st:[
   {t:'할망은 제주를 만든 거인 여신이라오. 한라산을 베개 삼아 누웠다고도 하지.',p:'산이 워낙 크니, 그걸 베고 누울 만한 분이라고 옛사람들이 상상한 게지.'},
-  {key:1,t:'열흘 전쯤 한 선생이 여길 왔었수다. 전시 도록 교정본을 펴 들고 속옷 이야기 대목을 읽더니 얼굴이 하얘졌지. 거기엔 열 통이면 족했고 다리가 완성됐다고 적혀 있었다던가.',p:'내가 알던 이야기랑 달라서 나도 놀랐수다. 듣자니 후원사가 시원한 결말을 원한다고들 하더이다.'},
+  {key:1,lie:{by:'E1',t:'열흘 전에 한 선생이 오셨수다. 도록 얘기요? 속옷은 열 통이면 족했고 다리도 놓였다고 적혀 있다더이다. 한 선생도 고개를 끄덕이고 가셨소.',p:'도록에 그리 적혀 있다는데 틀릴 리가 있겠수? 그 양반도 이의가 없었소.',r:'(움찔) …그, 그렇구려. 사실 한 선생은 얼굴이 하얘져서 돌아갔수다. 후원사 사람이 와서 잘 말해 두라기에 그만…'},t:'열흘 전쯤 한 선생이 여길 왔었수다. 전시 도록 교정본을 펴 들고 속옷 이야기 대목을 읽더니 얼굴이 하얘졌지. 거기엔 열 통이면 족했고 다리가 완성됐다고 적혀 있었다던가.',p:'내가 알던 이야기랑 달라서 나도 놀랐수다. 듣자니 후원사가 시원한 결말을 원한다고들 하더이다.'},
   {t:'할망의 최후는 물장오리가 아니라 죽솥이라고 하는 이도 있소.',p:'이야기가 여러 갈래로 전해지니 그런 게요. 이 사람 저 사람 다르게 들었지. 이건 틀린 게 아니라 이본이라 하오.'}]},
  elder:{name:'오름 지킴이 노인',role:'물장오리 아래 마을의 안내인',loc:'mul',clue:'W2',st:[
   {t:'그 못은 밑이 없다고 전하지. 깊이를 재려 들어간 할망이 나오지 못했다는 이야기라오.',p:'그래서 물장오리를 밑 없는 못이라 부르는 것이오.'},
-  {key:1,t:'한 선생이 사흘 밤낮 우리 집에 묵으며 도록 문구를 한 줄씩 짚었소. 그런데 동네 사람들은 벌써 도록 내용을 그대로 말하고 다닙디다. 오름을 삽으로 쌓았다느니, 물장오리가 남쪽이라느니.',p:'도록이 마을마다 돌았으니 다들 그걸 진짜로 믿기 시작한 게요. 한 선생은 그게 제일 무섭다고 했소.'},
+  {key:1,lie:{by:'E2b',t:'한 선생이 사흘 묵긴 했수다만 도록 얘기는 한마디도 안 했소. 우리 마을엔 도록 내용을 아는 이가 없수다. 오름 수도 다들 삼백예순여덟 개라고 똑같이 알지.',p:'우리 마을엔 옛 얘기가 그대로 전하니, 이본이니 하는 건 없수다.',r:'(머쓱하게) …이본이 있다는 건 나도 알고 있수다. 마을마다 오름 수를 다르게 말하는 걸 어릴 때부터 들었으니. 사실 도록이 돌면서 사람들이 그 말을 따라 하기 시작했소.'},t:'한 선생이 사흘 밤낮 우리 집에 묵으며 도록 문구를 한 줄씩 짚었소. 그런데 동네 사람들은 벌써 도록 내용을 그대로 말하고 다닙디다. 오름을 삽으로 쌓았다느니, 물장오리가 남쪽이라느니.',p:'도록이 마을마다 돌았으니 다들 그걸 진짜로 믿기 시작한 게요. 한 선생은 그게 제일 무섭다고 했소.'},
   {t:'오름이 삼백예순여덟 개라는 얘기가 널리 퍼졌지만, 마을마다 다르게 전하오.',p:'전하는 이마다 수가 다르오. 이것도 틀린 게 아니라 이본의 차이지.'}]},
  oh:{name:'영실 탐방 해설사',role:'영실 탐방로에서 일하는 해설사',loc:'youngsil',clue:'W3',st:[
   {t:'오백 형제가 있었다고 하오. 흉년이 든 해에 어머니는 형제들을 먹이려 죽을 끓였지요.',p:'그 어머니의 마음을 생각하면 지금도 짠하답니다.'},
@@ -107,7 +113,7 @@ const C1_WIT={
   {t:'솥에 빠진 어머니를 모르고 죽을 먹은 형제들이 나중에 알고 통곡하다 바위가 되었다고 합니다.',p:'지금 영실에 줄지어 선 기암들이 그 형제들이라고 전하지요.'}]},
  sea:{name:'산방산 아래 해녀 할머니',role:'평생 이 바다에서 물질한 해녀',loc:'sanbang',clue:'W4',st:[
   {t:'산방산은 할망이 한라산 꼭대기를 뽑아 던진 것이 떨어진 산이라 하오.',p:'이야기마다 주인공이 달라지기도 하지만, 한라산 봉우리라는 건 같소.'},
-  {key:1,t:'이틀 전 아침에 한 선생이 우리 쉼터로 왔소. 붉은 연필 메모가 가득한 교정쇄 원본을 맡기고, 몸이 안 좋아 뒷방에서 쉬고 있지. 원본 끝 장에는 도록을 고친 사람의 서명이 있었는데 민이라고 적혀 있었소.',p:'어제는 웬 양복 입은 사람들이 선생을 찾아 이 근처를 돌았소. 내가 모른다고 했지.'},
+  {key:1,lie:{by:'W3',t:'한 선생? 이 쉼터엔 온 적 없수다. 맡아 둔 물건도 없고, 뒷방엔 아무도 없소.',p:'괜히 사람 찾는다고 들쑤시지 마오. 우리는 바다 일하느라 바쁘우다.',r:'(한숨) 영실 해설사가 말을 전했구려… 그렇다면 더는 숨길 수 없수다. 한 선생은 우리 뒷방에 계시오.'},t:'이틀 전 아침에 한 선생이 우리 쉼터로 왔소. 붉은 연필 메모가 가득한 교정쇄 원본을 맡기고, 몸이 안 좋아 뒷방에서 쉬고 있지. 원본 끝 장에는 도록을 고친 사람의 서명이 있었는데 민이라고 적혀 있었소.',p:'어제는 웬 양복 입은 사람들이 선생을 찾아 이 근처를 돌았소. 내가 모른다고 했지.'},
   {t:'오백장군은 할망의 아들들이라고도 하오. 어머니를 잃고 바위가 되었다는 얘기가 있지.',p:'이 이야기도 전하는 이마다 조금씩 다르오.'}]}
 };
 /* 단서 두 장을 이어 붙이면 풀리는 연결 5개 */
@@ -161,7 +167,7 @@ const C2_EV={
  E4:{t:'영등할망의 출도',x:'영등할망은 보름께 제주를 떠나 우도 쪽으로 나간다고 전한다. 떠나는 길에도 바람을 일으킨다고 한다.',s:'구전 설화·영등굿 전승'},
  E5:{t:'바다에 씨를 뿌리는 할망',x:'영등할망은 떠나기 전 바다에 소라·전복·미역의 씨를 뿌려 해녀들에게 풍요를 준다고 전한다.',s:'구전 설화·해녀 문화 전승'},
  W1:{t:'포구 해녀의 증언',x:'굿을 사흘 앞둔 어젯밤 마을 당집에 둔 소라 제기가 사라졌다. 자물쇠는 멀쩡했고, 당집 열쇠는 이장과 축제 대행사 서 대표 둘만 가지고 있었다.',s:'증언 청취(가상 인물)'},
- W2:{t:'당 지킴이의 증언',x:'서 대표는 영등바람이 부는 철에 축제 준비를 핑계로 당집 앞을 서성이며 제기를 꺼내 사진을 찍었다. 이장은 열쇠를 서 대표에게 빌려준 적이 있다고 했다.',s:'증언 청취(가상 인물)'},
+ W2:{t:'당 지킴이의 증언',x:'서 대표는 영등바람이 부는 철에 축제 준비를 핑계로 당집 앞을 서성이며 제기를 꺼내 사진을 찍었다. 어제 저녁에도 당집 앞에서 서 대표가 목격됐다. 이장은 열쇠를 서 대표에게 빌려준 적이 있다고 했다.',s:'증언 청취(가상 인물)'},
  W3:{t:'우도 선장의 증언',x:'오늘 새벽 첫 배로 서 대표가 큰 나무 상자를 싣고 우도로 건너왔다. 상자는 우도 항 옆 창고로 옮겨졌다.',s:'증언 청취(가상 인물)'},
  W4:{t:'바닷가 할머니의 증언',x:'서 대표가 소라 제기 사진을 서울 수집가 강 선생에게 보내 값을 흥정하는 통화를 들었다. 진짜는 팔고 축제에는 모조품을 쓰면 모른다는 말도 했다.',s:'증언 청취(가상 인물)'}
 };
@@ -191,15 +197,15 @@ const C2_WIT={
   {t:'소라 제기는 우리 할망의 할망 때부터 쓰던 건데, 마을마다 생김새도 쓰는 법도 다르지요.',p:'다른 마을 걸 가져다 쓸 순 없으니, 이 마을엔 그것 하나뿐이우다.'}]},
  dang:{name:'당 지킴이 할아버지',role:'마을 당집을 돌보는 사람',loc:'danggeo',clue:'W2',st:[
   {t:'당집은 바람 많은 철에 더 살펴야 하우다. 영등바람이 불면 문이 덜컥거리거든.',p:'그러니 이 철엔 동네 사람들도 일 없으면 당집 근처에 잘 안 옵니다.'},
-  {key:1,t:'굿 준비한다고 대행사 서 대표가 요 며칠 당집 앞을 서성였수다. 제기를 꺼내 만져 보고 사진도 찍고. 이장님이 열쇠를 빌려줬다더니 그 뒤로 더 자주 오더이다.',p:'외지 사람이라 귀한 줄 모르나 했지요. 지금 생각하면 값을 따지고 있었나 싶어요.'},
+  {key:1,lie:{by:'W1',t:'서 대표요? 일 열심히 하는 사람이우다. 열쇠도 없는데 제기를 만졌을 리가 있나. 당집 열쇠는 이장님 것 하나뿐이우다.',p:'내가 이 당집을 몇 해를 지켰는데, 그건 확실하우다.',r:'(움찔) …이장님이 서 대표한테 열쇠를 하나 내줬다는 얘기가 있긴 했수다. 그렇소, 서 대표도 열쇠를 갖고 있었수다.'},t:'굿 준비한다고 대행사 서 대표가 요 며칠 당집 앞을 서성였수다. 제기를 꺼내 만져 보고 사진도 찍고. 이장님이 열쇠를 빌려줬다더니 그 뒤로 더 자주 오더이다. 어제 저녁에도 당집 앞에서 서 대표를 봤수다.',p:'외지 사람이라 귀한 줄 모르나 했지요. 지금 생각하면 값을 따지고 있었나 싶어요.'},
   {t:'영등 맞이 풍습은 마을마다 조금씩 달라서, 이웃 마을은 우리 방식이 이상하다고도 하우다.',p:'맞고 틀린 게 아니라 마을마다의 차이지요.'}]},
  sun:{name:'우도 도항선 선장',role:'성산과 우도를 오가는 도항선 선장',loc:'udo',clue:'W3',st:[
   {t:'영등할망이 제주를 떠날 땐 우도 쪽으로 나간다고 하니, 이 철엔 우도 사람들도 바람을 조심하우다.',p:'그래서 우도에는 영등 때 바람 이야기가 많이 남아 있지요.'},
-  {key:1,t:'오늘 새벽 첫 배에 서 대표란 사람이 큰 나무 상자를 싣고 탔수다. 어찌나 조심조심 다루는지 기억이 나지. 상자는 우도 항 바로 옆 창고로 들어갑디다.',p:'열쇠를 따로 받아 가는 걸 봤수다. 바람이 세서 배가 몇 번 흔들렸는데도 상자만 붙들고 있더군요.'},
+  {key:1,lie:{by:'W2',t:'서 대표요? 어젯밤 늦게까지 육지에 나가 있었다던데, 새벽 첫 배를 탔을 리가 있겠수. 오늘 아침엔 짐 실은 손님도 없었수다.',p:'바람 센 날은 배에 오르는 사람 얼굴을 다 기억하는 법이우다.',r:'(머쓱하게) …어제 저녁에 당집 앞에서 봤다는 사람이 있다고요? 그럼 내가 잘못 들은 거로구려. 사실대로 말하겠수다.'},t:'오늘 새벽 첫 배에 서 대표란 사람이 큰 나무 상자를 싣고 탔수다. 어찌나 조심조심 다루는지 기억이 나지. 상자는 우도 항 바로 옆 창고로 들어갑디다.',p:'열쇠를 따로 받아 가는 걸 봤수다. 바람이 세서 배가 몇 번 흔들렸는데도 상자만 붙들고 있더군요.'},
   {t:'바람이 세면 배가 안 뜰 때도 있어서, 영등 철엔 시간표를 꼭 확인하라고 일러 줍니다.',p:'여행 오는 사람들한테도 늘 하는 말이우다.'}]},
  hae:{name:'바닷가 해녀 할머니',role:'하도 바닷가에서 물질을 오래 한 해녀',loc:'haenyeo',clue:'W4',st:[
   {t:'해녀는 숨 한 번에 바다를 다 만난다고 하지요. 영등할망이 씨를 뿌려 줘야 바다가 풍요롭다고 믿었어요.',p:'그래서 굿을 올리며 한 해 물질이 무사하길 빕니다.'},
-  {key:1,t:'엊그제 대행사 서 대표가 이 앞에서 전화하는 걸 들었어요. 소라 제기를 찍은 사진을 서울 수집가 강 선생에게 보냈다더군요. 진짜는 팔고 축제엔 모조품을 쓰면 아무도 모른다면서 값을 흥정했어요.',p:'굿 그릇을 팔 생각을 하다니, 해녀로서 속이 상해서 한참 서 있었어요.'},
+  {key:1,lie:{by:'W3',t:'서 대표요? 그 사람이 마을 물건을 밖으로 내갈 사람이우꽈. 굿을 잘 치르려고 애쓰는 걸 내 눈으로 봤수다. 전화도 못 들었어요.',p:'괜한 사람 의심하지 마시오.',r:'(고개를 떨군다) 우도로 상자를 싣고 갔다고요…? 그럼 내가 들은 그 전화가 맞았던 거네요. 사실대로 말할게요.'},t:'엊그제 대행사 서 대표가 이 앞에서 전화하는 걸 들었어요. 소라 제기를 찍은 사진을 서울 수집가 강 선생에게 보냈다더군요. 진짜는 팔고 축제엔 모조품을 쓰면 아무도 모른다면서 값을 흥정했어요.',p:'굿 그릇을 팔 생각을 하다니, 해녀로서 속이 상해서 한참 서 있었어요.'},
   {t:'소라와 전복은 우리 밥줄이니, 그 그릇이 물건 값으로만 보이는 게 마음이 아프지요.',p:'그릇엔 사람들 마음이 담겨 있으니까요.'}]}
 };
 const C2_LINKS=[
@@ -322,9 +328,15 @@ const C3_LINKS=[
  {id:'L5',a:'E5',b:'W4',tag:'왜',t:'토종 씨앗을 자기 품종으로 등록해 독점하려 했다',x:'씨앗을 나눠 심으며 시작한 농사의 씨앗은 한 사람의 것이 될 수 없습니다. 곽 소장은 사진을 해외 종자 회사에 보내 품종 등록과 독점을 흥정했고, 행사에는 시중 씨앗을 쓰려 했습니다.'}
 ];
 const C3_ACCUSE=[
- {q:'누가 씨앗을 가져갔나요?',o:['곽 소장 · 종자 연구소 소장, 행사 준비를 핑계로 보관함 주변을 드나듦','우 회장 · 마을 종자 모임 대표, 곽 소장에게 열쇠를 빌려줌','해외 종자 회사 담당자 · 씨앗 사진을 받아 본 구매 희망자'],a:0,why:'보관함 주변을 맴돌며 씨앗 봉투를 촬영하고, 새벽에 상자를 혼인지 옆 비닐하우스로 옮긴 사람은 곽 소장입니다. 우 회장은 열쇠를 빌려주었을 뿐이고, 해외 회사 담당자는 현장에 없었습니다.'},
+ {q:'용의자 세 명 중 누가 씨앗을 가져갔나요?',o:['곽 소장 · 종자 연구소 소장, 알리바이가 무너진 사람','우 회장 · 마을 종자 모임 대표, 열쇠를 이미 빌려준 사람','하 팀장 · 행사 설치팀 팀장, 열쇠가 없는 사람'],a:0,why:'우 회장은 열쇠를 이미 곽 소장에게 넘겼고, 하 팀장은 열쇠 자체가 없었습니다. 새벽에 상자를 혼인지 옆 비닐하우스로 옮긴 곽 소장만 알리바이가 무너졌습니다.'},
  {q:'왜 가져갔나요?',o:['토종 씨앗을 자기 품종으로 등록해 독점하려고','경쟁 연구소의 행사를 방해하려고','씨앗을 더 안전하게 보관하려고 옮긴 것'],a:0,why:'곽 소장은 씨앗 사진을 해외 회사에 보내 품종 등록과 독점으로 큰돈이 된다고 했고, 행사에는 시중 씨앗을 쓰려 했습니다. 목적은 독점과 돈이었습니다.'},
  {q:'씨앗은 지금 어디에 있나요?',o:['혼인지 옆 시험 밭 비닐하우스','삼성혈 관리사무소 창고','성산항 냉동 창고'],a:0,why:'새벽에 옮겨진 상자가 들어간 곳은 혼인지 옆 시험 밭 비닐하우스입니다.'}
+];
+/* 용의자 3명: 말(알리바이)과 맞거나 부딪히는 카드를 내밀면 가려진다. proof=받아들이는 카드, v=결과 */
+const C3_SUS=[
+ {id:'woo',ic:'👴',name:'우 회장',role:'마을 종자 모임 대표 · 보관함 열쇠 보유',claim:'보관함 열쇠가 제 것인 건 맞아요. 하지만 며칠 전 곽 소장이 빌려 달라고 해서 넘겼고, 그 뒤로는 보관함 근처에 가지도 않았습니다.',proof:['W2'],v:'clear',res:'우 회장은 열쇠를 이미 곽 소장에게 빌려준 뒤였어요. 열쇠가 없었으니 보관함을 열 기회가 없었습니다.'},
+ {id:'ha',ic:'👷',name:'하 팀장',role:'행사 설치팀 팀장 · 천막과 안내판 담당',claim:'저는 천막이랑 안내판만 세웠어요. 보관함은 열쇠가 없으면 못 여는데, 저한테 열쇠가 있을 리가 없잖아요.',proof:['W1'],v:'clear',res:'열쇠는 우 회장과 곽 소장 둘뿐이라는 증언이 있어요. 하 팀장은 보관함을 열 수 없었습니다.'},
+ {id:'kwak',ic:'🧑‍🔬',name:'곽 소장',role:'종자 연구소 소장 · 열쇠를 빌려 간 사람',claim:'저는 행사장을 측량하고 준비를 도왔을 뿐이에요. 새벽에는 연구소에 있었고, 씨앗 상자는 구경도 못 했습니다.',proof:['W3','W2'],v:'guilty',res:'새벽에 큰 상자를 혼인지 옆 비닐하우스로 옮기는 모습이 목격됐고, 며칠째 보관함 주변에서 씨앗을 촬영했어요. 알리바이가 무너집니다.'}
 ];
 const C3_FACTS=[
  '삼성 신화에 따르면 고을나·양을나·부을나 세 신인이 삼성혈의 세 구멍에서 솟아났다고 전합니다.',
@@ -365,27 +377,43 @@ const CASES={
    slip:'의뢰인 <b>한지아</b> · 아버지 한도현 해설사가 사흘 전 사라짐.<br>전시 도록이 누군가에 의해 <b>바뀐 정황</b>. 현장 증거와 증언을 모아 <b>누가·왜·어디</b>를 밝힐 것.',
    places:'제주 네 곳',resNote:'한 해설사의 노트 · 되찾은 설문대할망 이야기',resRoute:'한 해설사가 걸었던 길을 따라',
    topic:'한 선생 일',plead:'한 선생을 꼭 찾아 주시오.',keyHint:'한 선생님의 행적이 담긴 말',seek:'한 선생님을 본 사람일지도 몰라요!',
-   route:['gwangot','mul','youngsil','sanbang'],courseTheme:'설문대할망 이야기 길',courseIntro:'도록이 바뀐 걸 알아챈 한 해설사의 발자취를 사건 순서대로 따라가는 코스야. 단서를 찾던 곳에 직접 서 보면 이야기가 훨씬 또렷해져!',GIST:C1_GIST,VIS:C1_VIS,EV:C1_EV,LOCS:C1_LOCS,WIT:C1_WIT,LINKS:C1_LINKS,ACCUSE:C1_ACCUSE,FACTS:C1_FACTS,INTRO:C1_INTRO,OUTRO:C1_OUTRO,EVIC:C1_EVIC,PH:C1_PH},
+   route:['gwangot','mul','youngsil','sanbang'],courseTheme:'설문대할망 이야기 길',courseIntro:'도록이 바뀐 걸 알아챈 한 해설사의 발자취를 사건 순서대로 따라가는 코스야. 단서를 찾던 곳에 직접 서 보면 이야기가 훨씬 또렷해져!',GIST:C1_GIST,VIS:C1_VIS,EV:C1_EV,LOCS:C1_LOCS,WIT:C1_WIT,LINKS:C1_LINKS,ACCUSE:C1_ACCUSE,FACTS:C1_FACTS,INTRO:C1_INTRO,OUTRO:C1_OUTRO,EVIC:C1_EVIC,PH:C1_PH,objection:true,time:'약 10분',lvl:'★★'},
  c2:{id:'c2',no:2,tag:'CASE 002',code:'탐라-002',title:'영등할망의 소라',blurb:'굿을 사흘 앞두고, 마을의 소라 제기가 사라졌다. (초안)',
    client:'고은비 (귀덕 마을 영등굿 재현 행사 진행자)',req:'도난 사건 · 영등굿 소라 제기 분실',
    slip:'의뢰인 <b>고은비</b> · 마을 영등굿을 사흘 앞두고 당집의 <b>소라 제기</b>가 사라짐.<br>자물쇠는 멀쩡함. 현장 증거와 증언을 모아 <b>누가·왜·어디</b>를 밝힐 것.',
    places:'제주 네 곳',resNote:'영등할망 이야기 노트 · 되찾은 영등 이야기',resRoute:'영등할망이 걸어간 길을 따라',
    topic:'제기 일',plead:'제기를 꼭 찾아 주시오.',keyHint:'사라진 제기의 행방이 담긴 말',seek:'제기를 본 사람일지도 몰라요!',
-   route:['bokdeok','udo','haenyeo'],courseTheme:'영등할망 바람 길',courseIntro:'영등할망을 맞는 포구에서 시작해, 떠나는 섬을 거쳐, 바다 사람들의 삶을 만나는 코스야. 사건 속 이야기를 따라 걸어 봐!',GIST:C2_GIST,VIS:C2_VIS,EV:C2_EV,LOCS:C2_LOCS,WIT:C2_WIT,LINKS:C2_LINKS,ACCUSE:C2_ACCUSE,FACTS:C2_FACTS,INTRO:C2_INTRO,OUTRO:C2_OUTRO,EVIC:C2_EVIC,PH:C2_PH}
+   route:['bokdeok','udo','haenyeo'],courseTheme:'영등할망 바람 길',courseIntro:'영등할망을 맞는 포구에서 시작해, 떠나는 섬을 거쳐, 바다 사람들의 삶을 만나는 코스야. 사건 속 이야기를 따라 걸어 봐!',GIST:C2_GIST,VIS:C2_VIS,EV:C2_EV,LOCS:C2_LOCS,WIT:C2_WIT,LINKS:C2_LINKS,ACCUSE:C2_ACCUSE,FACTS:C2_FACTS,INTRO:C2_INTRO,OUTRO:C2_OUTRO,EVIC:C2_EVIC,PH:C2_PH,objection:true,time:'약 10분',lvl:'★★'}
 };
 CASES.c3={id:'c3',no:3,tag:'CASE 003',code:'탐라-003',title:'씨앗 상자의 약속',blurb:'씨앗 나눔 행사를 앞두고, 마을의 토종 씨앗이 모두 사라졌다. (초안)',
    client:'부다영 (삼성혈 씨앗 나눔 행사 진행자)',req:'도난 사건 · 마을 토종 씨앗 보관함 분실',
    slip:'의뢰인 <b>부다영</b> · 씨앗 나눔 행사를 열흘 앞두고 마을 <b>토종 씨앗</b>이 보관함에서 사라짐.<br>자물쇠는 멀쩡함. 현장 증거와 증언을 모아 <b>누가·왜·어디</b>를 밝힐 것.',
    places:'제주 네 곳',resNote:'세 신인 이야기 노트 · 되찾은 씨앗의 약속',resRoute:'세 신인의 이야기를 따라',
    topic:'씨앗 일',plead:'씨앗을 꼭 찾아 주시오.',keyHint:'사라진 씨앗의 행방이 담긴 말',seek:'씨앗을 본 사람일지도 몰라요!',
-   route:['samseong','samsa','yeonhon','honin'],courseTheme:'세 신인 씨앗 길',courseIntro:'탐라의 첫 사람이 솟은 숲에서 시작해, 활로 땅을 나눈 풀밭과 나무 상자가 닿은 바닷가를 지나, 혼례를 올린 연못까지 이어지는 코스야. 사건 속 이야기를 따라 걸어 봐!',GIST:C3_GIST,VIS:C3_VIS,EV:C3_EV,LOCS:C3_LOCS,WIT:C3_WIT,LINKS:C3_LINKS,ACCUSE:C3_ACCUSE,FACTS:C3_FACTS,INTRO:C3_INTRO,OUTRO:C3_OUTRO,EVIC:C3_EVIC,PH:C3_PH};
+   route:['samseong','samsa','yeonhon','honin'],courseTheme:'세 신인 씨앗 길',courseIntro:'탐라의 첫 사람이 솟은 숲에서 시작해, 활로 땅을 나눈 풀밭과 나무 상자가 닿은 바닷가를 지나, 혼례를 올린 연못까지 이어지는 코스야. 사건 속 이야기를 따라 걸어 봐!',GIST:C3_GIST,VIS:C3_VIS,EV:C3_EV,LOCS:C3_LOCS,WIT:C3_WIT,LINKS:C3_LINKS,ACCUSE:C3_ACCUSE,FACTS:C3_FACTS,INTRO:C3_INTRO,OUTRO:C3_OUTRO,EVIC:C3_EVIC,PH:C3_PH,SUS:C3_SUS,proof:['W2','W3','W4'],time:'약 12분',lvl:'★★★'};
 CASES.c4={id:'c4',no:4,tag:'CASE 004',title:'업데이트 준비 중',blurb:'새로운 사건이 곧 찾아옵니다.',soon:true};
-let CASE,EV,LOCS,WIT,LINKS,ACCUSE,FACTS,INTRO,OUTRO,EVIC,PH;
+let CASE,EV,LOCS,WIT,LINKS,ACCUSE,FACTS,INTRO,OUTRO,EVIC,PH,SUS=null;
 let LOCNAME={},evLoc={},CLOC={};
 var mapBuilt=false;
+/* 증언 핵심 문장(형광펜) */
+(()=>{const hk=(W,k,p)=>{const s=W[k].st.find(x=>x.key);if(s&&s.t.includes(p))s.hl=p;else console.warn('hl 없음',k)};
+ hk(C1_WIT,'fish','거기엔 열 통이면 족했고 다리가 완성됐다고 적혀 있었다던가');
+ hk(C1_WIT,'elder','동네 사람들은 벌써 도록 내용을 그대로 말하고 다닙디다');
+ hk(C1_WIT,'oh','진짜 교정쇄 원본은 바다 쪽 믿을 사람에게 맡겼다고 하셨죠');
+ hk(C1_WIT,'sea','원본 끝 장에는 도록을 고친 사람의 서명이 있었는데 민이라고 적혀 있었소');
+ hk(C2_WIT,'sang','열쇠는 이장님이랑 축제 대행사 서 대표 둘밖에 없다고 합디다');
+ hk(C2_WIT,'dang','대행사 서 대표가 요 며칠 당집 앞을 서성였수다');
+ hk(C2_WIT,'sun','서 대표란 사람이 큰 나무 상자를 싣고 탔수다');
+ hk(C2_WIT,'hae','소라 제기를 찍은 사진을 서울 수집가 강 선생에게 보냈다더군요');
+ hk(C3_WIT,'guide','열쇠는 우 회장님이랑 종자 연구소 곽 소장님 둘뿐이라고 하더군요');
+ hk(C3_WIT,'keeper','곽 소장이 요 며칠 보관함 주변을 서성였어요');
+ hk(C3_WIT,'granny','씨앗 사진을 해외 종자 회사에 보냈다더군요');
+ hk(C3_WIT,'manager','큰 상자를 내려 연못 옆 시험 밭 비닐하우스로 옮겼어요');})();
+/* 장소로 가는 동안 보여 주는 한 줄 */
+const WAYLINE={gwangot:'조천 바닷가로 가는 길… 파도 소리 너머로 할망이 다리를 놓으려 했다는 이야기가 들려요.',mul:'밑이 없다는 못을 향해 오름 길을 올라가요. 안개가 짙어지네요.',youngsil:'영실 안개 속, 줄지어 선 바위 그림자가 보이기 시작해요.',sanbang:'바다 쪽으로 내려가니 산방산이 점점 크게 다가와요.',bokdeok:'귀덕 포구로 가는 길… 영등할망이 들어온다는 바닷가예요.',danggeo:'바람 소리가 거세지는 당 숲길로 들어서요.',udo:'배를 타고 우도로… 영등할망이 떠난다는 섬이에요.',haenyeo:'숨비소리가 들리는 해녀 바닷가로 걸어가요.',samseong:'안개 낀 고목 숲… 탐라의 첫 사람들이 솟았다는 곳이에요.',samsa:'탁 트인 풀밭 너머로 화살이 꽂혔다는 돌이 보여요.',yeonhon:'노을 진 바닷가로… 나무 상자가 떠밀려 왔다는 곳이에요.',honin:'연꽃 핀 연못으로 가는 길… 세 쌍이 혼례를 올렸다는 곳이에요.'};
 function useCase(id){
   CASE=CASES[id]||CASES.c1;
-  ({EV,LOCS,WIT,LINKS,ACCUSE,FACTS,INTRO,OUTRO,EVIC,PH}=CASE);
+  ({EV,LOCS,WIT,LINKS,ACCUSE,FACTS,INTRO,OUTRO,EVIC,PH}=CASE);SUS=CASE.SUS||null;
   LOCNAME={};evLoc={};CLOC={};
   Object.values(LOCS).forEach(l=>{l.hot.forEach(h=>{if(h.e){LOCNAME[h.e]=l.name;evLoc[h.e]=l.name}});LOCNAME[WIT[l.w].clue]=WIT[l.w].name;CLOC[WIT[l.w].clue]=l.name;l.hot.forEach(h=>{if(h.e)CLOC[h.e]=l.name})});
   const set=(i,h)=>{const e=document.getElementById(i);if(e)e.innerHTML=h};
@@ -402,10 +430,13 @@ useCase('c1');
    상태
    ===================================================================== */
 let S,profile;
-function freshRun(id){return {caseId:id||(typeof CASE!=='undefined'&&CASE?CASE.id:'c1'),ev:[],links:[],hints:0,mistakes:0,hot:{},hl:{},heard:{},loc:null,solved:false,intro:false,sec:0}}
+function freshRun(id){return {caseId:id||(typeof CASE!=='undefined'&&CASE?CASE.id:'c1'),ev:[],links:[],hints:0,mistakes:0,hot:{},hl:{},heard:{},refuted:{},objWrong:{},lieNoted:{},sus:{},loc:null,solved:false,intro:false,sec:0}}
 S=freshRun();profile={name:'',xp:0,cases:{}};
 function persist(){return SaveService.save({profile,run:S})}
 const ALL=()=>Object.keys(EV).length;
+const R=k=>S[k]||(S[k]={});
+const susPending=()=>!!SUS&&SUS.some(u=>!R('sus')[u.id]);
+const lieNow=(w,s)=>s&&s.lie&&!R('refuted')[w]?s.lie:null;
 function hasF(){return true}
 function witDone(w){return S.ev.includes(WIT[w].clue)}
 
@@ -557,8 +588,12 @@ function renderSettings(){
   el.innerHTML=SETROWS.map(([k,t,d])=>{
     const on=k==='voice'?VOICE_ON:k==='bgm'?BGM_ON:true,tog=k==='sfx'?'<span></span>':`<button class="btn tgl ${on?'':'off'}" onclick="${k==='voice'?'toggleVoice()':'toggleBgm()'}">${on?'켜짐':'꺼짐'}</button>`;
     return `<div class="srow ${on?'':'dim'}"><div class="slab"><b>${t}</b><small>${d}</small></div>${tog}<input type="range" min="0" max="100" step="5" value="${VOL[k]}" aria-label="${t} 볼륨" oninput="setVol('${k}',this.value,false)" onchange="setVol('${k}',this.value,true)" ${on?'':'disabled'}><span class="sval" id="sv_${k}">${VOL[k]}%</span></div>`;
-  }).join('');
+  }).join('')+`<div class="srow lang"><div class="slab"><b>🌐 언어</b><small>지금은 한국어로만 즐길 수 있어요.</small></div>
+    <div class="langs" role="group" aria-label="언어 선택">${LANGS.map(l=>l.on
+      ?`<button class="lbtn on" aria-pressed="true"><b>${l.n}</b><small>사용 중</small></button>`
+      :`<button class="lbtn" disabled aria-disabled="true" aria-label="${l.n} · 추후 업데이트 예정"><b>${l.n}</b><small>추후 업데이트 예정</small></button>`).join('')}</div></div>`;
 }
+const LANGS=[{c:'ko',n:'한국어',on:true},{c:'en',n:'English',on:false},{c:'zh',n:'中文',on:false},{c:'ja',n:'日本語',on:false}];
 function setVol(k,v,commit){
   VOL[k]=+v;const s=$('sv_'+k);if(s)s.textContent=VOL[k]+'%';
   try{localStorage.setItem('tamra_vol',JSON.stringify(VOL))}catch(e){}
@@ -1454,7 +1489,7 @@ function updHud(){
   const n=ALL();
   document.querySelectorAll('.evN').forEach(e=>e.textContent=S.ev.length);
   document.querySelectorAll('.evT').forEach(e=>e.textContent=n);
-  const mg=$('mapGoal');if(mg){const T=LINKS.length;mg.innerHTML=S.ev.length<n?`🎯 지금 할 일: 장소를 돌며 단서 모으기 <b>${S.ev.length}/${n}</b>`:S.links.length<T?`🎯 지금 할 일: 🧩 사건 보드에서 카드 이어 보기 <b>${S.links.length}/${T}</b>`:'🎯 지금 할 일: 🧩 보드에서 “범인 지목하기”'}
+  const mg=$('mapGoal');if(mg){const T=LINKS.length;mg.innerHTML=S.ev.length<n?`🎯 지금 할 일: 장소를 돌며 단서 모으기 <b>${S.ev.length}/${n}</b>`:S.links.length<T?`🎯 지금 할 일: 🧩 사건 보드에서 카드 이어 보기 <b>${S.links.length}/${T}</b>`:(susPending()?'🎯 지금 할 일: 🕵️ 보드에서 용의자 3명의 알리바이 확인':'🎯 지금 할 일: 🧩 보드에서 “범인 지목하기”')}
   ['heartsM','heartsS','heartsE'].forEach(i=>{const e=$(i);if(e)e.innerHTML=`연결 <b>${S.links.length}</b>/${LINKS.length}<span class="sc" title="헛짚기와 힌트 횟수를 합쳐 등급이 정해져요 (2회 이하 S · 5회 이하 A)"> · 등급점수 <b class="${S.mistakes+S.hints>5?'bad':S.mistakes+S.hints>2?'mid':''}">${S.mistakes+S.hints}</b></span>`});
   $('progM').textContent=`단서 ${S.ev.length} / ${n} · 연결 ${S.links.length} / ${LINKS.length}`;
 }
@@ -1472,12 +1507,13 @@ function say(who,text,src,choices,me){
   (choices||[]).forEach(c=>{const b=document.createElement('button');b.textContent=c.l;b.onclick=c.f;$('dCh').appendChild(b)});
 }
 function closeDlg(){clearInterval(typer);typer=null;$('dlg').classList.remove('on');if(CUR&&CUR.focused&&!EX)CUR.followCam(false)}
-function runSeq(lines,done,world){
+function runSeq(lines,done,world,skip){
   let i=0;
   const next=()=>{
     if(i>=lines.length){closeDlg();if(world)world.talk=false;done&&done();return}
     const L=lines[i++];if(world)world.talk=(L.who!=='나'&&L.who!=='감귤 조수');
-    say(L.who,L.t,'',[{l:L.btn||'다음 ▶',f:next}],L.who==='나');
+    const ch=[{l:L.btn||'다음 ▶',f:next}];if(skip&&i<lines.length)ch.push({l:'⏭ 건너뛰기',f:()=>{i=lines.length;next()}});
+    say(L.who,L.t,'',ch,L.who==='나');
   };next();
 }
 
@@ -1498,7 +1534,7 @@ function renderCaseSel(){
   if(pop)setTimeout(()=>sfx('stamp'),820);
   el.innerHTML=Object.values(CASES).map(c=>{const r=profile.cases[c.id],no='FILE No. '+String(c.no).padStart(3,'0');
     if(c.soon)return `<button class="ccard soon" disabled aria-label="${c.tag} 업데이트 준비 중"><span class="in" data-tab="${c.tag}"><span class="clip"></span><span class="no">${no}</span><span class="red"></span><span class="red s"></span><span class="red"></span><span class="tape"><span>업데이트 준비 중</span></span></span></button>`;
-    return `<button class="ccard ${c.id===selCase?'on':''}" onclick="pickCase('${c.id}')" aria-pressed="${c.id===selCase}"><span class="in" data-tab="${c.tag}"><span class="clip"></span><span class="no">${no}</span>${r?`<span class="sstamp${pop?' pop':''}" role="img" aria-label="해결 완료, 등급 ${r.grade}"><span class="t">해결 완료!</span><span class="g">등급 ${r.grade}</span></span>`:''}<b>${c.title}</b><i>${c.blurb}</i><span class="pick">▶ 이 사건을 맡는다</span></span></button>`}).join('');
+    return `<button class="ccard ${c.id===selCase?'on':''}" onclick="pickCase('${c.id}')" aria-pressed="${c.id===selCase}"><span class="in" data-tab="${c.tag}"><span class="clip"></span><span class="no">${no}</span>${r?`<span class="sstamp${pop?' pop':''}" role="img" aria-label="해결 완료, 등급 ${r.grade}"><span class="t">해결 완료!</span><span class="g">등급 ${r.grade}</span></span>`:''}<b>${c.title}</b><i>${c.blurb}</i><em class="meta">⏱ ${c.time||'약 10분'} · 난이도 ${c.lvl||'★★'}</em><span class="pick">▶ 이 사건을 맡는다</span></span></button>`}).join('');
 }
 let CASE_PICKED=false; // 사건 카드를 직접 고르기 전에는 감귤이 인사하지 않는다
 function pickCase(id){if(CASES[id].soon)return;selCase=id;CASE_PICKED=true;renderCaseSel()}
@@ -1516,7 +1552,7 @@ function beginGame(){
     w.jia.visible=true;w.jia.position.set(-3.7,0,2.1);
     tw(3.2,p=>{const e=ease(p);w.jia.position.x=-3.7+e*3.5;w.jia.position.z=2.1-e*.4;w.jia.rotation.y=Math.PI/2+(e>.7?(e-.7)/.3*(Math.PI/2):0)},()=>{
       w.jia.rotation.y=Math.PI;
-      runSeq(INTRO,()=>{S.intro=true;persist();fadeTo(()=>{$('pGoals').classList.add('on')})},w);
+      runSeq(INTRO,()=>{S.intro=true;persist();fadeTo(()=>{$('pGoals').classList.add('on')})},w,true);
     });
   });
 }
@@ -1548,15 +1584,24 @@ let traveling=false;
 function travel(k){
   if(traveling)return;traveling=true;
   const w=WORLDS.map,L=LOCS[k],tok=w.tok,a=tok.position.clone(),y=hf(L.map[0],L.map[1])+.6,b=V3(L.map[0]+.9,y,L.map[1]+.9);
-  tok.userData.moving=true;sfx('ding');
+  tok.userData.moving=true;sfx('ding');showWay(k);
   setCam(w,[L.map[0]*.7,7.5,L.map[1]*.7+9],[L.map[0],.6,L.map[1]]);
   tw(1.4,p=>{const e=ease(p);tok.position.lerpVectors(a,b,e);tok.position.y+=Math.sin(p*Math.PI)*1.1},()=>{
     tok.userData.moving=false;tok.userData.y0=y;
     S.loc=k;persist();traveling=false;enter(k);
   });
 }
+function showWay(k){const e=$('wayBox');if(!e)return;e.innerHTML='<span>📍 '+esc(LOCS[k].name)+'</span>'+esc(WAYLINE[k]||'');e.classList.add('on')}
+function hideWay(){const e=$('wayBox');if(e)e.classList.remove('on')}
+function placeCheck(k){
+  const L=LOCS[k],es=L.hot.filter(x=>x.e).map(x=>x.e),pd=R('placeDone');
+  if(pd[k]||!es.every(e=>S.ev.includes(e))||!S.ev.includes(WIT[L.w].clue))return;
+  pd[k]=1;persist();
+  const gi=(CASE.GIST||{})[es[0]]||'',n=Object.keys(pd).length,T=Object.keys(LOCS).length;
+  setTimeout(()=>{sfx('ok');toast(`📖 ${L.name} 이야기 한 줄 <small>(${n}/${T}곳 완료)</small><br><b>${gi}</b>`)},2400);
+}
 function enter(k){
-  fadeTo(()=>{
+  fadeTo(()=>{hideWay();
     if(!WORLDS[k])buildLoc(k);
     const w=WORLDS[k];w.talk=false;w.follow=true;w.gam.visible=true;w.followCam(true);keys.clear();renderSpots(k);
     showWorld(k,true);showUi(['sceneUi']);$('sceneName').textContent=LOCS[k].name;updHud();closeDlg();
@@ -1569,7 +1614,7 @@ function examine(k,i){
   say('조사 · '+h.t,h.d,h.e?EV[h.e].s:'',[{l:'닫기',f:closeDlg}]);
   markHotDone(WORLDS[k].hots[k+i]);
   if(h.e&&!S.ev.includes(h.e)){S.ev.push(h.e);sfx('ding');toast('📁 증거 확보 · 사건 파일에 철했습니다<br>'+EV[h.e].t)}
-  persist();updHud();renderSpots(k);
+  persist();updHud();renderSpots(k);placeCheck(k);
 }
 function meet(k){
   const w=LOCS[k].w,W=WIT[w];
@@ -1602,7 +1647,9 @@ const Assistant={
     const board=$('pBoard').classList.contains('on');
     if(board){
       const open=LINKS.filter(l=>!S.links.includes(l.id));
-      if(!open.length){return {lv:3,text:'모든 단서가 이어졌어요! "범인 지목하기"를 눌러요.'}}
+      if(!open.length){
+        if(susPending()){const lv=bump('sus');return {lv,text:lv===1?'용의자 파일에서 세 사람의 말을 살펴봐요. 말과 맞거나 부딪히는 카드를 내밀 수 있어요.':'열쇠를 가진 사람과 새벽에 움직인 사람을 따져 봐요. 증언 카드가 알리바이를 가려내요.'}}
+        return {lv:3,text:'모든 단서가 이어졌어요! "범인 지목하기"를 눌러요.'}}
       const ready=open.filter(l=>S.ev.includes(l.a)&&S.ev.includes(l.b));
       if(!ready.length){const l=open[0],need=[l.a,l.b].filter(i=>!S.ev.includes(i))[0];const lv=bump('bn');
         return {lv,text:lv===1?'이어 볼 카드가 아직 모자라요. 안 가 본 곳이 있을 거예요.':`'${LOCNAME[need]||'다른 곳'}'에서 얻을 수 있는 카드가 아직 없어요.`}}
@@ -1614,6 +1661,11 @@ const Assistant={
     if(EX){
       const W=WIT[EX.w],ki=W.st.findIndex(s=>s.key);
       if(S.ev.includes(W.clue))return {lv:3,text:'이분에게 필요한 단서는 다 적었어요. 다른 곳으로 가 봐요!'};
+      const lie=lieNow(EX.w,W.st[ki]);
+      if(lie){const lv=bump('o'+EX.w);
+        if(lv===1)return {lv,text:'이분 말 중에 다른 단서와 안 맞는 대목이 있어요. 모은 카드와 비교해 봐요.'};
+        if(lv===2)return {lv,text:`${ki+1}번째 진술이 수상해요. ☝️ 이의 있습니다!로 짚어 봐요.`};
+        return {lv,text:S.ev.includes(lie.by)?`'${EV[lie.by].t}' 카드를 내세워 이의를 제기해 보세요.`:`'${LOCNAME[lie.by]||'다른 곳'}'에서 얻을 수 있는 카드가 더 필요해요.`}}
       const lv=bump('x'+EX.w);
       if(lv===1)return {lv,text:`${CASE.keyHint}이 있어요. 진술을 넘기며 되물어 봐요.`};
       if(lv===2)return {lv,text:`${ki+1}번째 진술이 수상해요. ${CASE.keyHint}이에요.`};
@@ -1669,39 +1721,81 @@ function startExam(w){
   W3.drag=false;W3.tyaw=0;W3.tpit=0;
   W3.npc.userData.lab.visible=false;
   $('exName').textContent='증언 청취 · '+WIT[w].name;$('exWho').textContent=WIT[w].name;
+  $('exObj').style.display=CASE.objection?'':'none';
   showUi(['examUi']);updHud();renderStmt();
   if(!S.seenExam){S.seenExam=true;persist();
-    gamSay(CASE.keyHint+'을 골라 "수첩에 적는다"를 눌러요. 헷갈리면 "되묻는다"로 물어봐요.',[{l:'알겠어',f:gamHide}],16000)}
+    gamSay(CASE.keyHint+'을 골라 "수첩에 적는다"를 눌러요. 헷갈리면 "되묻는다"로 물어봐요.'+(CASE.objection?' 가끔 거짓말을 하는 사람도 있어요. 다른 단서와 안 맞는 말은 "☝️ 이의 있습니다!"로 짚어요.':''),[{l:'알겠어',f:gamHide}],16000)}
 }
 const keyTaken=w=>S.ev.includes(WIT[w].clue);
 let exFull='';
+const stmtBrk=t=>t.replace(/([.?!])\s+(?=\S)/g,'$1\n');
+function stmtHTML(t,hl){let s=esc(t);if(hl){const x=esc(hl);s=s.replace(x,'<mark class="hl">'+x+'</mark>')}return s}
+let exHL='';
 function finishExTyping(){
-  if(!etype)return false;clearInterval(etype);etype=null;$('exTxt').textContent=exFull;
+  if(!etype)return false;clearInterval(etype);etype=null;$('exTxt').innerHTML=stmtHTML(exFull,exHL);
   if(EX)WORLDS[EX.k].talk=false;return true;
 }
-function typeTxt(text,cls){
+function typeTxt(text,cls,hl){
+  text=stmtBrk(text);exHL=hl||'';
   const el=$('exTxt');el.className='stmt '+(cls||'');el.textContent='';let i=0;clearInterval(etype);exFull=text;
   const W3=WORLDS[EX.k];W3.talk=true;
-  const spk=WIT[EX.w].name;etype=setInterval(()=>{el.textContent=text.slice(0,++i);blip(text[i-1],spk,i);if(i>=text.length){clearInterval(etype);etype=null;W3.talk=false}},30);
+  const spk=WIT[EX.w].name;etype=setInterval(()=>{el.textContent=text.slice(0,++i);blip(text[i-1],spk,i);if(i>=text.length){clearInterval(etype);etype=null;W3.talk=false;el.innerHTML=stmtHTML(text,exHL)}},30);
 }
 function renderStmt(){
-  const W=WIT[EX.w],s=W.st[EX.i];
+  const W=WIT[EX.w],s=W.st[EX.i],lie=lieNow(EX.w,s);
   $('exDots').innerHTML=`<span style="font-size:.85em;margin-right:.4em">진술</span>`+W.st.map((x,i)=>`<span class="dot2 ${i===EX.i?'cur':''} ${x.key&&keyTaken(EX.w)?'ok':''}"></span>`).join('');
-  typeTxt((s.key&&keyTaken(EX.w)?'📝 ':'')+'“'+s.t+'”',s.key&&keyTaken(EX.w)?'fixed':'');
+  typeTxt((s.key&&keyTaken(EX.w)?'📝 ':'')+'“'+(lie?lie.t:s.t)+'”',s.key&&keyTaken(EX.w)?'fixed':'',lie?'':s.hl);
 }
 function stepS(d){const n=WIT[EX.w].st.length;EX.i=(EX.i+d+n)%n;renderStmt()}
-function pressS(){typeTxt('(되묻는다) '+WIT[EX.w].st[EX.i].p,'press')}
+function pressS(){const s=WIT[EX.w].st[EX.i],l=lieNow(EX.w,s);typeTxt('(되묻는다) '+(l?l.p:s.p),'press')}
 function cut(txt,bad){
   const c=$('cutin');$('cutTxt').textContent=txt;$('cutTxt').className=bad?'bad':'';c.classList.add('on');
   setTimeout(()=>c.classList.remove('on'),900);
 }
 function noteS(){
   const W=WIT[EX.w],s=W.st[EX.i];
+  if(lieNow(EX.w,s)){
+    const ln=R('lieNoted');
+    if(!ln[EX.w]){ln[EX.w]=1;S.mistakes++;persist();updHud();sfx('bad');cut('앗…',true);toast('수상한 말을 그대로 적었어요! 다른 단서와 맞는지 먼저 따져 봐야 해요. (헛짚기 +1)<br>앞뒤가 안 맞는 말은 ☝️ 이의 있습니다!로 짚어요.')}
+    else toast('이 말은 아직 믿을 수 없어요. 다른 단서와 비교해 ☝️ 이의 있습니다!로 짚어 봐요.');
+    return}
   if(!s.key){toast('이건 이야기의 배경이에요. '+CASE.keyHint+'을 찾아봐요.');return}
   if(keyTaken(EX.w)){toast('이미 수첩에 적은 단서예요.');return}
   S.ev.push(W.clue);persist();updHud();sfx('ding');cut('단서!');
-  setTimeout(()=>{toast('📝 증언 카드 확보 · 사건 파일에 철했습니다<br>'+EV[W.clue].t);renderStmt();nudgeBoard()},950);
+  setTimeout(()=>{toast('📝 증언 카드 확보 · 사건 파일에 철했습니다<br>'+EV[W.clue].t);renderStmt();nudgeBoard();placeCheck(EX?EX.k:W3loc(W))},950);
 }
+
+/* ===== 이의 있습니다!: 앞뒤가 안 맞는 말에 반박 증거를 내세운다 ===== */
+function objectS(){
+  if(!EX)return;finishExTyping();
+  const w=EX.w,s=WIT[w].st[EX.i],lie=lieNow(w,s);
+  if(!lie){
+    const o=R('objWrong'),k=w+EX.i;
+    if(o[k]){toast('이 말은 다른 단서와 부딪히지 않아요.');return}
+    o[k]=1;S.mistakes++;persist();updHud();sfx('bad');cut('이의 기각',true);
+    toast('이 말은 다른 단서와 부딪히지 않아요. 앞뒤가 안 맞는 말에만 이의를 제기해요. (헛짚기 +1)');return}
+  if(!S.ev.includes(lie.by)){toast('이 말이 수상하긴 한데, 아직 반박할 증거가 부족해요. 다른 곳을 더 조사하고 다시 와요.');return}
+  pickEvidence({title:'☝️ 이의 있습니다!',sub:'“'+lie.t.slice(0,46)+(lie.t.length>46?'…':'')+'” 와 부딪히는 카드를 한 장 내세우세요.',btn:'이 증거를 내세운다',done:ids=>{
+    if(!EX||EX.w!==w)return;
+    if(ids[0]!==lie.by){S.mistakes++;persist();updHud();sfx('bad');cut('이의 기각',true);toast('그 카드로는 이 말을 반박할 수 없어요. (헛짚기 +1)');return}
+    R('refuted')[w]=true;persist();updHud();sfx('hit');cut('이의 있습니다!');
+    setTimeout(()=>{if(!EX||EX.w!==w)return;typeTxt('“'+lie.r+'”','press');toast('⚖️ 거짓 증언을 간파했어요! 진짜 이야기를 다시 들어 봐요.');
+      setTimeout(()=>{if(EX&&EX.w===w)renderStmt()},4200)},950);
+  }});
+}
+/* ===== 증거 고르기 창(이의·용의자·근거 제출 공용) ===== */
+let PK=null;
+function pickEvidence(o){PK={o,sel:[]};renderPick();$('pPick').classList.add('on')}
+function renderPick(){
+  const o=PK.o,need=o.max||1;
+  $('pkTitle').textContent=o.title;$('pkSub').textContent=o.sub||'';
+  $('pkGrid').innerHTML=S.ev.map(id=>{const e=EV[id];return `<button class="pkcard ${PK.sel.includes(id)?'sel':''}" onclick="pkToggle('${id}')"><span class="ic">${EVIC[id]}</span><b>${e.t}</b><small>${(CASE.GIST||{})[id]||''}</small></button>`}).join('');
+  $('pkBtns').innerHTML=`<button class="btn dark" onclick="pkClose()">그만두기</button><button class="btn red" ${PK.sel.length===need?'':'disabled'} onclick="pkSubmit()">${o.btn||'내세운다'}${need>1?` (${PK.sel.length}/${need})`:''}</button>`;
+}
+function pkToggle(id){const need=PK.o.max||1,i=PK.sel.indexOf(id);if(i>=0)PK.sel.splice(i,1);else if(need===1)PK.sel=[id];else if(PK.sel.length<need)PK.sel.push(id);sfx('ding');renderPick()}
+function pkSubmit(){const o=PK.o,sel=PK.sel.slice();pkClose();o.done(sel)}
+function pkClose(){PK=null;$('pPick').classList.remove('on')}
+const W3loc=W=>W.loc;
 function nudgeBoard(){
   if(S.links.length===0&&S.ev.length>=4&&!S.boardHint){S.boardHint=true;persist();
     gamSay('단서가 꽤 모였어요! "사건 보드"에서 카드를 이어 볼까요?',[{l:'보드 열기',f:()=>{gamHide();openBoard()}},{l:'나중에',f:gamHide}],15000)}
@@ -1714,7 +1808,8 @@ function leaveExam(){
 
 /* ===== 사건 보드: 단서 카드 두 장을 붉은 실로 이어 숨은 사실을 푼다 ===== */
 let BSEL=null,BDET=null,ACC=null,NEWL=null;
-function openBoard(){ACC=null;BSEL=null;renderBoard();$('pBoard').classList.add('on')}
+function openBoard(){ACC=null;BSEL=null;renderBoard();$('pBoard').classList.add('on');
+  if(SUS&&!S.susHint){S.susHint=true;persist();setTimeout(()=>toast('🕵️ 이 사건은 <b>용의자 파일</b>에서 세 사람의 알리바이도 확인해야 해요.<br>위의 “🕵️ 용의자” 버튼을 눌러 보세요.'),700)}}
 function linkedSet(){const u=new Set();S.links.forEach(id=>{const L=LINKS.find(l=>l.id===id);u.add(L.a);u.add(L.b)});return u}
 function renderBoard(){
   const ids=Object.keys(EV),used=linkedSet();
@@ -1726,7 +1821,8 @@ function renderBoard(){
   }).join('');
   const d=BDET&&S.ev.includes(BDET)?EV[BDET]:null;
   const pk=BDET&&!used.has(BDET)&&S.mistakes>0?(()=>{const L=LINKS.find(l=>l.a===BDET||l.b===BDET);if(!L)return '';const o=L.a===BDET?L.b:L.a;return `<div class="pk">💡 이 카드의 짝은 <b>${o[0]==='W'?'증언':'증거'} 카드</b> 중에 있어요.</div>`})():'';
-  $('bDetail').innerHTML=d?`<b>${d.t}</b><p>${d.x}</p><small>출처: ${d.s}</small>${pk}`:'<p class="muted">카드를 누르면 내용이 여기에 보여요. 이어 볼 카드를 두 장 고르세요.</p>';
+  const tg=d&&!used.has(BDET)?(()=>{const L=LINKS.find(l=>l.a===BDET||l.b===BDET);return L?`<div class="pk tg">🔎 이 카드가 풀어 줄 질문: <b>“${L.tag}”</b><br><small>같은 질문을 푸는 카드가 짝이에요.</small></div>`:''})():'';
+  $('bDetail').innerHTML=d?`<b>${d.t}</b><p>${d.x}</p><small>출처: ${d.s}</small>${tg}${pk}`:'<p class="muted">카드를 누르면 내용이 여기에 보여요. 이어 볼 카드를 두 장 고르세요.</p>';
   $('bProg').textContent=S.links.length;
   $('bConc').innerHTML=LINKS.map((L,i)=>{
     if(!S.links.includes(L.id))return `<div class="note empty"><span class="nn">${i+1}</span>아직 풀리지 않은 단서 칸</div>`;
@@ -1736,8 +1832,23 @@ function renderBoard(){
       <div class="tag">${L.tag}</div><p class="cn"><mark>${L.t}</mark></p>
       <details><summary>자세히 보기</summary><p>${L.x}</p></details></div>`}).join('');
   $('bAccBtn').style.display=S.links.length>=LINKS.length&&!S.solved?'':'none';
-  renderAcc();
+  {const sb=$('bSusBtn');if(sb){sb.style.display=SUS&&!S.solved?'':'none';if(SUS)sb.textContent='🕵️ 용의자 '+SUS.filter(u=>R('sus')[u.id]).length+'/'+SUS.length}}
+  renderSus();renderAcc();
   requestAnimationFrame(drawStrings);
+  if(NEWL&&!WROTE[NEWL]){const id=NEWL,L=LINKS.find(l=>l.id===id);WROTE[id]=1;
+    setTimeout(()=>{const mk=document.querySelector('#bConc .note.fresh .cn mark');if(mk&&L){mk.closest('.note').scrollIntoView({block:'nearest',behavior:'smooth'});writeNote(mk,L.t)}},650);
+    setTimeout(()=>{if(NEWL===id)NEWL=null},4000)}
+}
+const WROTE={};
+/* 추리 노트에 손으로 슥슥 적는 효과: 글자가 한 자씩 나타나고 펜 소리가 난다 */
+function writeNote(el,text){
+  let i=0;el.textContent='';el.classList.add('writing');
+  const t=setInterval(()=>{
+    if(!el.isConnected){clearInterval(t);return}
+    el.textContent=text.slice(0,++i);
+    if(i%3===1&&text[i-1]!==' ')sfx('pen');
+    if(i>=text.length){clearInterval(t);el.classList.remove('writing');sfx('penEnd')}
+  },60);
 }
 function drawStrings(){
   const cork=$('bCork'),svg=$('bStr');if(!cork||!cork.offsetWidth)return;
@@ -1767,13 +1878,45 @@ function tryLink(a,b){
     S.links.push(L.id);NEWL=L.id;persist();updHud();sfx('hit');cut('연결!');
     renderBoard();
     setTimeout(()=>toast('🔗 '+L.t),950);
-    if(S.links.length>=LINKS.length)setTimeout(()=>gamSay('모든 단서가 이어졌어요! "범인 지목하기"를 눌러요.',[{l:'알겠어',f:gamHide}],12000),1800);
+    if(S.links.length>=LINKS.length)setTimeout(()=>gamSay(susPending()?'모든 단서가 이어졌어요! 이제 "용의자 파일"에서 세 사람의 알리바이를 확인해요.':'모든 단서가 이어졌어요! "범인 지목하기"를 눌러요.',[{l:'알겠어',f:gamHide}],12000),1800);
   }else{
     S.mistakes++;persist();updHud();sfx('bad');renderBoard();shakeEls([`[data-id="${a}"]`,`[data-id="${b}"]`]);
-    toast('이 둘은 이어지지 않아요. 같은 이야기를 가리키는 카드끼리 이어 보세요.');
+    {const tg=id=>{const q=LINKS.find(l=>l.a===id||l.b===id);return q?q.tag:''},ta=tg(a),tb=tg(b);
+      toast(ta&&tb&&ta!==tb?`‘${EV[a].t}’는 “${ta}”, ‘${EV[b].t}’는 “${tb}” 쪽 이야기예요. 같은 질문을 푸는 카드끼리 이어 보세요.`:'이 둘은 이어지지 않아요. 같은 이야기를 가리키는 카드끼리 이어 보세요.')}
   }
 }
-function startAccuse(){ACC={i:0,ord:{}};renderBoard()}
+
+function renderSus(){
+  const el=$('bSus');if(!el)return;
+  if(!SUS){el.innerHTML='';return}
+  const st=R('sus'),n=SUS.filter(u=>st[u.id]).length;
+  el.innerHTML=`<h3>🕵️ 용의자 파일 <small>${n}/${SUS.length}</small></h3>`+SUS.map(u=>{
+    const r=st[u.id];
+    return `<div class="sus ${r||''}"><span class="face">${u.ic}</span><div><b>${u.name}</b> <small>${u.role}</small><p class="q">“${u.claim}”</p>${r?`<p class="res">${r==='clear'?'✅ 혐의 없음 — ':'❌ 알리바이 붕괴 — '}${u.res}</p>`:`<button class="btn" onclick="susAsk('${u.id}')">📎 근거 내밀기</button>`}</div></div>`}).join('');
+}
+function susAsk(id){
+  const u=SUS.find(x=>x.id===id);
+  if(!S.ev.length){toast('내밀 카드가 아직 없어요. 먼저 단서를 모아요.');return}
+  pickEvidence({title:u.ic+' '+u.name+'에게 내밀 근거',sub:'이 사람의 말과 맞거나 부딪히는 카드를 한 장 고르세요.',btn:'이 카드를 내민다',done:ids=>{
+    if(!u.proof.includes(ids[0])){S.mistakes++;persist();updHud();sfx('bad');renderBoard();shakeEls(['.sus']);toast('그 카드로는 '+u.name+'의 말을 가릴 수 없어요. (헛짚기 +1)');return}
+    R('sus')[u.id]=u.v;persist();sfx(u.v==='guilty'?'hit':'ok');cut(u.v==='guilty'?'알리바이 붕괴!':'혐의 없음');renderBoard();
+    setTimeout(()=>{toast((u.v==='guilty'?'❌ ':'✅ ')+u.res);if(!susPending())setTimeout(()=>gamSay('세 사람의 알리바이를 모두 확인했어요! 이제 "범인 지목하기"를 눌러요.',[{l:'알겠어',f:gamHide}],12000),1500)},950);
+  }});
+}
+function askProof(){
+  pickEvidence({title:'🔎 범인을 가리킨 근거 두 장',sub:'범인의 행동이나 속셈을 직접 보여 주는 카드 두 장을 고르세요.',max:2,btn:'근거 제출',done:ids=>{
+    if(ids.every(i=>CASE.proof.includes(i))){sfx('ok');toast('✔ 두 카드 모두 범인의 행동과 속셈을 직접 보여 줘요.');advanceAcc()}
+    else{S.mistakes++;persist();updHud();sfx('bad');toast('범인을 직접 가리키지 않는 카드가 섞여 있어요. (헛짚기 +1)');setTimeout(askProof,700)}
+  }});
+}
+function advanceAcc(){
+  ACC.i++;
+  if(ACC.i>=ACCUSE.length){ACC=null;setTimeout(()=>{closeP('pBoard');finish()},1600);renderBoard();return}
+  renderAcc();
+}
+function startAccuse(){
+  if(susPending()){toast('먼저 용의자 파일에서 세 사람의 알리바이를 모두 확인해요. ('+SUS.filter(u=>R('sus')[u.id]).length+'/'+SUS.length+')');return}
+  ACC={i:0,ord:{}};renderBoard()}
 function accOrder(i){
   if(!ACC.ord[i]){const a=ACCUSE[i].o.map((_,k)=>k);for(let k=a.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[a[k],a[r]]=[a[r],a[k]]}ACC.ord[i]=a}
   return ACC.ord[i]}
@@ -1789,9 +1932,8 @@ function answerAcc(j){
   j=accOrder(ACC.i)[j];
   if(j!==Q.a){S.mistakes++;persist();updHud();sfx('bad');shakeEls(['.accbox']);toast('단서와 맞지 않아요. 연결된 결론을 다시 읽어 보세요.');return}
   sfx('ok');toast('✔ '+Q.why);
-  ACC.i++;
-  if(ACC.i>=ACCUSE.length){ACC=null;setTimeout(()=>{closeP('pBoard');finish()},1600);renderBoard();return}
-  renderAcc();
+  if(ACC.i===0&&CASE.proof){setTimeout(askProof,1400);return}
+  advanceAcc();
 }
 
 /* ===== 종결: 사무소로 돌아와 의뢰인에게 보고 ===== */
@@ -1808,7 +1950,7 @@ function finish(){
     w.door.rotation.y=-1.45;w.doorGlow.intensity=0;
     w.jia.visible=true;w.jia.position.set(-.1,0,1.7);w.jia.rotation.y=Math.PI;
     setCam(w,[0,1.62,-2.7],[0,1.45,1.8],true);sfx('ok');
-    runSeq(OUTRO,()=>fadeTo(()=>showResult(grade,xp)),w);
+    runSeq(OUTRO,()=>fadeTo(()=>showResult(grade,xp)),w,true);
   });
   /* 사건 경위 애니메이션을 먼저 보여 주고, 끝나면(또는 건너뛰면) 사무소 장면으로 */
   if(typeof Recap!=='undefined'&&Recap.has(CASE.id))Recap.play(CASE.id,toOffice);else toOffice();
@@ -1817,15 +1959,27 @@ function routeTiles(){
   const el=document.querySelector('#pRes .grid4');if(!el||!CASE.route)return;
   el.innerHTML=CASE.route.map((id,i)=>{const s=STOPS[id];if(!s)return '';const c=s.g.split(',');return `<div class="tile" style="--r:${[-2,1.5,1,-1.5][i%4]}deg;background:linear-gradient(160deg,${c[0]},${c[1]})">${esc(s.n)}<small>${s.e}</small></div>`}).join('');
 }
+function stampGrade(grade){
+  const el=$('gStamp');if(!el||!grade)return;
+  el.className='gstamp g-'+grade;$('gsL').textContent=grade;$('gsT').textContent={S:'완벽 해결',A:'훌륭해요',B:'해결 완료'}[grade]||'사건 종결';
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>{void el.offsetWidth;el.classList.add('go');
+    setTimeout(()=>{sfx('stamp');if(grade==='S')setTimeout(()=>sfx('ding'),200);const sh=document.querySelector('#pRes .sheet');if(sh){sh.classList.remove('thump');void sh.offsetWidth;sh.classList.add('thump')}},220)},700);
+}
+let PENDING=null,LASTRES=null;
+function saveAfterLogin(){if(!LASTRES)return;PENDING={S:JSON.parse(JSON.stringify(S)),grade:LASTRES.grade,xp:LASTRES.xp,id:CASE.id};closeP('pRes');showGate('form')}
+function gateBack(){if(PENDING){PENDING=null;showUi([]);$('pRes').classList.add('on');return}gateStep('choose')}
 function showResult(grade,xp){
-  routeTiles();
+  LASTRES={grade,xp};routeTiles();
   $('rTitle').textContent={S:'완벽한 추리',A:'날카로운 추리',B:'사건 해결'}[grade];
   $('rFacts').innerHTML=FACTS.map(f=>`<li>${f}</li>`).join('');
   $('rMeta').textContent=`등급 ${grade} · 헛짚기 ${S.mistakes}회 · 힌트 ${S.hints}회 · 획득 경험치 ${xp}`+(()=>{const pt=S.mistakes+S.hints;return grade==='S'?' · 최고 등급이에요!':grade==='A'?` · 헛짚기와 힌트를 합쳐 2회 이하면 S예요. (이번 ${pt}회)`:` · 합쳐 5회 이하면 A, 2회 이하면 S예요. (이번 ${pt}회)`})();
   if(AUTH.mode==='user'){$('rSave').textContent='기록을 저장하는 중…';saveCaseRecord(grade,xp).then(ok=>$('rSave').textContent=ok?'📒 내 기록에 저장했어요. (메인 화면 → 내 기록)':'기록 저장에 실패했어요. 로그인 상태와 서버를 확인해 주세요.')}
-  else $('rSave').textContent='로그인 없이 쓰는 중이라 기록을 남기지 않았어요.';
+  else $('rSave').innerHTML='로그인 없이 쓰는 중이라 기록이 남지 않았어요. '+(AUTH.server?'<button class="btn" onclick="saveAfterLogin()">📒 로그인하고 이 기록 저장하기</button>':'');
+  {const lt=Object.values(WIT).filter(w=>w.st.some(s=>s.lie)).length;if(lt)$('rMeta').textContent+=` · 거짓 증언 간파 ${Object.keys(R('refuted')).length}/${lt}`;if(SUS)$('rMeta').textContent+=` · 용의자 ${SUS.length}명 가려냄`}
   AIS.busy=false;renderAIBox();
   $('pRes').classList.add('on');
+  stampGrade(grade);
 }
 function toTitle(){closeP('pRes');closeP('pRec');fadeTo(()=>{initTitle();$('btnCont').style.display=S.solved?'none':(S.intro?'':'none');if(S.intro&&!S.solved)$('btnCont').textContent='이어하기 · '+(CASES[S.caseId]||CASE).title})}
 /* ===== 기록 저장·불러오기 (로그인한 사람만) ===== */
@@ -1874,6 +2028,8 @@ async function submitAuth(kind){
 }
 async function afterLogin(){
   await loadProfile();
+  if(PENDING){const P=PENDING;PENDING=null;S=Object.assign(freshRun(P.id),P.S);useCase(P.id);selCase=P.id;
+    fadeTo(()=>{showWorld('office',true);showUi([]);showResult(P.grade,P.xp)});return}
   const d=await SaveService.load();
   S=freshRun();
   if(d&&d.run){S=Object.assign(freshRun(d.run.caseId||'c1'),d.run);useCase(S.caseId);selCase=S.caseId}
@@ -2080,7 +2236,7 @@ function courseEmpty(why){
   $('courseOut').innerHTML=`<div class="cempty"><div class="ce-ic">🧭</div><h3>${why==='error'?'코스를 만들다가 문제가 생겼어요':'조건에 딱 맞는 코스를 찾지 못했어요'}</h3>
   <p>${why==='error'?'잠깐 뒤에 다시 시도하거나, 조건을 바꿔 보세요.':'걷는 부담, 일정, 이동 수단을 모두 만족하는 장소가 아직 없어요. 아래처럼 조건을 하나만 바꿔 보세요.'}</p>
   ${why==='error'?'':'<ul><li>걷기를 <b>보통</b>으로 바꿔 보기</li><li>일정을 <b>1박 2일</b>로 늘려 보기</li><li>이동을 <b>렌터카·택시</b>로 바꿔 보기</li></ul>'}
-  <p class="cbtns"><button class="btn red" onclick="courseBack()">✏️ 입력 바꾸기</button> <button class="btn dark" onclick="closeP('pCourse')">닫기</button></p></div>`;
+  <div class="acts"><button class="btn red act-main" onclick="courseBack()">✏️ 입력 바꾸기</button><div class="act-links"><button onclick="closeP('pCourse')">닫기</button></div></div></div>`;
 }
 function courseText(plan,story,n){
   const label=k=>COPT[k].find(x=>x[0]===CP[k])[1].replace(/\s*\(추천\)/,'');
@@ -2150,7 +2306,7 @@ function buildCourse(){
   h+=`<p class="muted lt">※ ${SRC_NOTE}. 걷는 거리·소요 시간·운영 시간·입장 정보는 대략적인 값이고 바뀔 수 있으니 가기 전에 꼭 공식 안내를 확인해 줘. 지금은 규칙 기반 추천이고, 이후 AI 에이전트가 더 자유로운 조건을 반영할 예정이야.</p>`;
   saveCourseRec('규칙',{intro:story?CASE.courseTheme+' · 「'+CASE.title+'」 따라가기':'맞춤 여행 코스',days:plan.map((d,i)=>({day:i+1,stops:d.map(s=>({id:s.id,why:s.say}))})).filter(d=>d.stops.length),notes:sn?[sn]:[]},[]);
   window.LASTC=courseText(plan,story,n);
-  h+=`<div class="cact"><button class="btn red" onclick="makeCourse(true)">🔄 다시 받기</button><button class="btn dark" onclick="courseBack()">✏️ 입력 바꾸기</button><button class="btn dark" onclick="copyCourse(this)">📋 결과 복사하기</button></div><textarea id="copyFallback" readonly style="display:none" aria-label="복사할 글"></textarea><p class="cbtns"><button class="cback" onclick="courseBack()">↩ 첫 페이지로</button></p>`;
+  h+=`<div class="cact"><button class="btn red" onclick="copyCourse(this)">📋 친구에게 보낼 글 복사하기</button><button class="btn dark" onclick="makeCourse(true)">🔄 다시 받기</button><button class="btn dark" onclick="courseBack()">✏️ 입력 바꾸기</button></div><textarea id="copyFallback" readonly style="display:none" aria-label="복사할 글"></textarea>`;
   $('courseOut').innerHTML=h;courseView('result');
   document.querySelectorAll('#courseOut .gav').forEach(e=>e.innerHTML=GAV);
 }

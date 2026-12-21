@@ -155,12 +155,23 @@ async function chatAI(q,cand){
 
 /* ---------- 말풍선 내보내기 ---------- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function statEl(){
+  let e=$c('chatStat');if(e)return e;
+  const log=$c('chatLog');if(!log)return null;
+  e=document.createElement('div');e.id='chatStat';e.setAttribute('role','status');e.setAttribute('aria-live','polite');
+  e.innerHTML='<span class="ci"></span><span class="sp"></span><b></b>';log.parentNode.insertBefore(e,log.nextSibling);return e;
+}
+function showStat(ic,txt){const e=statEl();if(!e)return;e.querySelector('.ci').textContent=ic;e.querySelector('b').textContent=txt;e.classList.add('on')}
+function hideStat(){const e=$c('chatStat');if(e)e.classList.remove('on')}
 async function deliver(work){
   busy=true;
   const typing=bubble('bot','…');typing.classList.add('typing');
-  let r;
-  try{[r]=await Promise.all([work,wait(420)])}catch(e){r={t:pick(D.replies.outOfScope.filter(x=>x.id==='R07'),'n').a}}
-  typing.remove();
+  let r;const t0=Date.now();
+  showStat('🍊','답을 생각하는 중이에요…');
+  try{r=await work}catch(e){r={t:pick(D.replies.outOfScope.filter(x=>x.id==='R07'),'n').a}}
+  const rest=700-(Date.now()-t0);if(rest>0)await wait(rest);
+  showStat('✍️','답을 작성하고 있어요…');await wait(850);
+  hideStat();typing.remove();
   let t=r.t;
   if(!safe(t)){t=pick(D.replies.spoiler,'s').a;r={t,btns:r.btns}}   /* 출력 검사에 걸리면 정해진 문장으로 바꾼다 */
   log.push({who:'bot',text:t});
