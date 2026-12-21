@@ -571,6 +571,49 @@ h1,h2,h3,.big{text-wrap:balance}
 .rc-btns{display:flex;gap:.5em;align-items:center}
 .rc-foot{margin:.6em 0 0;font-size:.74em;color:var(--ink2);text-align:center}
 @media(prefers-reduced-motion:reduce){.rc-act{transition:opacity .2s}.rc-wave,.rc-face.bob{animation:none}}
+
+/* ===== 휴대폰: 글자·버튼 키우기, 지도 목표 줄, 보드 2열 ===== */
+#mapGoal{position:absolute;left:50%;transform:translateX(-50%);top:3.6em;z-index:5;max-width:94%;pointer-events:none;background:#2a1d12e6;color:#f6ecd0;border:1.5px solid var(--brass2);border-radius:999px;padding:.35em 1em;font-size:.82em;text-align:center;line-height:1.35}
+#mapGoal b{color:#ffd98a}
+@media (max-width:700px){
+  .btn,.pill{font-size:max(1em,14px)}
+  .btn{min-height:44px;padding-top:.55em;padding-bottom:.55em}
+  .hud .btn,.hud .pill{min-height:40px;display:inline-flex;align-items:center}
+  .bottom-bar .btn{min-height:44px}
+  .ccard .no,.ccard .pick,.ccard i,.kick,.lnk,.sub{font-size:max(1em,13px)!important}
+  .ccard .no,.ccard .pick{font-size:13px!important}
+  .sub .btn,#authBar .btn,#authBar button{min-height:44px;min-width:64px;padding:.5em .9em}
+  .bcards{grid-template-columns:repeat(2,1fr)!important}
+  #mapGoal{top:auto;bottom:11.5em;font-size:13px;border-radius:14px}
+}
+@media (max-width:700px){#bStr path{opacity:.55}.ccard span[class]{font-size:max(1em,13px)}}
+@media (max-width:700px){.gopt span,.gopt small,.tape{font-size:max(1em,13px)!important}}
+
+/* ===== 여행 코스: 로딩·결과 버튼·결과 없음 ===== */
+.cload{text-align:center;padding:2.4em 1em;color:#4a3a28}
+.cload .cl-or{width:84px;height:84px;margin:0 auto .8em;animation:clbob 1s ease-in-out infinite}
+.cload .gav{display:block;width:100%;height:100%}
+.cload p{font-weight:700;font-size:1.05em;margin:.4em 0 .8em;min-height:1.6em}
+.cl-bar{width:min(18em,80%);height:8px;margin:0 auto .9em;background:#00000018;border-radius:99px;overflow:hidden}
+.cl-bar i{display:block;height:100%;width:40%;background:#e8841a;border-radius:99px;animation:clbar 1.1s ease-in-out infinite}
+@keyframes clbob{50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes clbar{0%{margin-left:-40%}100%{margin-left:100%}}
+.cact{display:flex;flex-wrap:wrap;gap:.6em;justify-content:center;margin:1.2em 0 .4em}
+.cact .btn{min-height:44px}
+#copyFallback{width:100%;min-height:9em;margin-top:.6em;font:inherit;padding:.6em;border:1.5px solid #3a2a1a;border-radius:6px;background:#fffdf6}
+.cempty{text-align:center;padding:2em 1em}.cempty .ce-ic{font-size:3em}.cempty h3{margin:.3em 0}.cempty ul{display:inline-block;text-align:left;margin:.4em 0 .8em}
+@media (prefers-reduced-motion:reduce){.cload .cl-or,.cl-bar i{animation:none}}
+
+/* ===== UI 다듬기: 등급점수 표시, 틀렸을 때 흔들림, 눌림 효과 ===== */
+.pill .sc{font-size:.82em;opacity:.95;white-space:nowrap}
+.pill .sc b{padding:0 .25em;border-radius:3px}
+.pill .sc b.mid{background:#d9a94a;color:#2a1f16}
+.pill .sc b.bad{background:#a8322a;color:#fff}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.shake{animation:shk .38s ease-in-out;outline:3px solid #c33;outline-offset:2px}
+.btn:active,.chip:active,.bcard:active,.cback:active,.tab:active{transform:translateY(2px) scale(.98);filter:brightness(.93)}
+.btn,.chip,.bcard{transition:transform .08s,filter .08s}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.btn:active,.chip:active,.bcard:active{transform:none}}
 </style>
 </head>
 <body>
@@ -614,6 +657,7 @@ h1,h2,h3,.big{text-wrap:balance}
   </section>
 
   <section id="mapUi" class="screen">
+    <div id="mapGoal"></div>
     <div class="hud"><div class="loc">제주 현장 지도</div><div class="right"><button class="btn gear" title="설정 (소리·볼륨)" onclick="openSettings()" style="padding:.35em .7em">⚙️</button><span class="pill">단서 <b class="evN">0</b>/<span class="evT">10</span></span><span class="pill" id="heartsM"></span><button class="btn" onclick="openBoard()">🧩 사건 보드</button><button class="btn" onclick="openEvid()">📁 사건 파일</button><button class="btn" onclick="openGam()" title="힌트 얻기 · 질문하기"><span class="gbtn"><span class="gav"></span>감귤 조수</span><span class="gtip" aria-hidden="true"></span></button></div></div>
     <div class="bottom-bar"><span class="pill lt"><span class="kb">드래그: 시점 회전 · 휠: 확대/축소 · 깃발: 이동</span><span class="tc">드래그: 시점 회전 · 두 손가락: 확대/축소 · 깃발을 눌러 이동</span></span><span class="pill lt"><i class="lg g"></i>자료 미확보<i class="lg b"></i>심문 차례<i class="lg ok"></i>완료 · <span id="progM"></span></span></div>
   </section>
@@ -666,7 +710,7 @@ h1,h2,h3,.big{text-wrap:balance}
 
 
   <div class="panel" id="pBoard"><div class="bwrap">
-    <div class="bhead"><h2>🧩 사건 보드</h2><span class="pill">연결 <b id="bProg">0</b>/<span id="bTot">5</span></span><span class="bhelp">단서 카드 두 장을 차례로 눌러 붉은 실로 이어 보세요. 틀려도 벌점은 없어요.</span><button class="btn red" id="bAccBtn" onclick="startAccuse()" style="display:none">🔍 범인 지목하기</button><button class="btn" onclick="hint()"><span class="gbtn"><span class="gav"></span>힌트</span></button><button class="btn dark" style="color:#f3e8cf;border-color:#f3e8cf" onclick="closeP('pBoard')">닫기</button></div>
+    <div class="bhead"><h2>🧩 사건 보드</h2><span class="pill">연결 <b id="bProg">0</b>/<span id="bTot">5</span></span><span class="bhelp">단서 카드 두 장을 차례로 눌러 붉은 실로 이어 보세요. 틀려도 괜찮지만 헛짚은 횟수는 등급에 반영돼요.</span><button class="btn red" id="bAccBtn" onclick="startAccuse()" style="display:none">🔍 범인 지목하기</button><button class="btn" onclick="hint()"><span class="gbtn"><span class="gav"></span>힌트</span></button><button class="btn dark" style="color:#f3e8cf;border-color:#f3e8cf" onclick="closeP('pBoard')">닫기</button></div>
     <div class="bmain">
       <div class="cork" id="bCork"><svg id="bStr"></svg><div class="bcards" id="bCards"></div></div>
       <div class="bside"><div class="bdetail" id="bDetail"></div><h3>알아낸 것</h3><div id="bConc"></div></div>
@@ -678,7 +722,7 @@ h1,h2,h3,.big{text-wrap:balance}
     <h2 style="margin-top:.4em" id="rcpTitle">사건 접수증 · 사라진 해설사</h2>
     <dl class="form"><dt>사건번호</dt><dd id="rcpCode">탐라-001</dd><dt>의뢰인</dt><dd id="rcpClient">한지아 (실종된 한도현 해설사의 딸)</dd><dt>의뢰 내용</dt><dd id="rcpReq">실종 사건 · 전시 도록 변조 의혹</dd><dt>담당</dt><dd>조사관 · 조수 감귤</dd></dl>
     <h3>■ 수사 방침</h3>
-    <ol class="goals"><li id="goal1">제주 네 곳을 돌며 <b>증거</b>를 찾고, 만난 사람의 <b>증언</b>을 수첩에 적는다.</li><li><b>사건 보드</b>에서 단서 카드 두 장을 이어 숨은 사실을 푼다. 틀려도 벌점은 없다.</li><li>다 이어지면 <b>누가·왜·어디</b>를 지목해 사건을 끝낸다.</li></ol>
+    <ol class="goals"><li id="goal1">제주 네 곳을 돌며 <b>증거</b>를 찾고, 만난 사람의 <b>증언</b>을 수첩에 적는다.</li><li><b>사건 보드</b>에서 단서 카드 두 장을 이어 숨은 사실을 푼다. 틀려도 끝나진 않지만, 헛짚기와 힌트 횟수는 등급(S·A·B)에 반영된다.</li><li>다 이어지면 <b>누가·왜·어디</b>를 지목해 사건을 끝낸다.</li></ol>
     <button class="btn red" onclick="closeP('pGoals');goMap()">수사 시작</button></div></div>
   <div class="panel" id="pRes"><div class="sheet"><div class="res">
     <div>
@@ -687,7 +731,7 @@ h1,h2,h3,.big{text-wrap:balance}
       <h3 id="rhNote">■ 한 해설사의 노트 · 되찾은 설문대할망 이야기</h3>
       <ol class="facts" id="rFacts"></ol>
       <p class="muted lt" id="rMeta"></p><p class="muted lt" id="rSave"></p>
-      <p><button class="btn red" onclick="openCourse()">🍊 감귤에게 여행 코스 받기</button> <button class="btn dark" onclick="Recap.play(CASE.id,null)">🔎 경위 다시 보기</button> <button class="btn dark" onclick="toTitle()">타이틀로</button> <button class="btn dark" onclick="openRecord()">내 기록</button></p>
+      <p><button class="btn red" onclick="openCourse()">🍊 감귤에게 여행 코스 받기</button> <button class="btn dark" onclick="Recap.play(CASE.id,null)">🔎 경위 다시 보기</button> <button class="btn dark" onclick="replayCase()">🔁 등급 올리러 다시 도전</button> <button class="btn dark" onclick="toTitle()">타이틀로</button> <button class="btn dark" onclick="openRecord()">내 기록</button></p>
       <div class="aibox" id="aiBox"></div>
     </div>
     <div>

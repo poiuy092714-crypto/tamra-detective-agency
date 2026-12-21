@@ -46,7 +46,7 @@ function sfx(type){
       o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+.05)};
     if(type==='bell'){tone(1318,0,1.2,.18);tone(1760,.12,1.4,.12)}
     if(type==='ding'){tone(880,0,.35,.15);tone(1320,.08,.45,.12)}
-    if(type==='hit'){tone(110,0,.5,.3,'sawtooth');tone(660,.02,.3,.15,'square')}
+    if(type==='hit'){tone(110,0,.5,.16,'sawtooth');tone(660,.02,.3,.08,'square')}
     if(type==='bad'){tone(160,0,.45,.2,'triangle');tone(120,.12,.5,.2,'triangle')}
     if(type==='stamp'){tone(90,0,.28,.3,'square');tone(220,.01,.12,.12,'triangle')}
     if(type==='ok'){tone(523,0,.3,.14);tone(659,.12,.3,.14);tone(784,.24,.5,.14)}
@@ -140,7 +140,7 @@ const C1_INTRO=[
  {who:'지아',t:'사흘 전 밤에 전화가 왔어요. "도록에 누가 손을 댔다. 이야기가 달라졌다." 그러고는 전화가 끊겼어요. 휴대폰은 꺼져 있고, 집에는 이 노트만 남아 있었어요.',btn:'노트를 보여 주시겠습니까?'},
  {who:'지아',t:'노트에는 제주 네 곳의 이름만 있어요. 조천 관곶, 물장오리오름, 한라산 영실, 산방산. 그리고 마지막 장에 이렇게 적혀 있어요. "이야기를 지우는 사람이 있다."',btn:'(노트를 받아 든다)'},
  {who:'나',t:'이야기를 지우는 사람이라… 아버님이 그 네 곳에서 만난 분들이 있을 겁니다. 현장 증거와 증언을 모아 사건 보드에 이어 붙이면 누가, 왜, 어디로 사라졌는지 보일 거예요.',btn:'(고개를 끄덕인다)'},
- {who:'감귤 조수',t:'안녕하세요, 조사관님! 조수 감귤이에요. 단서 카드 두 장을 이어서 숨은 사실을 풀어 보세요. 틀려도 벌점은 없어요. 막히면 힌트를 드릴게요. 쓴 횟수는 기록에 남는답니다!',btn:'든든하군. 잘 부탁해.'},
+ {who:'감귤 조수',t:'안녕하세요, 조사관님! 조수 감귤이에요. 단서 카드 두 장을 이어서 숨은 사실을 풀어 보세요. 틀려도 게임이 끝나진 않지만, 헛짚은 횟수와 힌트 횟수가 등급(S·A·B)에 반영돼요. 막히면 힌트를 드릴게요. 쓴 횟수는 기록에 남는답니다!',btn:'든든하군. 잘 부탁해.'},
  {who:'지아',t:'개막까지 나흘뿐이에요. 아빠를 꼭 찾아 주세요. 그리고 그 사람이 누구든… 이야기를 바꾼 이유를 알고 싶어요.',btn:'수사를 시작한다'}
 ];
 const C1_OUTRO=[
@@ -228,7 +228,7 @@ const C2_INTRO=[
  {who:'은비',t:'어젯밤 당집을 열어 보니 제기가 없었어요. 자물쇠는 멀쩡했고요. 상자 바닥에는 이 메모만 남아 있었어요. "바람은 지나가도 값은 남는다."',btn:'메모를 보여 주시겠습니까?'},
  {who:'은비',t:'메모 뒷면엔 장소가 네 곳 적혀 있어요. 복덕개 포구, 마을 당 숲길, 우도, 해녀박물관 앞 바닷가. 할머니가 영등할망 이야기를 따라 걷던 길이에요.',btn:'(메모를 받아 든다)'},
  {who:'나',t:'영등할망이 걸어간 길이군요. 현장 증거와 증언을 사건 보드에 이어 붙이면 누가, 왜, 어디로 가져갔는지 보일 거예요.',btn:'(고개를 끄덕인다)'},
- {who:'감귤 조수',t:'안녕하세요, 조사관님! 조수 감귤이에요. 단서 카드 두 장을 이어서 숨은 사실을 풀어 보세요. 틀려도 벌점은 없어요. 막히면 힌트를 드릴게요. 쓴 횟수는 기록에 남는답니다!',btn:'든든하군. 잘 부탁해.'},
+ {who:'감귤 조수',t:'안녕하세요, 조사관님! 조수 감귤이에요. 단서 카드 두 장을 이어서 숨은 사실을 풀어 보세요. 틀려도 게임이 끝나진 않지만, 헛짚은 횟수와 힌트 횟수가 등급(S·A·B)에 반영돼요. 막히면 힌트를 드릴게요. 쓴 횟수는 기록에 남는답니다!',btn:'든든하군. 잘 부탁해.'},
  {who:'은비',t:'굿은 사흘 뒤예요. 제기를 꼭 찾아 주세요. 그리고 가져간 사람이 왜 그랬는지도 알고 싶어요.',btn:'수사를 시작한다'}
 ];
 const C2_OUTRO=[
@@ -262,6 +262,103 @@ const C2_VIS={
  L4:{a:['⛵','영등할망의 출도','우도 쪽으로 나감'],b:['📦','나무 상자','새벽 첫 배로 우도 창고에'],op:'➜',mark:'우도로 갔다'},
  L5:{a:['🌱','풍요의 상징','소라 · 전복 · 미역'],b:['💰','수집가 흥정','진짜는 팔고 모조품을 씀'],op:'➜',mark:'왜 가져갔나'}
 };
+/* =====================================================================
+   사건 제3호 「씨앗 상자의 약속」 — 초안 (모든 인물·사건은 가상. 삼성 신화 전승·장소 정보는 공개 전 출처 확인 필요)
+   ===================================================================== */
+const C3_EV={
+ E1:{t:'삼성혈의 세 신인',x:'탐라의 처음 사람인 고을나·양을나·부을나 세 신인이 땅속 구멍에서 솟아났다고 전한다. 제주시 이도동에 그 세 구멍이라 전하는 삼성혈이 있다.',s:'삼성 신화(구전·문헌 전승)'},
+ E2:{t:'활로 나눈 땅',x:'세 신인은 사냥을 하며 살다가, 활을 쏘아 화살이 떨어진 곳을 각자의 터로 삼았다고 전한다. 이때 화살이 꽂혔다는 돌을 삼사석이라 부른다.',s:'삼성 신화(구전·문헌 전승)'},
+ E2b:{t:'마을마다 다른 토종 씨앗',x:'제주의 오곡은 마을마다 오래 이어 온 토종 씨앗이 따로 있어서, 같은 곡식이라도 품종과 심는 때가 조금씩 다르다고 한다.',s:'농경 풍습 전승·마을 기록'},
+ E3:{t:'바닷가에 닿은 나무 상자',x:'어느 날 동쪽 바닷가에 나무 상자가 떠밀려 왔다고 전한다. 열어 보니 벽랑국의 세 공주와 망아지, 송아지, 오곡 씨앗이 들어 있었다고 한다.',s:'삼성 신화(구전·문헌 전승)'},
+ E4:{t:'혼인지의 혼례',x:'세 신인은 벽랑국 세 공주를 맞아, 혼인지라 전하는 연못가에서 혼례를 올렸다고 전한다. 서귀포시 성산읍 온평리에 혼인지가 있다.',s:'삼성 신화(구전·문헌 전승)'},
+ E5:{t:'씨앗을 나눠 시작한 농사',x:'공주들이 가져온 오곡 씨앗을 함께 심으면서, 탐라 사람들은 사냥으로만 살던 살림에서 농사로 살림을 넓혔다고 전한다.',s:'삼성 신화(구전·문헌 전승)'},
+ W1:{t:'삼성혈 해설사의 증언',x:'씨앗 나눔 행사를 열흘 앞두고 어제 아침 마을 종자 보관함이 비어 있었다. 자물쇠는 멀쩡했고, 열쇠는 마을 종자 모임 우 회장과 종자 연구소 곽 소장 둘뿐이다.',s:'증언 청취(가상 인물)'},
+ W2:{t:'삼사석 지킴이의 증언',x:'곽 소장은 행사장을 측량한다며 며칠째 보관함 주변을 서성였고, 씨앗 봉투를 꺼내 사진을 찍었다. 우 회장이 열쇠를 빌려준 뒤로 더 자주 왔다.',s:'증언 청취(가상 인물)'},
+ W3:{t:'혼인지 관리인의 증언',x:'오늘 새벽 곽 소장이 큰 상자를 트럭에서 내려 혼인지 옆 시험 밭 비닐하우스로 옮겼다. 비닐하우스 열쇠는 따로 받아 갔다.',s:'증언 청취(가상 인물)'},
+ W4:{t:'연혼포 바닷가 할머니의 증언',x:'곽 소장이 해외 종자 회사에 씨앗 사진을 보내며, 우리 품종으로 등록해 독점하면 큰돈이 된다고 했다. 행사에는 시중 씨앗을 쓰면 모른다는 말도 했다.',s:'증언 청취(가상 인물)'}
+};
+const C3_LOCS={
+ samseong:{name:'삼성혈',tpl:'samseong',w:'guide',map:[-0.6,-4.6],npc:[2.4,0,2.4],
+   cam:{pos:[0,2.6,10],look:[0,1.3,0]},
+   hot:[{kind:'float',look:'lamp',p:[6.5,0,-1.5],t:'고목 사이로 드는 빛',d:'오래된 나무 사이로 가느다란 빛이 내려온다. 처음 사람이 솟아났다는 이야기가 어울리는 고요한 숲이다.'},
+        {kind:'stone',look:'gumjul',p:[-0.6,0,2.2],t:'삼성혈 표지석',d:'둥글게 돌담을 두른 땅에 세 구멍이 나란히 있고, 곁의 표지석에 세 신인이 솟아났다는 내력이 새겨져 있다.',e:'E1',txt:'삼성혈'}]},
+ samsa:{name:'삼사석',tpl:'samsa',w:'keeper',map:[2.2,-5.4],npc:[2.8,0,0.8],
+   cam:{pos:[0,2.5,10],look:[0,1.3,0]},
+   hot:[{kind:'sign',look:'signRoof',p:[-3.4,0,2.6],t:'삼사석 안내판',d:'넓은 풀밭에 안내판이 서 있다. 세 신인이 활을 쏘아 땅을 나눈 이야기와 화살이 꽂혔다는 돌이 소개되어 있다.',e:'E2',txt:'활 쏜 돌\n삼사석'},
+        {kind:'float',look:'reeds',p:[8,0,-1],t:'바람에 눕는 들풀',d:'풀밭 위로 바람이 지나간다. 저 멀리 한라산 쪽 하늘이 열려 있다.'}]},
+ yeonhon:{name:'연혼포 바닷가',tpl:'yeonhon',mood:'sea',w:'granny',map:[10.4,0.2],npc:[1.6,0,1.8],
+   cam:{pos:[0,2.5,10.5],look:[0,2.2,0]},
+   hot:[{kind:'sign',look:'ferry',p:[-3.2,0,3.4],t:'나무 상자 이야기판',d:'노을 진 바닷가 말뚝에 이야기판이 걸려 있다. 나무 상자가 떠밀려 와 닿았다는 전승이 적혀 있다.',e:'E3',txt:'떠밀려 온\n나무 상자'},
+        {kind:'float',look:'skiff',p:[6,0,1.5],t:'모래 위의 작은 배',d:'모래 위에 작은 배가 올려져 있다. 오늘은 파도가 잔잔하다.'}]},
+ honin:{name:'혼인지',tpl:'honin',w:'manager',map:[8.4,2.0],npc:[1.8,0,1.2],
+   cam:{pos:[0,2.7,10],look:[0,2,0]},
+   hot:[{kind:'sign',look:'leafSign',p:[4.8,0,3.4],t:'혼인지 이야기판',d:'연못가에 이야기판이 서 있다. 세 신인과 세 공주가 이곳에서 혼례를 올렸다는 이야기가 적혀 있다.',e:'E4',txt:'혼인지\n혼례 이야기'},
+        {kind:'sign',look:'signRoof',p:[-4.8,0,3.4],t:'토종 씨앗 안내판',d:'연못 곁 안내판에 마을마다 다른 토종 씨앗을 지켜 온 이야기가 적혀 있다.',e:'E2b',txt:'마을마다\n다른 씨앗'},
+        {kind:'stone',look:'cairn',p:[-0.6,0,2.2],t:'오곡 씨앗 표지석',d:'밭머리의 표지석에 공주들이 가져온 오곡 씨앗으로 농사를 시작했다는 내력이 새겨져 있다.',e:'E5',txt:'오곡 씨앗'}]}
+};
+const C3_WIT={
+ guide:{name:'삼성혈 해설사',role:'삼성혈에서 오래 해설을 한 사람',loc:'samseong',clue:'W1',st:[
+  {t:'여기 세 구멍에서 탐라의 첫 사람이 솟았다고들 하지요. 그래서 이 땅에서 씨앗 나눔 행사를 열기로 한 겁니다.',p:'처음 사람이 난 곳에서 처음 씨앗 이야기를 하자는 뜻이었지요.'},
+  {key:1,t:'행사를 열흘 앞두고 어제 아침 마을 종자 보관함이 텅 비어 있었어요. 자물쇠는 멀쩡했고, 열쇠는 우 회장님이랑 종자 연구소 곽 소장님 둘뿐이라고 하더군요.',p:'부순 흔적이 없으니 열쇠로 연 거예요. 그래서 더 놀랐습니다.'},
+  {t:'그 씨앗들은 마을마다 대대로 받아 심어 온 거라, 한번 없어지면 되돌릴 방법이 없어요.',p:'그래서 다들 마음이 급합니다.'}]},
+ keeper:{name:'삼사석 지킴이',role:'삼사석 일대를 돌보는 사람',loc:'samsa',clue:'W2',st:[
+  {t:'세 분이 활을 쏘아 땅을 나눴다고 하니, 이 돌들이 그 흔적이라고 전합니다.',p:'오가는 분들께 늘 그 이야기를 해 드려요.'},
+  {key:1,t:'행사 준비한다고 곽 소장이 요 며칠 보관함 주변을 서성였어요. 측량한다면서 씨앗 봉투를 꺼내 사진도 찍고. 우 회장님이 열쇠를 빌려줬다더니 그 뒤로 더 자주 왔어요.',p:'연구하는 분이라 그런가 했는데, 지금 생각하면 값을 따지고 있었나 싶어요.'},
+  {t:'이 근처 마을 밭에서는 아직도 옛 씨앗을 받아 심는 집이 많아요.',p:'씨앗을 이웃끼리 나누는 게 오래된 풍습이지요.'}]},
+ granny:{name:'연혼포 바닷가 할머니',role:'온평 바닷가에서 평생 살아온 사람',loc:'yeonhon',clue:'W4',st:[
+  {t:'이 바닷가로 나무 상자가 떠밀려 왔다는 이야기를 어릴 때부터 들었수다.',p:'그 안에 씨앗이 들었다고 해서, 우리는 씨앗을 귀하게 여겨요.'},
+  {key:1,t:'엊그제 곽 소장이 이 앞에서 전화하는 걸 들었어요. 씨앗 사진을 해외 종자 회사에 보냈다더군요. 우리 품종으로 등록해서 독점하면 큰돈이 된다, 행사에는 시중 씨앗을 쓰면 모른다면서요.',p:'처음 사람들이 나눠 심은 씨앗을 혼자 가지겠다니, 속이 상해서 한참 서 있었어요.'},
+  {t:'씨앗은 나눠 심어야 씨앗이지, 한 사람이 쥐면 이야기가 끊겨요.',p:'우리 어른들이 늘 하던 말이우다.'}]},
+ manager:{name:'혼인지 관리인',role:'혼인지 연못과 주변 밭을 돌보는 사람',loc:'honin',clue:'W3',st:[
+  {t:'여기 연못가에서 세 신인과 세 공주가 혼례를 올렸다고 전합니다.',p:'혼례를 마치고 곡식을 심으며 살림을 꾸렸다고 하지요.'},
+  {key:1,t:'오늘 새벽에 곽 소장이 트럭에서 큰 상자를 내려 연못 옆 시험 밭 비닐하우스로 옮겼어요. 하우스 열쇠를 따로 받아 가길래 기억이 납니다.',p:'상자를 얼마나 조심조심 다루던지, 안에 뭐가 들었나 했지요.'},
+  {t:'시험 밭에서는 가끔 연구소에서 새 품종을 심어 보기도 해요.',p:'그래서 곽 소장이 드나드는 게 이상하지 않았어요.'}]}
+};
+const C3_LINKS=[
+ {id:'L1',a:'E1',b:'W1',tag:'어떻게',t:'열쇠를 가진 사람이 보관함을 열었다',x:'처음 사람이 솟았다는 이 땅에서 씨앗 나눔 행사가 열립니다. 그런데 행사를 열흘 앞두고 보관함이 비었고 자물쇠는 멀쩡했습니다. 부순 것이 아니라 열쇠를 가진 사람이 열었다는 뜻입니다.'},
+ {id:'L2',a:'E2',b:'W2',tag:'누가 드나들었나',t:'곽 소장이 보관함 주변을 미리 살폈다',x:'세 신인이 활로 땅을 나눴다는 삼사석 일대에서, 곽 소장은 행사 준비를 핑계로 보관함 주변을 서성이며 씨앗 봉투를 촬영했습니다. 열쇠는 우 회장에게서 빌렸습니다.'},
+ {id:'L3',a:'E3',b:'E2b',tag:'대신할 수 없는 씨앗',t:'이 씨앗은 어디서도 다시 구할 수 없다',x:'나무 상자에 담겨 온 오곡 씨앗이 이 땅 농사의 시작이고, 마을마다 다른 토종 씨앗이 대를 이어 전해집니다. 한번 사라지면 되돌릴 방법이 없는 씨앗입니다.'},
+ {id:'L4',a:'E4',b:'W3',tag:'어디로 갔나',t:'씨앗 상자는 혼인지 옆 비닐하우스로 갔다',x:'세 신인이 혼례를 올렸다는 혼인지 옆에서, 곽 소장이 새벽에 큰 상자를 시험 밭 비닐하우스로 옮겼습니다. 하우스 열쇠는 따로 받아 갔습니다.'},
+ {id:'L5',a:'E5',b:'W4',tag:'왜',t:'토종 씨앗을 자기 품종으로 등록해 독점하려 했다',x:'씨앗을 나눠 심으며 시작한 농사의 씨앗은 한 사람의 것이 될 수 없습니다. 곽 소장은 사진을 해외 종자 회사에 보내 품종 등록과 독점을 흥정했고, 행사에는 시중 씨앗을 쓰려 했습니다.'}
+];
+const C3_ACCUSE=[
+ {q:'누가 씨앗을 가져갔나요?',o:['곽 소장 · 종자 연구소 소장, 행사 준비를 핑계로 보관함 주변을 드나듦','우 회장 · 마을 종자 모임 대표, 곽 소장에게 열쇠를 빌려줌','해외 종자 회사 담당자 · 씨앗 사진을 받아 본 구매 희망자'],a:0,why:'보관함 주변을 맴돌며 씨앗 봉투를 촬영하고, 새벽에 상자를 혼인지 옆 비닐하우스로 옮긴 사람은 곽 소장입니다. 우 회장은 열쇠를 빌려주었을 뿐이고, 해외 회사 담당자는 현장에 없었습니다.'},
+ {q:'왜 가져갔나요?',o:['토종 씨앗을 자기 품종으로 등록해 독점하려고','경쟁 연구소의 행사를 방해하려고','씨앗을 더 안전하게 보관하려고 옮긴 것'],a:0,why:'곽 소장은 씨앗 사진을 해외 회사에 보내 품종 등록과 독점으로 큰돈이 된다고 했고, 행사에는 시중 씨앗을 쓰려 했습니다. 목적은 독점과 돈이었습니다.'},
+ {q:'씨앗은 지금 어디에 있나요?',o:['혼인지 옆 시험 밭 비닐하우스','삼성혈 관리사무소 창고','성산항 냉동 창고'],a:0,why:'새벽에 옮겨진 상자가 들어간 곳은 혼인지 옆 시험 밭 비닐하우스입니다.'}
+];
+const C3_FACTS=[
+ '삼성 신화에 따르면 고을나·양을나·부을나 세 신인이 삼성혈의 세 구멍에서 솟아났다고 전합니다.',
+ '세 신인은 사냥으로 살다가 활을 쏘아 화살이 떨어진 곳을 각자의 터로 삼았다고 전합니다. 그 돌을 삼사석이라 부릅니다.',
+ '제주의 오곡 씨앗은 마을마다 오래 이어 온 토종이 따로 있다고 합니다.',
+ '동쪽 바닷가에 떠밀려 온 나무 상자 안에는 벽랑국 세 공주와 망아지, 송아지, 오곡 씨앗이 있었다고 전합니다.',
+ '세 신인과 세 공주는 혼인지에서 혼례를 올렸다고 전합니다.',
+ '공주들이 가져온 오곡 씨앗을 나눠 심으며 탐라 사람들은 농사로 살림을 넓혔다고 전합니다.'
+];
+const C3_INTRO=[
+ {who:'다영',t:'여기가… 탐라 수사국 맞죠? 열흘 뒤 씨앗 나눔 행사를 여는데, 마을 종자 보관함에서 씨앗이 모두 사라졌어요.',btn:'진정하시고, 처음부터 말씀해 주세요.'},
+ {who:'다영',t:'저는 부다영이에요. 삼성혈에서 열리는 씨앗 나눔 행사의 진행을 맡았어요. 사라진 건 마을마다 대대로 받아 심어 온 토종 오곡 씨앗이고요.',btn:'언제 없어진 걸 아셨죠?'},
+ {who:'다영',t:'어제 아침 보관함을 열어 보니 텅 비어 있었어요. 자물쇠는 멀쩡했고요. 빈 상자 바닥에는 이 메모만 남아 있었어요. "씨앗은 뿌린 곳으로 돌아간다."',btn:'메모를 보여 주시겠습니까?'},
+ {who:'다영',t:'메모 뒷면엔 장소가 네 곳 적혀 있어요. 삼성혈, 삼사석, 연혼포 바닷가, 혼인지. 탐라의 첫 사람들이 걸었다는 이야기의 길이에요.',btn:'(메모를 받아 든다)'},
+ {who:'나',t:'세 신인의 이야기를 따라가는 길이군요. 현장 증거와 증언을 사건 보드에 이어 붙이면 누가, 왜, 어디로 가져갔는지 보일 거예요.',btn:'(고개를 끄덕인다)'},
+ {who:'감귤 조수',t:'안녕하세요, 조사관님! 조수 감귤이에요. 단서 카드 두 장을 이어서 숨은 사실을 풀어 보세요. 틀려도 게임이 끝나진 않지만, 헛짚은 횟수와 힌트 횟수가 등급(S·A·B)에 반영돼요. 막히면 힌트를 드릴게요. 쓴 횟수는 기록에 남는답니다!',btn:'든든하군. 잘 부탁해.'},
+ {who:'다영',t:'행사까지 열흘이에요. 씨앗을 꼭 찾아 주세요. 그리고 가져간 사람이 왜 그랬는지도 알고 싶어요.',btn:'수사를 시작한다'}
+];
+const C3_OUTRO=[
+ {who:'다영',t:'씨앗이 혼인지 옆 비닐하우스 안에 그대로 있었어요! 상자도 열린 흔적이 없대요.',btn:'다행입니다.'},
+ {who:'다영',t:'곽 소장님은 품종을 등록해 독점하려 했대요. 마을에서는 연구소와의 협약을 다시 살펴보고, 씨앗은 약속대로 이웃끼리 나누기로 했어요.',btn:'씨앗이 다시 마을로 돌아갔군요.'},
+ {who:'다영',t:'세 신인이 걸었다는 길을 저도 다시 걸어 보고 싶어요. 씨앗이 싹 틀 때쯤에요!',btn:'결과와 여행 코스를 받는다'}
+];
+const C3_EVIC={E1:'🕳️',E2:'🏹',E2b:'🌾',E3:'📦',E4:'💍',E5:'🌱',W1:'🧑‍🏫',W2:'🧓',W3:'👨‍🌾',W4:'👵'};
+const C3_PH={E1:'#6a8a5a,#2f4a30',E2:'#9aa86a,#55602f',E2b:'#c2a85a,#7a6428',E3:'#c28f6a,#7a4f3a',E4:'#5a8a7a,#2a5a4a',E5:'#7aa85a,#3a6a2a',W1:'#8a9a8a,#465a46',W2:'#8a9a6a,#46552f',W3:'#6a8a7a,#2f4a40',W4:'#c2907a,#7a4a3a'};
+const C3_GIST={E1:'세 신인이 삼성혈의 구멍에서 솟아남',E2:'활을 쏘아 화살이 닿은 곳을 각자의 터로 삼음',E2b:'마을마다 대대로 이어 온 토종 씨앗이 따로 있음',E3:'바닷가에 닿은 나무 상자 속에 오곡 씨앗이 들어 있음',E4:'세 신인과 세 공주가 혼인지에서 혼례를 올림',E5:'공주들이 가져온 씨앗을 나눠 심어 농사가 시작됨',
+ W1:'행사 열흘 전 종자 보관함이 비었고 열쇠는 둘뿐',W2:'곽 소장이 보관함 주변을 서성이며 씨앗 봉투를 촬영',W3:'오늘 새벽 곽 소장이 큰 상자를 비닐하우스로 옮김',W4:'곽 소장이 사진으로 해외 회사와 독점 이야기를 함'};
+const C3_VIS={
+ L1:{a:['🕳️','처음 사람의 땅','씨앗 나눔 행사가 열릴 곳'],b:['🗝️','사건','자물쇠는 멀쩡 · 열쇠는 둘뿐'],op:'➜',mark:'열쇠로 열었다'},
+ L2:{a:['🏹','활로 나눈 땅','삼사석 일대'],b:['📸','곽 소장','보관함 주변을 서성이며 촬영'],op:'➜',mark:'미리 살폈다'},
+ L3:{a:['📦','나무 상자의 씨앗','이 땅 농사의 시작'],b:['🌾','토종 씨앗','마을마다 대를 이어 전함'],op:'=',mark:'단 하나뿐인 씨앗'},
+ L4:{a:['💍','혼인지','세 신인의 혼례'],b:['🏠','시험 밭 비닐하우스','새벽에 큰 상자를 옮김'],op:'➜',mark:'혼인지 옆으로 갔다'},
+ L5:{a:['🌱','나눠 심은 씨앗','한 사람의 것이 아님'],b:['💰','품종 등록 흥정','독점하려 함'],op:'➜',mark:'왜 가져갔나'}
+};
 const CASES={
  c1:{id:'c1',no:1,tag:'CASE 001',code:'탐라-001',title:'사라진 해설사',blurb:'전시 도록이 바뀌고, 해설사가 사라졌다.',
    client:'한지아 (실종된 한도현 해설사의 딸)',req:'실종 사건 · 전시 도록 변조 의혹',
@@ -276,8 +373,12 @@ const CASES={
    topic:'제기 일',plead:'제기를 꼭 찾아 주시오.',keyHint:'사라진 제기의 행방이 담긴 말',seek:'제기를 본 사람일지도 몰라요!',
    route:['bokdeok','udo','haenyeo'],courseTheme:'영등할망 바람 길',courseIntro:'영등할망을 맞는 포구에서 시작해, 떠나는 섬을 거쳐, 바다 사람들의 삶을 만나는 코스야. 사건 속 이야기를 따라 걸어 봐!',GIST:C2_GIST,VIS:C2_VIS,EV:C2_EV,LOCS:C2_LOCS,WIT:C2_WIT,LINKS:C2_LINKS,ACCUSE:C2_ACCUSE,FACTS:C2_FACTS,INTRO:C2_INTRO,OUTRO:C2_OUTRO,EVIC:C2_EVIC,PH:C2_PH}
 };
-/* 제3·4호는 자리만 잡아 둠 (업데이트 준비 중) */
-CASES.c3={id:'c3',no:3,tag:'CASE 003',title:'업데이트 준비 중',blurb:'새로운 사건이 곧 찾아옵니다.',soon:true};
+CASES.c3={id:'c3',no:3,tag:'CASE 003',code:'탐라-003',title:'씨앗 상자의 약속',blurb:'씨앗 나눔 행사를 앞두고, 마을의 토종 씨앗이 모두 사라졌다. (초안)',
+   client:'부다영 (삼성혈 씨앗 나눔 행사 진행자)',req:'도난 사건 · 마을 토종 씨앗 보관함 분실',
+   slip:'의뢰인 <b>부다영</b> · 씨앗 나눔 행사를 열흘 앞두고 마을 <b>토종 씨앗</b>이 보관함에서 사라짐.<br>자물쇠는 멀쩡함. 현장 증거와 증언을 모아 <b>누가·왜·어디</b>를 밝힐 것.',
+   places:'제주 네 곳',resNote:'세 신인 이야기 노트 · 되찾은 씨앗의 약속',resRoute:'세 신인의 이야기를 따라',
+   topic:'씨앗 일',plead:'씨앗을 꼭 찾아 주시오.',keyHint:'사라진 씨앗의 행방이 담긴 말',seek:'씨앗을 본 사람일지도 몰라요!',
+   route:['samseong','samsa','yeonhon','honin'],courseTheme:'세 신인 씨앗 길',courseIntro:'탐라의 첫 사람이 솟은 숲에서 시작해, 활로 땅을 나눈 풀밭과 나무 상자가 닿은 바닷가를 지나, 혼례를 올린 연못까지 이어지는 코스야. 사건 속 이야기를 따라 걸어 봐!',GIST:C3_GIST,VIS:C3_VIS,EV:C3_EV,LOCS:C3_LOCS,WIT:C3_WIT,LINKS:C3_LINKS,ACCUSE:C3_ACCUSE,FACTS:C3_FACTS,INTRO:C3_INTRO,OUTRO:C3_OUTRO,EVIC:C3_EVIC,PH:C3_PH};
 CASES.c4={id:'c4',no:4,tag:'CASE 004',title:'업데이트 준비 중',blurb:'새로운 사건이 곧 찾아옵니다.',soon:true};
 let CASE,EV,LOCS,WIT,LINKS,ACCUSE,FACTS,INTRO,OUTRO,EVIC,PH;
 let LOCNAME={},evLoc={},CLOC={};
@@ -368,7 +469,7 @@ const MOODS={
    prog:[[0,4,7,12,16],[9,12,16],[5,9,12,17],[7,11,14]],
    pad:{w:'triangle',v:.016,att:.4,cut:1500},arp:{p:[0,1,2,3,2,1,2,1],w:'triangle',v:.045,oct:24,dec:.3},bass:{p:['r',null,'f',null,'r',null,'f',null],w:'triangle',v:.07,oct:-12},bell:{pr:.08,v:.03,oct:36},space:.3}
 };
-const TPLMOOD={gwangot:'sea',mul:'deep',youngsil:'peak',sanbang:'temple',bokdeok:'sea',danggeo:'deep',udo:'sea',haenyeo:'sea'};
+const TPLMOOD={gwangot:'sea',mul:'deep',youngsil:'peak',sanbang:'temple',bokdeok:'sea',danggeo:'deep',udo:'sea',haenyeo:'sea',samseong:'deep',samsa:'temple',yeonhon:'sea',honin:'temple'};
 const mf=m=>440*Math.pow(2,(m-69)/12);
 let BG=null; // {master,delay,run:{name,bus,...},step,next,timer,noise}
 function moodWanted(){
@@ -1019,7 +1120,7 @@ function buildPins(w){
     g.add(cyl(.05,.05,1.5,0x3a2616,0,.75,0,6));
     const flag=box(.8,.45,.04,0xe0a53a,.4,1.25,0,{emissive:0x553300,emissiveIntensity:.4});g.add(flag);
     const ring=mesh(new THREE.TorusGeometry(.5,.04,6,28),new THREE.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:.8}),0,.12,0);ring.rotation.x=Math.PI/2;g.add(ring);
-    const lab=labelSprite(L.name,3.6);lab.position.set(0,2.2,0);g.add(lab);
+    const lab=labelSprite(L.name,4.2);lab.position.set(0,2.2,0);g.add(lab);
     // 자료를 다 못 찾은 곳 표식: 빛기둥 + 떠 있는 보석 + 반짝이
     const beam=mesh(new THREE.CylinderGeometry(.12,.45,7,14,1,true),new THREE.MeshBasicMaterial({color:0xffd56a,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}),0,3.5,0);beam.castShadow=false;g.add(beam);
     const gem=mesh(new THREE.OctahedronGeometry(.28),new THREE.MeshStandardMaterial({color:0xffd56a,emissive:0xffb52a,emissiveIntensity:1,flatShading:true}),0,3.1,0);gem.castShadow=false;g.add(gem);
@@ -1260,6 +1361,72 @@ function buildLoc(k){
     for(let i=0;i<4;i++){const c=cloud(-12+i*7,1.2+r()*1.4,-4-i*2,1.5);c.children.forEach(m=>m.material.opacity=.4);w.scene.add(c);const s=.18+r()*.15;w.upd.push(t=>{c.position.x=((t*s+i*9+20)%50)-25})}
     w.npcCfg={body:0x1f3f5a,legs:0x14202c,hat:'hair'};
   }
+
+  /* ===== 사건 3호 장소 ===== */
+  if(T==='samseong'){ // 고목 숲 속의 삼성혈: 둥근 돌담, 세 구멍, 내려오는 빛줄기
+    w=mkWorld(k,gradTex('#2e4a3a','#cfe0b4'),[0x9ab596,10,46]);
+    lights(w,{sky:0xcfe6c4,ground:0x3a4a30,hemi:.72,sun:0xfff0c0,sunI:.85,sunPos:[-6,14,4]});
+    const gr=mesh(new THREE.PlaneGeometry(90,70),M(0x5f8a50),0,0,-8);gr.rotation.x=-Math.PI/2;gr.castShadow=false;w.scene.add(gr);
+    const r=rng(71);
+    for(let i=0;i<24;i++){const a=i/24*Math.PI*2;w.scene.add(rock(Math.cos(a)*5.6,-6.2+Math.sin(a)*3.1,.32+r()*.14,0x6a665c))}
+    [[-2.3,-5.4],[0,-6.6],[2.3,-5.4]].forEach((p,i)=>{
+      w.scene.add(cyl(1.05,1.05,.07,0x7a766a,p[0],.04,p[1],16));
+      const h=cyl(.82,.82,.09,0x14100a,p[0],.06,p[1],16);w.scene.add(h);
+      const gl=cyl(.5,.5,.02,0x6adf9a,p[0],.11,p[1],12,{emissive:0x3aaf6a,emissiveIntensity:.8});gl.castShadow=false;w.scene.add(gl);
+      w.upd.push(t=>{gl.material.emissiveIntensity=.5+Math.sin(t*1.4+i*2)*.35})});
+    for(let i=0;i<20;i++){const side=i%2?1:-1,x=side*(8+r()*10),z=-2-r()*16,t=tree(x,z,1.5+r()*.9);t.children.forEach((c,j)=>{if(j>0)c.material.color.set(j===1?0x2c5a38:0x37683f)});w.scene.add(t)}
+    [[-4,-8],[3.6,-9]].forEach((p,i)=>{const b=cyl(.5,2.2,12,0xfff4c0,p[0],6,p[1],10,{transparent:true,opacity:.14,depthWrite:false});b.castShadow=false;w.scene.add(b);w.upd.push(t=>{b.material.opacity=.1+Math.sin(t*.7+i)*.05})});
+    const pts=new Float32Array(40*3);for(let i=0;i<40;i++){pts[i*3]=(r()-.5)*20;pts[i*3+1]=.4+r()*3.4;pts[i*3+2]=-r()*14}
+    const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pts,3));
+    const ff=new THREE.Points(pg,new THREE.PointsMaterial({color:0xfff0a0,size:.14,transparent:true,opacity:.8,depthWrite:false}));w.scene.add(ff);
+    w.upd.push(t=>{ff.material.opacity=.5+Math.sin(t*1.6)*.3;ff.position.y=Math.sin(t*.7)*.2});
+    w.npcCfg={body:0x4f6a4a,legs:0x2c3a2a,hat:'white'};
+  }
+  if(T==='samsa'){ // 탁 트인 풀밭의 삼사석: 비석, 화살이 꽂힌 돌 셋, 멀리 한라산
+    w=mkWorld(k,gradTex('#7fb4d8','#f4efc8'),[0xe4efd8,24,90]);
+    lights(w,{sky:0xd4eaff,ground:0x6a8a4a,hemi:.85,sun:0xfff4d0,sunI:1.05,sunPos:[8,16,6]});
+    const gr=mesh(new THREE.PlaneGeometry(100,70),M(0x7fb05a),0,0,-8);gr.rotation.x=-Math.PI/2;gr.castShadow=false;w.scene.add(gr);
+    w.scene.add(cone(14,9,0x6f8a74,-4,4.5,-38,9));w.scene.add(cone(4,1.8,0xe8eef0,-4,8.6,-38,9));
+    const r=rng(81);
+    [[-3.5,-3.4,.7],[0,-4.4,.9],[3.6,-3.4,.75]].forEach((p,i)=>{
+      const s=rock(p[0],p[1],p[2],0x6a665c);w.scene.add(s);
+      const ar=cyl(.04,.04,2.1,0x8a5a2a,p[0]+.15,1.15,p[1]+.1,5);ar.rotation.z=.18+(i-1)*.1;w.scene.add(ar);
+      w.scene.add(cone(.1,.28,0x3a3a40,p[0]+.15-Math.sin(ar.rotation.z)*1.05*-1,.14,p[1]+.1,4));
+      w.scene.add(box(.28,.14,.02,0xd8483a,p[0]+.15+Math.sin(ar.rotation.z)*1.05,2.0,p[1]+.1))});
+    const st=new THREE.Group();st.add(box(1.5,2.4,.4,0x8a867c,0,1.2,0));st.add(box(1.7,.3,.5,0x6a665c,0,.15,0));st.position.set(6.4,0,-2);w.scene.add(st);
+    for(let i=0;i<26;i++){const x=-18+r()*36,z=-r()*14;if(Math.abs(x)<5&&z>-6)continue;w.scene.add(sph(.45+r()*.3,[0x8abf5a,0x9ac86a,0xb8c86a][i%3],x,.3,z,1.3,.7,1))}
+    const bd=[];for(let i=0;i<3;i++){const b=new THREE.Group();b.add(box(.5,.04,.14,0xffffff,0,0,0));b.add(box(.22,.04,.4,0xffffff,0,0,0));w.scene.add(b);bd.push(b)}
+    w.upd.push(t=>{bd.forEach((b,i)=>{const a=t*.45+i*2.1;b.position.set(Math.cos(a)*8,7+Math.sin(a*2)*.5+i*.6,-10+Math.sin(a)*3);b.rotation.y=-a;b.rotation.z=Math.sin(t*8+i)*.35})});
+    for(let i=0;i<3;i++){const c=cloud(-10+i*10,9+i,-26,2.4);w.scene.add(c);const sp=.5+i*.2;w.upd.push(t=>{c.position.x=((t*sp+i*20+30)%70)-35})}
+    w.npcCfg={body:0x7a6a48,legs:0x3a3a2a,hat:'straw'};
+  }
+  if(T==='yeonhon'){ // 노을 진 온평 바닷가: 분홍빛 하늘, 모래밭, 반쯤 묻힌 나무 상자, 돌 방파제
+    w=mkWorld(k,gradTex('#e8845a','#ffe2b0'),[0xf4c9a0,16,70]);
+    lights(w,{sky:0xffc79a,ground:0x8a6a5a,hemi:.75,sun:0xffa060,sunI:.9,sunPos:[-9,6,-12]});
+    const sd=mesh(new THREE.PlaneGeometry(80,20),M(0xe0c690),0,0,5);sd.rotation.x=-Math.PI/2;sd.castShadow=false;w.scene.add(sd);
+    ocean(w,-.04,150,70,0xc27a70).position.z=-30;
+    w.scene.add(sph(3.2,0xffd88a,-8,3.6,-40,1,1,1,{emissive:0xffb060,emissiveIntensity:1,fog:false},1));
+    const r=rng(91);for(let i=0;i<14;i++)w.scene.add(rock(-14+i*2.2+r(),-5.5+r()*1.2,.6+r()*.4,0x4a4440));
+    const cr=new THREE.Group();cr.add(box(1.3,.8,.9,0x9a6a3a,0,.4,0));cr.add(box(1.36,.1,.96,0x7a4f28,0,.84,0));cr.add(box(.1,.82,.94,0x6a4222,-.4,.41,0));cr.add(box(.1,.82,.94,0x6a4222,.4,.41,0));cr.position.set(-1.2,-.1,-3);cr.rotation.set(.1,.5,.12);w.scene.add(cr);
+    const bt=new THREE.Group();bt.add(box(2.2,.4,.9,0x7a4a2a,0,.15,0));bt.add(cyl(.05,.05,2,0x4a3a22,0,1.2,0,6));bt.add(box(.04,1.3,.9,0xf1e8d4,.06,1.3,.2));bt.position.set(-7,0,-9);w.scene.add(bt);
+    w.upd.push(t=>{bt.position.y=Math.sin(t*1.2)*.08;bt.rotation.z=Math.sin(t*1)*.05});
+    for(let i=0;i<5;i++){const c=cloud(-12+i*7,8+i%2,-26,2.2);c.children.forEach(m=>{m.material.color&&m.material.color.set(0xffd2b0)});w.scene.add(c);const sp=.5+i*.1;w.upd.push(t=>{c.position.x=((t*sp+i*14+30)%70)-35})}
+    w.npcCfg={body:0x7a4a50,legs:0x3a2a30,hat:'scarf'};
+  }
+  if(T==='honin'){ // 고요한 혼인지: 연못, 연잎, 정자, 돌다리, 황금빛 밭
+    w=mkWorld(k,gradTex('#8fc4d8','#f4f0cc'),[0xe4efe0,20,80]);
+    lights(w,{sky:0xd8eeff,ground:0x7a8a5a,hemi:.82,sun:0xfff2c8,sunI:1,sunPos:[6,16,8]});
+    const gr=mesh(new THREE.PlaneGeometry(100,70),M(0x7ab05a),0,0,-8);gr.rotation.x=-Math.PI/2;gr.castShadow=false;w.scene.add(gr);
+    const pond=cyl(5.2,5.2,.07,0x3a8a9a,-1,.04,-5,28,{roughness:.15,emissive:0x1a5a68,emissiveIntensity:.45});pond.castShadow=false;w.scene.add(pond);
+    w.upd.push(t=>{pond.material.emissiveIntensity=.4+Math.sin(t*1.3)*.1});
+    const r=rng(97);for(let i=0;i<12;i++){const a=r()*6.28,d=1+r()*3.8;const lp=cyl(.45,.45,.04,0x3f8a4a,-1+Math.cos(a)*d,.09,-5+Math.sin(a)*d*.8,10);lp.castShadow=false;w.scene.add(lp);if(i%3===0)w.scene.add(sph(.2,0xf29ac0,-1+Math.cos(a)*d,.2,-5+Math.sin(a)*d*.8,1,.7,1))}
+    const pv=new THREE.Group();[[-1.3,-1],[1.3,-1],[-1.3,1],[1.3,1]].forEach(p=>pv.add(cyl(.1,.12,2.2,0x7a4a2a,p[0],1.1,p[1],6)));pv.add(box(3.4,.18,2.8,0x5a3a22,0,.2,0));const rf=cone(2.7,1.3,0x3a2f24,0,2.9,0,4);rf.rotation.y=Math.PI/4;pv.add(rf);pv.position.set(5.6,0,-5.5);w.scene.add(pv);
+    for(let i=0;i<4;i++)w.scene.add(box(1.1,.16,.9,0x9a968a,-4.2+i*1.1,.14,-1.2-(i%2)*.3));
+    for(let row=0;row<4;row++)for(let i=0;i<14;i++){const sx=-16+i*1.1,sz=-11-row*1.5;w.scene.add(cyl(.02,.05,.9+r()*.3,0xd8b048,sx,.45,sz,4))}
+    for(let i=0;i<10;i++){const x=(i%2?1:-1)*(9+r()*7),z=-3-r()*10;w.scene.add(tree(x,z,1+r()*.6))}
+    const cl=cloud(-6,11,-22,2.4);w.scene.add(cl);w.upd.push(t=>{cl.position.x=((t*.4+30)%70)-35});
+    w.npcCfg={body:0x4a6a5a,legs:0x2c3a30,hat:'cap'};
+  }
   // 조사 지점
   L.hot.forEach((h,i)=>{h._i=i;addHotspot(w,k+i,h);if(S.hot[k+i])markHotDone(w.hots[k+i])});
   // 증언자
@@ -1287,7 +1454,8 @@ function updHud(){
   const n=ALL();
   document.querySelectorAll('.evN').forEach(e=>e.textContent=S.ev.length);
   document.querySelectorAll('.evT').forEach(e=>e.textContent=n);
-  ['heartsM','heartsS','heartsE'].forEach(i=>{const e=$(i);if(e)e.innerHTML=`연결 <b>${S.links.length}</b>/${LINKS.length}`});
+  const mg=$('mapGoal');if(mg){const T=LINKS.length;mg.innerHTML=S.ev.length<n?`🎯 지금 할 일: 장소를 돌며 단서 모으기 <b>${S.ev.length}/${n}</b>`:S.links.length<T?`🎯 지금 할 일: 🧩 사건 보드에서 카드 이어 보기 <b>${S.links.length}/${T}</b>`:'🎯 지금 할 일: 🧩 보드에서 “범인 지목하기”'}
+  ['heartsM','heartsS','heartsE'].forEach(i=>{const e=$(i);if(e)e.innerHTML=`연결 <b>${S.links.length}</b>/${LINKS.length}<span class="sc" title="헛짚기와 힌트 횟수를 합쳐 등급이 정해져요 (2회 이하 S · 5회 이하 A)"> · 등급점수 <b class="${S.mistakes+S.hints>5?'bad':S.mistakes+S.hints>2?'mid':''}">${S.mistakes+S.hints}</b></span>`});
   $('progM').textContent=`단서 ${S.ev.length} / ${n} · 연결 ${S.links.length} / ${LINKS.length}`;
 }
 function fadeTo(fn,delay){
@@ -1334,6 +1502,7 @@ function renderCaseSel(){
 }
 let CASE_PICKED=false; // 사건 카드를 직접 고르기 전에는 감귤이 인사하지 않는다
 function pickCase(id){if(CASES[id].soon)return;selCase=id;CASE_PICKED=true;renderCaseSel()}
+function replayCase(){selCase=CASE.id;closeP('pRes');closeP('pRec');fadeTo(()=>{initTitle();beginGame()})}
 function beginGame(){
   profile.name=($('nickIn').value.trim()||'이름 없는 조사관');
   useCase(selCase);
@@ -1475,7 +1644,7 @@ function gamSay(text,btns,ttl){
 function gamHide(){$('gbub').classList.remove('on')}
 function hint(){
   if(!CUR||CUR.id==='office')return;
-  const r=Assistant.hint();S.hints++;persist();sfx('ding');
+  const r=Assistant.hint();S.hints++;persist();updHud();sfx('ding');
   gamSay(r.text,[{l:'고마워!',f:gamHide}].concat(r.lv<3?[{l:'더 자세히',f:hint}]:[]),20000);
   lastAct=Date.now();
 }
@@ -1556,7 +1725,7 @@ function renderBoard(){
     return `<button class="bcard ${w?'wit':'ev'} ${used.has(id)?'used':''} ${BSEL===id?'sel':''}" data-id="${id}" style="--r:${r}deg" onclick="pickCard('${id}')"><span class="ic">${EVIC[id]}</span><b>${e.t}</b><span class="gist">${(CASE.GIST||{})[id]||''}</span><span class="loc">📍 ${CLOC[id]||''}</span><small>${w?'증언 카드':'증거 카드'}${used.has(id)?' · 연결됨':''}</small></button>`;
   }).join('');
   const d=BDET&&S.ev.includes(BDET)?EV[BDET]:null;
-  const pk=BDET&&!used.has(BDET)?(()=>{const L=LINKS.find(l=>l.a===BDET||l.b===BDET);if(!L)return '';const o=L.a===BDET?L.b:L.a;return `<div class="pk">💡 이 카드의 짝은 <b>${o[0]==='W'?'증언':'증거'} 카드</b> 중에 있어요.</div>`})():'';
+  const pk=BDET&&!used.has(BDET)&&S.mistakes>0?(()=>{const L=LINKS.find(l=>l.a===BDET||l.b===BDET);if(!L)return '';const o=L.a===BDET?L.b:L.a;return `<div class="pk">💡 이 카드의 짝은 <b>${o[0]==='W'?'증언':'증거'} 카드</b> 중에 있어요.</div>`})():'';
   $('bDetail').innerHTML=d?`<b>${d.t}</b><p>${d.x}</p><small>출처: ${d.s}</small>${pk}`:'<p class="muted">카드를 누르면 내용이 여기에 보여요. 이어 볼 카드를 두 장 고르세요.</p>';
   $('bProg').textContent=S.links.length;
   $('bConc').innerHTML=LINKS.map((L,i)=>{
@@ -1583,6 +1752,7 @@ function drawStrings(){
   });
   svg.innerHTML=h;
 }
+function shakeEls(sels){sels.forEach(s=>document.querySelectorAll('#pBoard '+s).forEach(e=>{e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}))}
 function pickCard(id){
   BDET=id;
   if(linkedSet().has(id)){BSEL=null;renderBoard();return}
@@ -1599,21 +1769,25 @@ function tryLink(a,b){
     setTimeout(()=>toast('🔗 '+L.t),950);
     if(S.links.length>=LINKS.length)setTimeout(()=>gamSay('모든 단서가 이어졌어요! "범인 지목하기"를 눌러요.',[{l:'알겠어',f:gamHide}],12000),1800);
   }else{
-    S.mistakes++;persist();sfx('bad');renderBoard();
+    S.mistakes++;persist();updHud();sfx('bad');renderBoard();shakeEls([`[data-id="${a}"]`,`[data-id="${b}"]`]);
     toast('이 둘은 이어지지 않아요. 같은 이야기를 가리키는 카드끼리 이어 보세요.');
   }
 }
-function startAccuse(){ACC={i:0};renderBoard()}
+function startAccuse(){ACC={i:0,ord:{}};renderBoard()}
+function accOrder(i){
+  if(!ACC.ord[i]){const a=ACCUSE[i].o.map((_,k)=>k);for(let k=a.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[a[k],a[r]]=[a[r],a[k]]}ACC.ord[i]=a}
+  return ACC.ord[i]}
 function renderAcc(){
   const el=$('bAcc');
   if(!ACC){el.classList.remove('on');el.innerHTML='';return}
   const Q=ACCUSE[ACC.i];
   el.classList.add('on');
-  el.innerHTML=`<div class="accbox"><span class="stamp">범인 지목 ${ACC.i+1}/${ACCUSE.length}</span><h3>${Q.q}</h3>${Q.o.map((t,j)=>`<button class="btn" onclick="answerAcc(${j})">${t}</button>`).join('')}<p style="margin:.6em 0 0"><button class="btn dark" onclick="ACC=null;renderBoard()">보드로 돌아가기</button></p></div>`;
+  el.innerHTML=`<div class="accbox"><span class="stamp">범인 지목 ${ACC.i+1}/${ACCUSE.length}</span><h3>${Q.q}</h3>${accOrder(ACC.i).map((k,j)=>`<button class="btn" onclick="answerAcc(${j})">${Q.o[k]}</button>`).join('')}<p style="margin:.6em 0 0"><button class="btn dark" onclick="ACC=null;renderBoard()">보드로 돌아가기</button></p></div>`;
 }
 function answerAcc(j){
   const Q=ACCUSE[ACC.i];
-  if(j!==Q.a){S.mistakes++;persist();sfx('bad');toast('단서와 맞지 않아요. 연결된 결론을 다시 읽어 보세요.');return}
+  j=accOrder(ACC.i)[j];
+  if(j!==Q.a){S.mistakes++;persist();updHud();sfx('bad');shakeEls(['.accbox']);toast('단서와 맞지 않아요. 연결된 결론을 다시 읽어 보세요.');return}
   sfx('ok');toast('✔ '+Q.why);
   ACC.i++;
   if(ACC.i>=ACCUSE.length){ACC=null;setTimeout(()=>{closeP('pBoard');finish()},1600);renderBoard();return}
@@ -1639,10 +1813,15 @@ function finish(){
   /* 사건 경위 애니메이션을 먼저 보여 주고, 끝나면(또는 건너뛰면) 사무소 장면으로 */
   if(typeof Recap!=='undefined'&&Recap.has(CASE.id))Recap.play(CASE.id,toOffice);else toOffice();
 }
+function routeTiles(){
+  const el=document.querySelector('#pRes .grid4');if(!el||!CASE.route)return;
+  el.innerHTML=CASE.route.map((id,i)=>{const s=STOPS[id];if(!s)return '';const c=s.g.split(',');return `<div class="tile" style="--r:${[-2,1.5,1,-1.5][i%4]}deg;background:linear-gradient(160deg,${c[0]},${c[1]})">${esc(s.n)}<small>${s.e}</small></div>`}).join('');
+}
 function showResult(grade,xp){
+  routeTiles();
   $('rTitle').textContent={S:'완벽한 추리',A:'날카로운 추리',B:'사건 해결'}[grade];
   $('rFacts').innerHTML=FACTS.map(f=>`<li>${f}</li>`).join('');
-  $('rMeta').textContent=`등급 ${grade} · 헛짚기 ${S.mistakes}회 · 힌트 ${S.hints}회 · 획득 경험치 ${xp}`;
+  $('rMeta').textContent=`등급 ${grade} · 헛짚기 ${S.mistakes}회 · 힌트 ${S.hints}회 · 획득 경험치 ${xp}`+(()=>{const pt=S.mistakes+S.hints;return grade==='S'?' · 최고 등급이에요!':grade==='A'?` · 헛짚기와 힌트를 합쳐 2회 이하면 S예요. (이번 ${pt}회)`:` · 합쳐 5회 이하면 A, 2회 이하면 S예요. (이번 ${pt}회)`})();
   if(AUTH.mode==='user'){$('rSave').textContent='기록을 저장하는 중…';saveCaseRecord(grade,xp).then(ok=>$('rSave').textContent=ok?'📒 내 기록에 저장했어요. (메인 화면 → 내 기록)':'기록 저장에 실패했어요. 로그인 상태와 서버를 확인해 주세요.')}
   else $('rSave').textContent='로그인 없이 쓰는 중이라 기록을 남기지 않았어요.';
   AIS.busy=false;renderAIBox();
@@ -1825,8 +2004,15 @@ Object.assign(STOPS,{
  haenyeo:{n:'제주해녀박물관',r:'N',o:5.5,easy:1,tags:['myth','sea','walk'],e:'🐚',g:'#4f7f8a,#274a55',wk:1,min:70,rain:'part',walkTxt:'전시관은 실내, 주변은 평지',say:'바다 밭을 일구던 해녀들의 삶과 영등굿 이야기를 만날 수 있어. 사건 속 단서들을 정리하기 좋아!',tip:'비 오는 날에도 전시관은 편하게 볼 수 있어'},
  udo:{n:'우도',r:'N',o:6,easy:0,tags:['sea','photo','walk','myth'],e:'⛵',g:'#5a9aa8,#2a5a68',wk:2,min:180,rain:'out',walkTxt:'섬 안 이동 수단에 따라 걷는 양이 달라요 (배 시간 별도)',say:'영등할망이 제주를 떠나 향한다고 전하는 섬이야. 사건의 마지막 장면도 여기서 끝나!',warn:'배 운항 시간과 기상 상황을 출발 전에 꼭 확인하세요.',tip:'첫 배를 타면 시간이 넉넉해'}
 });
+Object.assign(STOPS,{
+ samseong:{n:'삼성혈',r:'N',o:2.2,easy:1,core:1,tags:['myth','walk','nature'],e:'🕳️',g:'#4f7a4a,#27432a',wk:1,min:60,rain:'part',walkTxt:'숲길 산책, 평지 (확인 필요)',say:'탐라의 처음 사람인 세 신인이 솟아났다고 전하는 곳이야. 우리 세 번째 사건이 시작된 고요한 숲이지!',tip:'나무가 우거져서 여름에도 시원해'},
+ samsa:{n:'삼사석',r:'N',o:2.3,easy:1,core:1,tags:['myth','walk'],e:'🏹',g:'#8a9a6a,#46552f',wk:1,min:30,rain:'out',walkTxt:'짧은 평지 산책 (확인 필요)',say:'세 신인이 활을 쏘아 땅을 나눴다는 이야기가 얽힌 곳이야. 안내판부터 읽고 둘러봐!',tip:'안내판을 먼저 읽고 가면 이야기가 쏙 들어와'},
+ yeonhon:{n:'온평리 연혼포 바닷가',r:'S',o:7,easy:1,tags:['sea','myth','photo'],e:'📦',g:'#c28f6a,#7a4f3a',wk:1,min:40,rain:'out',walkTxt:'바닷가 평지, 짧게 걸어요 (확인 필요)',say:'나무 상자가 떠밀려 와 닿았다고 전하는 바닷가야. 사건의 단서가 여기서 이어져!',tip:'해 질 녘 노을이 제일 예뻐'},
+ honin:{n:'혼인지',r:'S',o:7.5,easy:1,core:1,tags:['myth','nature','photo','walk'],e:'💍',g:'#5a8a7a,#2a5a4a',wk:1,min:50,rain:'out',walkTxt:'연못 둘레 평지 산책 (확인 필요)',say:'세 신인과 세 공주가 혼례를 올렸다고 전하는 연못이야. 씨앗 이야기의 마지막 장면이지!',tip:'연못가를 한 바퀴 천천히 돌아봐'}
+});
 /* 결과 화면 그림: images 폴더의 AI 생성 이미지. 없는 장소는 프로젝트 색 기본 그림 */
 const STOP_IMG={hamdeok:'hamdeok-beach',gwangot:'gwangot',stone:'stone-culture-park',jeolmul:'jeolmul-forest',mul:'muljangori-oreum',youngsil:'youngsil',sanbang:'sanbang-gulsa',yongmeori:'yongmeori-coast',bokdeok:'bokdeok-gae',haenyeo:'haenyeo-museum',udo:'udo'};
+STOP_IMG.samseong='samseonghyeol';STOP_IMG.samsa='samsasuk';STOP_IMG.yeonhon='yeonhonpo';STOP_IMG.honin='honinji';
 STOP_IMG.museum='national-museum';STOP_IMG.natural='folk-natural-museum';
 Object.keys(STOP_IMG).forEach(k=>{if(STOPS[k])STOPS[k].img='images/'+STOP_IMG[k]+'.png'});
 const SRC_NOTE='프로토타입 샘플 정보 · 공식 확인 전';
@@ -1844,8 +2030,8 @@ function courseView(v){
   $('courseForm').style.display=r?'none':'';$('courseBtns').style.display=r?'none':'';$('courseNav').style.display=r?'flex':'none';
   sh.classList.toggle('wide',r);sh.scrollTop=0;
 }
-function courseBack(){$('courseOut').innerHTML='';courseView('form')}
-function openCourse(){renderCourseForm();$('courseOut').innerHTML='';courseView('form');$('pCourse').classList.add('on')}
+function courseBack(){if(COURSE_BUSY){clearTimeout(COURSE_BUSY);COURSE_BUSY=null}$('courseOut').innerHTML='';courseView('form')}
+function openCourse(){if(COURSE_BUSY){clearTimeout(COURSE_BUSY);COURSE_BUSY=null}renderCourseForm();$('courseOut').innerHTML='';courseView('form');$('pCourse').classList.add('on')}
 function renderCourseForm(){
   const row=(k,t,multi)=>`<div class="crow"><b>${t}</b><div class="chips">${COPT[k].map(([v,l])=>{const on=multi?CP.tags.includes(v):CP[k]===v;return `<button class="chip ${on?'on':''}" onclick="setC('${k}','${v}')">${l}</button>`}).join('')}</div></div>`;
   $('courseForm').innerHTML=`<div class="say"><span class="gav"></span><p>사건 해결 고생했어! 🍊 여행 조건을 골라 주면 맞춤 코스를 짜 줄게!</p></div>
@@ -1876,13 +2062,46 @@ function seasonNote(d){
   if(m>=12||m<=2)return '바람이 강하고 눈이 오면 산길이 통제될 수 있어요. 한라산 쪽은 출발 전 통제 정보를 꼭 확인하세요.';
   return '일교차와 안개가 있을 수 있어요. 오름·산 쪽은 아침 날씨를 확인하고 가세요.';
 }
-function makeCourse(){
+/* 코스 고르기: 감귤이 고르는 동안 로딩 화면을 보여 주고, 끝나면 결과를 보여 준다 */
+let COURSE_BUSY=null,COURSE_TRY=0;
+const LOAD_MSG=['🍊 감귤이 여행 수첩을 넘기는 중…','📍 사건 단서를 찾던 장소를 짚어 보는 중…','👟 걷기 부담과 이동 수단을 맞춰 보는 중…','🧭 순서를 이야기 흐름대로 정리하는 중…'];
+function makeCourse(retry){
+  if(COURSE_BUSY)return;
+  COURSE_TRY=retry===true?COURSE_TRY+1:0;
+  let i=0;
+  $('courseOut').innerHTML=`<div class="cload" role="status" aria-live="polite"><div class="cl-or"><span class="gav"></span></div><p id="clMsg">${LOAD_MSG[0]}</p><div class="cl-bar"><i></i></div><small class="muted">코스를 고르고 있어요. 잠깐만 기다려 줘!</small></div>`;
+  document.querySelectorAll('#courseOut .gav').forEach(e=>e.innerHTML=GAV);
+  courseView('result');$('courseNav').style.display='none';
+  const iv=setInterval(()=>{i=(i+1)%LOAD_MSG.length;const m=$('clMsg');if(m)m.textContent=LOAD_MSG[i]},650);
+  COURSE_BUSY=setTimeout(()=>{clearInterval(iv);COURSE_BUSY=null;try{buildCourse()}catch(e){console.error(e);courseEmpty('error')}},1900);
+}
+function courseEmpty(why){
+  courseView('result');
+  $('courseOut').innerHTML=`<div class="cempty"><div class="ce-ic">🧭</div><h3>${why==='error'?'코스를 만들다가 문제가 생겼어요':'조건에 딱 맞는 코스를 찾지 못했어요'}</h3>
+  <p>${why==='error'?'잠깐 뒤에 다시 시도하거나, 조건을 바꿔 보세요.':'걷는 부담, 일정, 이동 수단을 모두 만족하는 장소가 아직 없어요. 아래처럼 조건을 하나만 바꿔 보세요.'}</p>
+  ${why==='error'?'':'<ul><li>걷기를 <b>보통</b>으로 바꿔 보기</li><li>일정을 <b>1박 2일</b>로 늘려 보기</li><li>이동을 <b>렌터카·택시</b>로 바꿔 보기</li></ul>'}
+  <p class="cbtns"><button class="btn red" onclick="courseBack()">✏️ 입력 바꾸기</button> <button class="btn dark" onclick="closeP('pCourse')">닫기</button></p></div>`;
+}
+function courseText(plan,story,n){
+  const label=k=>COPT[k].find(x=>x[0]===CP[k])[1].replace(/\s*\(추천\)/,'');
+  const L=[`🍊 탐라 수사국 · ${story?CASE.courseTheme+' · 「'+CASE.title+'」 따라가기':'맞춤 제주 여행 코스'}`,`${CP.start?'📅 '+CP.start+' · ':''}${label('days')} · ${label('who')} · ${label('move')} · ${label('walk')}`,''];
+  plan.forEach((d,i)=>{if(!d.length)return;L.push(`${n===1?'DAY':'DAY '+(i+1)}`);d.forEach((s,j)=>L.push(`${j+1}. ${s.e} ${s.n} (약 ${s.min}분 · 걷기 ${WKB[s.wk][0]})`));L.push('')});
+  L.push('※ 걷는 거리·운영 시간·통제 정보는 가기 전에 공식 안내로 꼭 확인해 줘!','제주 신화 추리 게임 「탐라 수사국」에서 받은 코스예요.');
+  return L.join('\n');
+}
+function copyCourse(btn){
+  const t=window.LASTC||'';if(!t)return;
+  const done=ok=>{const o=btn.textContent;btn.textContent=ok?'✅ 복사했어요! 친구에게 붙여넣기 해요':'⚠️ 복사 실패 · 아래 글을 직접 선택해 주세요';if(!ok){const ta=$('copyFallback');ta.style.display='block';ta.value=t;ta.select()}setTimeout(()=>{btn.textContent=o},2600)};
+  const old=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>done(true),()=>done(old()));else done(old());
+}
+function buildCourse(){
   const n=+CP.days,slow=CP.who==='slow',story=CP.theme==='story',ROUTE=CASE.route||[];
   const maxWk=slow||CP.walk==='low'?1:(CP.who==='kid'||CP.who==='parent'||CP.walk==='mid')?2:3;
   const maxMin={low:240,mid:360,high:480}[slow?'low':CP.walk];
   const maxN=slow||CP.move==='bus'?2:CP.move==='taxi'?3:4;
   const other=new Set(story?Object.values(CASES).filter(c=>c!==CASE&&c.route).flatMap(c=>c.route).filter(id=>!ROUTE.includes(id)):[]); // 사건 따라가기에서는 다른 사건 전용 장소를 섞지 않는다
-  const all=Object.entries(STOPS).filter(([id,s])=>!s.alt&&!other.has(id)).map(([id,s])=>({id,...s,sc:s.tags.filter(t=>CP.tags.includes(t)).length+(s.core?1.2:0)+(story&&CASE.route.includes(id)?5-CASE.route.indexOf(id)*.1:0)}));
+  const all=Object.entries(STOPS).filter(([id,s])=>!s.alt&&!other.has(id)).map(([id,s])=>({id,...s,sc:s.tags.filter(t=>CP.tags.includes(t)).length+(s.core?1.2:0)+(COURSE_TRY?Math.random()*.9:0)+(story&&CASE.route.includes(id)?5-CASE.route.indexOf(id)*.1:0)}));
   const pool=all.filter(s=>s.wk<=maxWk),skipped=all.filter(s=>s.wk>maxWk);
   const used=new Set();
   const pick=(region,cap)=>{
@@ -1896,6 +2115,7 @@ function makeCourse(){
   if(n===1)plan.push(pick(sum('N')>=sum('S')?'N':'S',maxN));
   if(n>=2){plan.push(pick('N',Math.min(maxN,3)));plan.push(pick('S',Math.min(maxN,3)))}
   if(n===3)plan.push(pick('*',Math.min(maxN,3)));
+  if(!plan.some(d=>d.length)){courseEmpty();return}
   const dayNames=['DAY 1','DAY 2','DAY 3'];
   const desc={N:'제주시 · 북동쪽 이야기 길 🧭','S':'서귀포 · 남서쪽 이야기 길 🧭','*':'여유롭게 즐기는 날 ☕'};
   const whoTxt={solo:'혼자서도 충분히 재밌을 거야!',friend:'친구랑 가면 사진 찍을 곳이 가득해!',kid:'아이랑 걷기 편한 곳 위주로 골랐어!',parent:'부모님 모시고 무리 없는 곳 위주로 골랐어!',slow:'천천히, 힘들지 않게 다닐 수 있는 곳만 골랐어!'}[CP.who];
@@ -1929,7 +2149,8 @@ function makeCourse(){
   if(skipped.length)h+=`<div class="say"><span class="gav"></span><p>${skipped.map(s=>s.n).join('·')}은(는) 걷는 부담이 커서 이번엔 뺐어. 대신 이야기는 국립제주박물관이나 제주돌문화공원 전시관에서 편하게 만날 수 있어!</p></div>`;
   h+=`<p class="muted lt">※ ${SRC_NOTE}. 걷는 거리·소요 시간·운영 시간·입장 정보는 대략적인 값이고 바뀔 수 있으니 가기 전에 꼭 공식 안내를 확인해 줘. 지금은 규칙 기반 추천이고, 이후 AI 에이전트가 더 자유로운 조건을 반영할 예정이야.</p>`;
   saveCourseRec('규칙',{intro:story?CASE.courseTheme+' · 「'+CASE.title+'」 따라가기':'맞춤 여행 코스',days:plan.map((d,i)=>({day:i+1,stops:d.map(s=>({id:s.id,why:s.say}))})).filter(d=>d.stops.length),notes:sn?[sn]:[]},[]);
-  h+=`<p class="cbtns"><button class="cback" onclick="courseBack()">↩ 첫 페이지로</button></p>`;
+  window.LASTC=courseText(plan,story,n);
+  h+=`<div class="cact"><button class="btn red" onclick="makeCourse(true)">🔄 다시 받기</button><button class="btn dark" onclick="courseBack()">✏️ 입력 바꾸기</button><button class="btn dark" onclick="copyCourse(this)">📋 결과 복사하기</button></div><textarea id="copyFallback" readonly style="display:none" aria-label="복사할 글"></textarea><p class="cbtns"><button class="cback" onclick="courseBack()">↩ 첫 페이지로</button></p>`;
   $('courseOut').innerHTML=h;courseView('result');
   document.querySelectorAll('#courseOut .gav').forEach(e=>e.innerHTML=GAV);
 }
@@ -2104,6 +2325,9 @@ showUi(['gate']);gateStep('choose');
 (async()=>{ // 서버가 켜져 있고 로그인이 남아 있으면 바로 이어서, 아니면 선택 화면
   const r=await api('GET','/api/me');AUTH.server=r.ok&&('user' in r);
   if(AUTH.server&&r.user){AUTH.mode='user';AUTH.user=r.user;await afterLogin()}else gateStep('choose');
+  /* 소개 화면에서 온 바로가기: game.html?course=form (조건 입력) / ?course=result (바로 추천 결과) */
+  const dl=new URLSearchParams(location.search).get('course');
+  if(dl){if(!AUTH.mode)chooseGuest();useCase('c1');openCourse();if(dl==='result')makeCourse()}
 })();
 setInterval(()=>{if(S&&S.intro&&!S.solved&&!document.hidden)S.sec=(S.sec||0)+1},1000); // 걸린 시간(초)
 requestAnimationFrame(loop);

@@ -123,6 +123,23 @@ p{margin:0 0 12px}
 .tile::before{content:"AI 이미지 자리";position:absolute;top:8px;left:10px;font-size:11px;font-weight:400;opacity:.7;border:1px dashed rgba(255,255,255,.6);padding:0 6px;border-radius:3px;text-shadow:none}
 .route li{margin-bottom:10px}
 footer.note{margin-top:30px;font-size:12.5px;color:var(--ink2);border-top:1px solid var(--line);padding-top:10px}
+
+/* 새 기능 소개: 여행 코스 받기 */
+.feat{margin-top:34px;padding:22px 22px 24px;background:rgba(255,250,237,.78);border:1.5px solid var(--line);border-top:5px solid var(--red);border-radius:6px;box-shadow:0 2px 0 rgba(120,90,40,.12)}
+.feat .new{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--red);padding:1px 10px;border-radius:30px;letter-spacing:.08em;margin-bottom:6px}
+.feat h2{margin-bottom:6px}
+.feat .fl{color:var(--ink2);margin-bottom:16px}
+.feat .shots{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.feat figure{margin:0}
+.feat figure img{display:block;width:100%;height:auto;border:1.5px solid var(--ink2);border-radius:6px;box-shadow:0 4px 14px rgba(60,40,10,.25);background:#fffdf4}
+.feat figcaption{font-size:13.5px;color:var(--ink2);margin-top:8px}
+.feat figcaption b{color:var(--ink)}
+.feat ul{margin:16px 0 14px;padding-left:20px}
+.feat li{margin-bottom:4px}
+.feat .go{display:inline-block;text-decoration:none;font-size:16px;padding:11px 22px;min-height:44px}
+.feat .gsub{display:inline-block;margin-left:10px;color:var(--ink2);font-size:13px}
+@media(min-width:781px){.feat figure.fade img{max-height:600px;object-fit:cover;object-position:top;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);border-bottom:0}}
+@media(max-width:780px){.feat figure.fade img{max-height:520px;object-fit:cover;object-position:top;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);border-bottom:0}.feat .shots{grid-template-columns:1fr}.feat .gsub{display:block;margin:8px 0 0}}
 </style>
 </head>
 <body>
@@ -140,7 +157,22 @@ footer.note{margin-top:30px;font-size:12.5px;color:var(--ink2);border-top:1px so
       <p class="lead">제주 곳곳에 전해 오는 이야기에는 풀리지 않은 사건 파일이 숨어 있습니다. 증언을 듣고 단서를 모아, 그 안에 감춰진 제주의 역사와 문화를 밝혀 주세요.</p>
     </div>
     <div class="cases" id="caseList"></div>
-  </section>
+
+    <section class="feat" id="courseFeat" aria-labelledby="featT">
+      <span class="new">NEW</span>
+      <h2 id="featT">🍊 사건을 풀면, 제주 여행 코스가 나와요</h2>
+      <p class="fl">사건을 해결한 뒤 감귤이 조건에 맞는 이야기 여행 코스를 짜 줘요. 단서를 찾던 장소를 사건 순서대로 따라가 볼 수 있어요.</p>
+      <div class="shots">
+        <figure><img src="images/promo/course-form.png" alt="여행 조건 입력 화면: 일정, 동행, 이동, 걷기 정도를 고르는 칩 버튼" loading="lazy"><figcaption><b>① 조건 고르기</b> · 일정·동행·이동·걷기를 칩으로 고르면 끝</figcaption></figure>
+        <figure class="fade"><img src="images/promo/course-result.png" alt="여행 코스 결과 화면: 사건 순서 길 안내와 장소 카드" loading="lazy"><figcaption><b>② 코스 받기</b> · 장소 카드, 걷기 난이도, 사건 단서까지 한눈에</figcaption></figure>
+      </div>
+      <ul>
+        <li>마음에 안 들면 <b>다시 받기</b>, 조건을 고치려면 <b>입력 바꾸기</b></li>
+        <li><b>결과 복사하기</b>로 친구에게 보낼 글을 한 번에 복사</li>
+        <li>걷기 부담이 큰 곳은 빼고, 비 오는 날 대안도 함께 알려 줘요</li>
+      </ul>
+      <a class="btn go" href="game.html?course=form">코스 받으러 가기 →</a><span class="gsub">로그인 없이 바로 열려요 · 사건을 풀지 않아도 미리 써 볼 수 있어요</span>
+    </section>  </section>
 
   <!-- 브리핑 -->
   <section id="brief" class="hidden">
