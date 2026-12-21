@@ -391,7 +391,7 @@ const CASES={
    slip:'의뢰인 <b>한지아</b> · 아버지 한도현 해설사가 사흘 전 사라짐.<br>전시 도록이 누군가에 의해 <b>바뀐 정황</b>. 현장 증거와 증언을 모아 <b>누가·왜·어디</b>를 밝힐 것.',
    places:'제주 네 곳',resNote:'한 해설사의 노트 · 되찾은 설문대할망 이야기',resRoute:'한 해설사가 걸었던 길을 따라',
    topic:'한 선생 일',plead:'한 선생을 꼭 찾아 주시오.',keyHint:'한 선생님의 행적이 담긴 말',seek:'한 선생님을 본 사람일지도 몰라요!',
-   route:['gwangot','mul','youngsil','sanbang'],courseTheme:'설문대할망 이야기 길',courseIntro:'도록이 바뀐 걸 알아챈 한 해설사의 발자취를 사건 순서대로 따라가는 코스야. 단서를 찾던 곳에 직접 서 보면 이야기가 훨씬 또렷해져!',GIST:C1_GIST,VIS:C1_VIS,EV:C1_EV,LOCS:C1_LOCS,WIT:C1_WIT,LINKS:C1_LINKS,ACCUSE:C1_ACCUSE,FACTS:C1_FACTS,INTRO:C1_INTRO,OUTRO:C1_OUTRO,EVIC:C1_EVIC,PH:C1_PH,objection:true,time:'약 10분',lvl:'★',ease:2},
+   route:['gwangot','mul','youngsil','sanbang'],courseTheme:'설문대할망 이야기 길',courseIntro:'도록이 바뀐 걸 알아챈 한 해설사의 발자취를 사건 순서대로 따라가는 코스야. 단서를 찾던 곳에 직접 서 보면 이야기가 훨씬 또렷해져!',GIST:C1_GIST,VIS:C1_VIS,EV:C1_EV,LOCS:C1_LOCS,WIT:C1_WIT,LINKS:C1_LINKS,ACCUSE:C1_ACCUSE,FACTS:C1_FACTS,INTRO:C1_INTRO,OUTRO:C1_OUTRO,EVIC:C1_EVIC,PH:C1_PH,objection:true,time:'약 7분',lvl:'★',ease:2},
  c2:{id:'c2',no:2,tag:'CASE 002',code:'탐라-002',title:'영등할망의 소라',blurb:'굿을 사흘 앞두고, 마을의 소라 제기가 사라졌다. (초안)',
    client:'고은비 (귀덕 마을 영등굿 재현 행사 진행자)',req:'도난 사건 · 영등굿 소라 제기 분실',
    slip:'의뢰인 <b>고은비</b> · 마을 영등굿을 사흘 앞두고 당집의 <b>소라 제기</b>가 사라짐.<br>자물쇠는 멀쩡함. 현장 증거와 증언을 모아 <b>누가·왜·어디</b>를 밝힐 것.',
@@ -404,7 +404,7 @@ CASES.c3={id:'c3',no:3,tag:'CASE 003',code:'탐라-003',title:'씨앗 상자의 
    slip:'의뢰인 <b>부다영</b> · 씨앗 나눔 행사를 열흘 앞두고 마을 <b>토종 씨앗</b>이 보관함에서 사라짐.<br>자물쇠는 멀쩡함. 현장 증거와 증언을 모아 <b>누가·왜·어디</b>를 밝힐 것.',
    places:'제주 네 곳',resNote:'세 신인 이야기 노트 · 되찾은 씨앗의 약속',resRoute:'세 신인의 이야기를 따라',
    topic:'씨앗 일',plead:'씨앗을 꼭 찾아 주시오.',keyHint:'사라진 씨앗의 행방이 담긴 말',seek:'씨앗을 본 사람일지도 몰라요!',
-   route:['samseong','samsa','yeonhon','honin'],courseTheme:'세 신인 씨앗 길',courseIntro:'탐라의 첫 사람이 솟은 숲에서 시작해, 활로 땅을 나눈 풀밭과 나무 상자가 닿은 바닷가를 지나, 혼례를 올린 연못까지 이어지는 코스야. 사건 속 이야기를 따라 걸어 봐!',GIST:C3_GIST,VIS:C3_VIS,EV:C3_EV,LOCS:C3_LOCS,WIT:C3_WIT,LINKS:C3_LINKS,ACCUSE:C3_ACCUSE,FACTS:C3_FACTS,INTRO:C3_INTRO,OUTRO:C3_OUTRO,EVIC:C3_EVIC,PH:C3_PH,SUS:C3_SUS,proof:['W2','W3','W4'],time:'약 12분',lvl:'★★★★'};
+   route:['samseong','samsa','yeonhon','honin'],courseTheme:'세 신인 씨앗 길',courseIntro:'탐라의 첫 사람이 솟은 숲에서 시작해, 활로 땅을 나눈 풀밭과 나무 상자가 닿은 바닷가를 지나, 혼례를 올린 연못까지 이어지는 코스야. 사건 속 이야기를 따라 걸어 봐!',GIST:C3_GIST,VIS:C3_VIS,EV:C3_EV,LOCS:C3_LOCS,WIT:C3_WIT,LINKS:C3_LINKS,ACCUSE:C3_ACCUSE,FACTS:C3_FACTS,INTRO:C3_INTRO,OUTRO:C3_OUTRO,EVIC:C3_EVIC,PH:C3_PH,SUS:C3_SUS,proof:['W2','W3','W4'],time:'약 12분',lvl:'★★★'};
 CASES.c4={id:'c4',no:4,tag:'CASE 004',title:'업데이트 준비 중',blurb:'새로운 사건이 곧 찾아옵니다.',soon:true};
 let CASE,EV,LOCS,WIT,LINKS,ACCUSE,FACTS,INTRO,OUTRO,EVIC,PH,SUS=null;
 let LOCNAME={},evLoc={},CLOC={};
@@ -1593,9 +1593,27 @@ function goMap(first){
     const w=WORLDS.map;showWorld('map',true);showUi(['mapUi']);updHud();refreshPins();
     const l=S.loc&&LOCS[S.loc];if(l){const y=hf(l.map[0],l.map[1]);w.tok.position.set(l.map[0]+.9,y+.6,l.map[1]+.9);w.tok.userData.y0=y+.6}
     setCam(w,[0,11,13.5],[0,.6,.2],true);preloadLocs();
+    firstAsk();
   };
   if(first===true&&CUR&&CUR.id==='map')go();else fadeTo(go);
 }
+/* 비로그인 첫 지도 진입: 첫 추리인지 묻고, 처음이면 짧게 방법을 안내한다 (접속 한 번에 한 번만) */
+let FA=false,FSTEP=0;
+const FGUIDE=[
+ ['🗺️','지도에서 반짝이는 장소를 눌러 이동해요. 도착하면 반짝이는 물건과 사람을 눌러 단서를 모아요.'],
+ ['🗣️','증언은 “수첩에 적는다”로 기록해요. 앞뒤가 안 맞는 말은 “☝️ 이의 있습니다!”로 짚어요. 헷갈리면 “되묻는다”!'],
+ ['🧩','단서를 모으면 사건 보드에서 카드 두 장을 이어 결론을 만들고, 마지막에 범인을 지목해요. 막히면 저(🍊)를 눌러요. 힌트는 등급에 영향을 줘요.']];
+function firstAsk(){
+  if(FA||AUTH.mode==='user'||S.ev.length||S.loc)return;
+  FA=true;FSTEP=-1;renderFirst();$('pFirst').classList.add('on')}
+function renderFirst(){
+  const b=$('firstBody');
+  if(FSTEP<0){b.innerHTML=`<p class="fq"><span class="fe">🍊</span><span>첫 추리이신가요?<br>제가 방법을 안내해드릴게요.</span></p><div class="fbtns"><button class="btn red" onclick="firstYes()">네, 처음이에요</button><button class="btn" onclick="firstNo()">아니요, 해 봤어요</button></div>`;return}
+  const[e,t]=FGUIDE[FSTEP],last=FSTEP===FGUIDE.length-1;
+  b.innerHTML=`<p class="fq"><span class="fe">${e}</span><span>${t}</span></p><div class="fdots">${FGUIDE.map((_,i)=>`<i class="${i===FSTEP?'on':''}"></i>`).join('')}</div><div class="fbtns"><button class="btn" onclick="firstNo()">건너뛰기</button><button class="btn red" onclick="${last?'firstNo()':'firstNext()'}">${last?'조사 시작!':'다음'}</button></div>`}
+function firstYes(){FSTEP=0;renderFirst()}
+function firstNext(){FSTEP++;renderFirst()}
+function firstNo(){closeP('pFirst')}
 let traveling=false;
 function travel(k){
   if(traveling)return;traveling=true;
