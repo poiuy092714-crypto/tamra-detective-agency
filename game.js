@@ -2215,7 +2215,7 @@ Object.assign(STOPS,{
 const STOP_IMG={hamdeok:'hamdeok-beach',gwangot:'gwangot',stone:'stone-culture-park',jeolmul:'jeolmul-forest',mul:'muljangori-oreum',youngsil:'youngsil',sanbang:'sanbang-gulsa',yongmeori:'yongmeori-coast',bokdeok:'bokdeok-gae',haenyeo:'haenyeo-museum',udo:'udo'};
 STOP_IMG.samseong='samseonghyeol';STOP_IMG.samsa='samsasuk';STOP_IMG.yeonhon='yeonhonpo';STOP_IMG.honin='honinji';
 STOP_IMG.museum='national-museum';STOP_IMG.natural='folk-natural-museum';
-Object.keys(STOP_IMG).forEach(k=>{if(STOPS[k])STOPS[k].img='images/'+STOP_IMG[k]+'.png'});
+Object.keys(STOP_IMG).forEach(k=>{if(STOPS[k])STOPS[k].img='images/'+STOP_IMG[k]+'.webp'});
 const SRC_NOTE='프로토타입 샘플 정보 · 공식 확인 전';
 let CP={start:'',days:'2',who:'friend',move:'car',walk:'mid',tags:['myth'],theme:'story',keep:false};
 /* 지금 조건의 걷기 한도 (1 쉬움 / 2 보통 / 3 힘듦) */

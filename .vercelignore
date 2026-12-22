@@ -10,3 +10,5 @@
 !/supa.js
 !/lib
 !/images
+# 원본 PNG(약 1MB씩)는 빼고 가벼운 webp 만 올린다
+images/*.png
