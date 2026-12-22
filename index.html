@@ -52,7 +52,7 @@ p{margin:0 0 12px}
 .hero .kicker{color:var(--red);font-weight:700;letter-spacing:.3em;font-size:13px}
 .hero p.lead{font-size:18px;max-width:640px}
 .cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:26px}
-.case{position:relative;background:#f3e8cf;border:1px solid var(--line);border-top:12px solid var(--sea);border-radius:4px 4px 6px 6px;padding:14px 16px 16px;min-height:170px;cursor:pointer;transition:transform .15s}
+.case{position:relative;background:#f3e8cf;border:1px solid var(--line);border-top:12px solid var(--sea);border-radius:4px 4px 6px 6px;padding:14px 16px 16px;min-height:170px;cursor:pointer;transition:transform .15s;display:block;color:inherit;text-decoration:none}
 .case:hover{transform:translateY(-3px)}
 .case .no{font-size:12px;color:var(--ink2);letter-spacing:.15em}
 .case h3{margin-top:6px}
@@ -146,7 +146,6 @@ footer.note{margin-top:30px;font-size:12.5px;color:var(--ink2);border-top:1px so
 <div class="wrap">
   <header class="top">
     <div class="brand" onclick="go('home')"><div class="seal">耽羅</div><div><b>탐라 수사국</b><small>제주 신화·설화·역사 추리 아카이브</small></div></div>
-    <div class="rank">조사관 계급 <strong id="rankName">수습</strong><br>해결 사건 <span id="solvedCnt">0</span> / 5</div>
   </header>
 
   <!-- 홈 -->
@@ -164,12 +163,12 @@ footer.note{margin-top:30px;font-size:12.5px;color:var(--ink2);border-top:1px so
       <p class="fl">사건을 해결한 뒤 감귤이 조건에 맞는 이야기 여행 코스를 짜 줘요. 단서를 찾던 장소를 사건 순서대로 따라가 볼 수 있어요.</p>
       <div class="shots">
         <figure><img src="images/promo/course-form.png" alt="여행 조건 입력 화면: 일정, 동행, 이동, 걷기 정도를 고르는 칩 버튼" loading="lazy"><figcaption><b>① 조건 고르기</b> · 일정·동행·이동·걷기를 칩으로 고르면 끝</figcaption></figure>
-        <figure class="fade"><img src="images/promo/course-result.png" alt="여행 코스 결과 화면: 사건 순서 길 안내와 장소 카드" loading="lazy"><figcaption><b>② 코스 받기</b> · 장소 카드, 걷기 난이도, 사건 단서까지 한눈에</figcaption></figure>
+        <figure class="fade"><img src="images/promo/course-result.png" alt="여행 코스 결과 화면: 사건 순서 길 안내와 장소 카드" loading="lazy"><figcaption><b>② 코스 받기</b> · 장소 카드와 걷기 난이도를 한눈에 (사건을 풀면 단서 연결도)</figcaption></figure>
       </div>
       <ul>
         <li>마음에 안 들면 <b>다시 받기</b>, 조건을 고치려면 <b>입력 바꾸기</b></li>
         <li><b>결과 복사하기</b>로 친구에게 보낼 글을 한 번에 복사</li>
-        <li>걷기 부담이 큰 곳은 빼고, 비 오는 날 대안도 함께 알려 줘요</li>
+        <li>걷기 부담이 큰 곳은 미리 알려 주고(원하면 포함), 비 오는 날 대안도 함께 알려 줘요</li>
       </ul>
       <a class="btn go" href="game.html?course=form">코스 받으러 가기 →</a><span class="gsub">로그인 없이 바로 열려요 · 사건을 풀지 않아도 미리 써 볼 수 있어요</span>
     </section>  </section>
@@ -280,12 +279,12 @@ footer.note{margin-top:30px;font-size:12.5px;color:var(--ink2);border-top:1px so
 
 <script>
 /* ========== 데이터 ========== */
+/* 게임(game.js의 CASES)과 같은 사건 목록. 사건을 바꾸면 여기도 함께 고친다 */
 const CASES=[
-  {no:'제1호',title:'물장오리의 마지막 흔적',type:'신화·설화',open:true},
-  {no:'제2호',title:'탐라국의 세 신인',type:'건국 신화',open:false},
-  {no:'제3호',title:'바다로 나간 해녀들',type:'전통·생활',open:false},
-  {no:'제4호',title:'잃어버린 마을의 기록',type:'역사',open:false},
-  {no:'제5호',title:'신들의 회의록',type:'당신화·무속',open:false}
+  {no:'제1호',title:'사라진 해설사',type:'전시 도록이 바뀌고, 해설사가 사라졌다.',open:true},
+  {no:'제2호',title:'영등할망의 소라',type:'굿을 사흘 앞두고, 마을의 소라 제기가 사라졌다.',open:true},
+  {no:'제3호',title:'씨앗 상자의 약속',type:'씨앗 나눔 행사를 앞두고, 마을의 토종 씨앗이 모두 사라졌다.',open:true},
+  {no:'제4호',title:'업데이트 준비 중',type:'새로운 사건이 곧 찾아옵니다.',open:false}
 ];
 
 const CLUES={
@@ -347,11 +346,9 @@ function go(id){
 }
 function renderHome(){
   const el=document.getElementById('caseList');
-  el.innerHTML=CASES.map((c,i)=>`<div class="case ${c.open?'':'locked'} ${(i===0&&state.solved>0)?'done':''}" ${c.open?`onclick="go('brief')"`:''}>
+  el.innerHTML=CASES.map(c=>{const tag=c.open?'a':'div';return `<${tag} class="case ${c.open?'':'locked'}" ${c.open?'href="game.html"':''}>
     <div class="no">사건 ${c.no}</div><h3>${c.title}</h3><div class="muted">${c.type}</div>
-    <div class="tag">${c.open?(state.solved>0?'해결 완료':'수사 가능'):'준비 중'}</div></div>`).join('');
-  document.getElementById('solvedCnt').textContent=state.solved>0?1:0;
-  document.getElementById('rankName').textContent=state.solved>0?'조사관':'수습';
+    <div class="tag">${c.open?'수사하러 가기 →':'준비 중'}</div></${tag}>`}).join('');
 }
 
 /* ========== 수사 ========== */

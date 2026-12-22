@@ -636,6 +636,7 @@ function resize(){
     const b=x.fovBase||55,f=a<16/9?Math.min(100,2*Math.atan(Math.tan(b*Math.PI/360)*(16/9)/a)*180/Math.PI):b;
     x.cam.aspect=a;x.cam.fov=f;x.cam.updateProjectionMatrix();
   });
+  if(WORLDS.map&&WORLDS.map.pins)refreshPins(); // 화면 비율에 맞춰 지도 이름표 크기를 다시 맞춘다
 }
 window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,200));
 
@@ -767,18 +768,21 @@ function gradTex(top,bot){
   return new THREE.CanvasTexture(c);
 }
 function labelSprite(text,scale){
+  const opt={fs:40,fit:false}; // fs: 글자 크기 · fit: 배경을 글자 너비에 맞춤
   const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
   const tex=new THREE.CanvasTexture(c);
   const draw=(t,border,bg)=>{
     g.clearRect(0,0,512,96);
-    g.fillStyle=bg||'rgba(15,10,6,.78)';g.beginPath();g.roundRect?g.roundRect(4,8,504,80,30):g.rect(4,8,504,80);g.fill();
+    g.font='500 '+opt.fs+'px "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif';
+    const bw=opt.fit?Math.min(504,g.measureText(t).width+44):504,bx=256-bw/2;
+    g.fillStyle=bg||'rgba(15,10,6,.78)';g.beginPath();g.roundRect?g.roundRect(bx,8,bw,80,30):g.rect(bx,8,bw,80);g.fill();
     g.strokeStyle=border||'#d9a94a';g.lineWidth=4;g.stroke();
-    g.fillStyle='#f6ecd2';g.font='500 40px "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,50);
+    g.fillStyle='#f6ecd2';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,50,bw-24);
     tex.needsUpdate=true;
   };
   draw(text);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
-  s.scale.set(scale||3,(scale||3)*96/512,1);s.renderOrder=10;s.userData.set=draw;return s;
+  s.scale.set(scale||3,(scale||3)*96/512,1);s.renderOrder=10;s.userData.set=draw;s.userData.opt=opt;return s;
 }
 function lights(w,o){
   w.scene.add(new THREE.HemisphereLight(o.sky,o.ground,o.hemi));
@@ -1119,8 +1123,10 @@ function farSea(w){
   land.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=false}});s.add(land);
   const lab=(t,x,y,z,sc)=>{const l=labelSprite(t,sc||2.4);l.position.set(x,y,z);s.add(l);return l};
   lab('한반도 (북쪽)',-8,5.5,-58,16);
+  w.signs=w.signs||[];
   // 동서남북 (바다 위 표지)
-  lab('북 ▲',0,1,-11.8,3.2);lab('남 ▼',0,1,12.4,3.2);lab('동 ▶',22,1,0,3.2);lab('◀ 서',-22,1,0,3.2);
+  lab('남 ▼',0,1,12.4,3.2); // 카메라에 가까워 이미 크게 보인다
+  w.signs.push(lab('북 ▲',0,1,-11.8,3.2),lab('동 ▶',22,1,0,3.2),lab('◀ 서',-22,1,0,3.2));
 }
 function buildMap(){
   const w=mkWorld('map',gradTex('#6fb2d8','#d4ecf2'),[0xd4ecf2,28,110]);
@@ -1139,7 +1145,7 @@ function buildMap(){
   // 오름 소품: 작은 봉우리와 나무
   const tr=rng(14);for(let i=0;i<70;i++){const x=(tr()-.5)*28,z=(tr()-.5)*14,h=hf(x,z);if(h>.35&&h<2.4){const t=tree(x,z,.28+tr()*.12);t.position.y=h-.03;s.add(t)}}
   // 한라산 이름표
-  const hl=labelSprite('한라산',2.4);hl.position.set(0,3.6,0);s.add(hl);
+  const hl=labelSprite('한라산',2.4);hl.position.set(0,3.6,0);s.add(hl);(w.signs=w.signs||[]).push(hl);
   // 구름·배
   const cl1=cloud(-10,7,-4,1.2),cl2=cloud(9,8,2,1.5);s.add(cl1,cl2);
   w.upd.push((t)=>{cl1.position.x=((t*.5+20)%44)-22;cl2.position.x=((t*.35+32)%44)-22});
@@ -1192,13 +1198,19 @@ function pinState(k){
 }
 function refreshPins(){
   const w=WORLDS.map;
-  Object.entries(w.pins).forEach(([k,g])=>{
-    const st=pinState(k),[f,t]=locEv(k),u=g.userData;
+  /* 세로 화면은 시야가 넓어져 글씨가 작아지므로 이름표를 키우고, 겹치지 않게 높이를 번갈아 둔다 */
+  const a=root.clientWidth/root.clientHeight,narrow=a<.75,zoom=narrow?1.7:a<1.2?1.3:1;
+  (w.signs||[]).forEach(l=>{const b=l.userData.base||(l.userData.base=l.scale.clone());l.scale.set(b.x*zoom,b.y*zoom,1)});
+  Object.entries(w.pins).sort((p,q)=>LOCS[p[0]].map[0]-LOCS[q[0]].map[0]).forEach(([k,g],i)=>{
+    const st=pinState(k),[f,t]=locEv(k),u=g.userData,x=LOCS[k].map[0];
+    u.lab.scale.set(4.2*zoom,4.2*zoom*96/512,1);u.lab.position.y=narrow&&i%2?4.3:2.2;
+    u.lab.position.x=narrow?Math.max(-4.1,Math.min(5,x))-x:0; // 화면 밖으로 잘리는 이름표는 안쪽으로 당긴다
+    u.lab.userData.opt.fs=narrow?54:40;u.lab.userData.opt.fit=narrow;
     const col={new:[0xe0a53a,0x553300],ask:[0x4a9ad8,0x103a66],done:[0x6fd08a,0x1a5a30]}[st];
     u.flag.material.color.set(col[0]);u.flag.material.emissive.set(col[1]);
     u.beam.visible=u.gem.visible=u.sp.visible=(st==='new'||st==='ask');
     const bc=st==='ask'?0x7ac0ff:0xffd56a;u.beam.material.color.set(bc);u.gem.material.color.set(bc);u.gem.material.emissive.set(st==='ask'?0x2a6ac0:0xffb52a);u.sp.material.color.set(st==='ask'?0xc8e6ff:0xfff2b0);
-    const tag={new:`✦ ${LOCS[k].name} · 자료 ${f}/${t}`,ask:`${LOCS[k].name} · 심문할 차례`,done:`${LOCS[k].name} ✓`}[st];
+    const tag={new:`✦ ${LOCS[k].name}${narrow?' ':' · 자료 '}${f}/${t}`,ask:`${LOCS[k].name} · ${narrow?'심문':'심문할 차례'}`,done:`${LOCS[k].name} ✓`}[st];
     u.lab.userData.set(tag,{new:'#ffd56a',ask:'#7ac0ff',done:'#6fd08a'}[st],'rgba(15,10,6,.85)');
   });
 }
@@ -2172,7 +2184,7 @@ const STOPS={
  hamdeok:{n:'함덕 해변',r:'N',o:1,easy:1,tags:['sea','photo','walk'],e:'🏖️',g:'#4fb3c4,#1f6f86',say:'에메랄드빛 바다가 예뻐서 일단 가면 기분 좋아지는 곳! 관곶 가기 전후에 잠깐 쉬어 가기 딱이야.',tip:'해 질 녘에 가면 사진이 제일 잘 나와'},
  gwangot:{n:'조천 관곶',r:'N',o:2,easy:1,core:1,tags:['sea','myth','photo'],e:'🌊',g:'#3d6a73,#1d3a40',say:'우리 사건의 첫 현장! 설문대할망이 속옷 한 통이 모자라 다리를 못 놓았다는 바로 그 바닷가야.',tip:'바다 쪽 바위를 보며 이야기를 떠올려 봐'},
  stone:{n:'제주돌문화공원',r:'N',o:3,easy:1,core:1,tags:['myth','walk','nature'],e:'🗿',g:'#8a8f94,#4a4f54',say:'설문대할망 이야기가 통째로 전시돼 있어! 지금까지 모은 단서를 여기서 한 번에 정리할 수 있어.',tip:'걷는 곳이 넓으니 편한 신발은 필수'},
- jeolmul:{n:'절물자연휴양림',r:'N',o:4,easy:1,tags:['nature','walk'],e:'🌲',g:'#5f8f4f,#2b5230',say:'쭉쭉 뻗은 숲길을 천천히 걷는 코스야. 물장오리 가기 전에 숲 분위기에 먼저 젖어 보자.',tip:'여름에도 시원해서 아이랑 가기 좋아'},
+ jeolmul:{n:'절물자연휴양림',r:'N',o:4,easy:1,tags:['nature','walk'],e:'🌲',g:'#5f8f4f,#2b5230',say:'쭉쭉 뻗은 숲길을 천천히 걷는 코스야. 숲 향을 맡으며 한 템포 쉬어 가자.',tip:'여름에도 시원해서 쉬어 가기 좋아'},
  mul:{n:'물장오리오름',r:'N',o:5,easy:0,core:1,tags:['myth','nature'],e:'💧',g:'#4f6b49,#26391f',say:'밑이 없다는 신비한 못 이야기가 전해지는 오름이야. 할망의 마지막 이야기가 여기서 끝나.',warn:'탐방 가능 구간과 통제 여부를 방문 전 공식 안내에서 꼭 확인하세요.',tip:'오르기 전에 날씨부터 확인!'},
  youngsil:{n:'한라산 영실',r:'S',o:1,easy:0,core:1,tags:['myth','nature','photo'],e:'⛰️',g:'#6b6a79,#33323f',say:'오백 명의 아들이 바위가 됐다는 오백장군 기암이 쭉 늘어선 곳! 풍경이 진짜 압도적이야.',warn:'입산 시간·통제 정보를 확인하고, 산행 준비를 갖춰 가세요.',tip:'아침 일찍 출발하면 여유로워'},
  sanbang:{n:'산방산 · 산방굴사',r:'S',o:2,easy:1,core:1,tags:['myth','photo','nature'],e:'🏔️',g:'#9a6a3e,#53361a',say:'한라산 봉우리가 뽑혀 날아와서 산방산이 됐다는 이야기! 눈앞에서 보면 정말 그럴듯해.',tip:'굴사 안에서 바라보는 바다 뷰가 숨은 포인트'},
@@ -2193,7 +2205,7 @@ const STOPX={
 Object.keys(STOPX).forEach(k=>Object.assign(STOPS[k],STOPX[k]));
 Object.assign(STOPS,{
  museum:{n:'국립제주박물관',r:'N',o:2.5,easy:1,tags:['myth','walk'],e:'🏛️',g:'#8a7a5a,#4a3f2a',wk:1,min:70,rain:'in',walkTxt:'실내 관람, 평지',say:'제주의 역사와 생활, 신앙 이야기를 실내에서 천천히 볼 수 있어. 비 오는 날 첫 번째 후보야!',tip:'비 오는 날이나 더운 낮에 쉬어 가기 좋아',alt:1},
- natural:{n:'제주민속자연사박물관',r:'N',o:2.6,easy:1,tags:['myth','nature'],e:'🐚',g:'#6a8a8a,#2f4a4a',wk:1,min:60,rain:'in',walkTxt:'실내 관람, 평지',say:'제주 사람들의 옛 살림과 자연 이야기가 한곳에 모여 있어. 설화 속 장면을 상상하기 좋아.',tip:'아이랑 가도 부담 없는 전시',alt:1}
+ natural:{n:'제주민속자연사박물관',r:'N',o:2.6,easy:1,tags:['myth','nature'],e:'🐚',g:'#6a8a8a,#2f4a4a',wk:1,min:60,rain:'in',walkTxt:'실내 관람, 평지',say:'제주 사람들의 옛 살림과 자연 이야기가 한곳에 모여 있어. 설화 속 장면을 상상하기 좋아.',tip:'부담 없이 천천히 둘러보기 좋은 전시',alt:1}
 });
 Object.assign(STOPS,{
  bokdeok:{n:'귀덕 복덕개 포구',r:'N',o:1.2,easy:1,tags:['sea','myth','photo'],e:'⚓',g:'#4a7f8f,#1f4a5a',wk:1,min:40,rain:'out',walkTxt:'포구 주변 평지, 짧게 걸어요',say:'영등할망이 들어온다고 전하는 포구야. 우리 두 번째 사건이 시작된 바닷가지!',tip:'바람이 센 날엔 방풍 외투가 필요해'},
@@ -2212,7 +2224,16 @@ STOP_IMG.samseong='samseonghyeol';STOP_IMG.samsa='samsasuk';STOP_IMG.yeonhon='ye
 STOP_IMG.museum='national-museum';STOP_IMG.natural='folk-natural-museum';
 Object.keys(STOP_IMG).forEach(k=>{if(STOPS[k])STOPS[k].img='images/'+STOP_IMG[k]+'.png'});
 const SRC_NOTE='프로토타입 샘플 정보 · 공식 확인 전';
-let CP={start:'',days:'2',who:'friend',move:'car',walk:'mid',tags:['myth'],theme:'story'};
+let CP={start:'',days:'2',who:'friend',move:'car',walk:'mid',tags:['myth'],theme:'story',keep:false};
+/* 지금 조건의 걷기 한도 (1 쉬움 / 2 보통 / 3 힘듦) */
+const courseMaxWk=()=>CP.who==='slow'||CP.walk==='low'?1:(CP.who==='kid'||CP.who==='parent'||CP.walk==='mid')?2:3;
+/* 걷기 부담 때문에 빠지는 사건 장소 */
+const hardStops=()=>CP.theme==='story'?(CASE.route||[]).filter(id=>STOPS[id].wk>courseMaxWk()):[];
+/* 이동이 불편한 가족과 갈 때는 빠진다고 알리기만 하고, 다시 넣는 선택은 주지 않는다 */
+const canKeep=()=>CP.who!=='slow';
+/* 지금 사건을 풀었는지 (이번에 풀었거나, 계정 기록에 있거나) */
+const caseSolved=()=>(S.caseId===CASE.id&&S.solved)||!!profile.cases[CASE.id];
+function keepHard(){CP.keep=true;makeCourse()}
 const COPT={
  days:[['1','☀️ 당일'],['2','🌙 1박 2일'],['3','🌙🌙 2박 3일']],
  who:[['solo','🚶 혼자'],['friend','👫 친구·연인'],['kid','🧒 아이와 함께'],['parent','👪 부모님과'],['slow','🐢 이동이 불편한 가족과']],
@@ -2239,6 +2260,7 @@ function viewSavedCourse(id){
   ['days','who','move','walk','theme'].forEach(k=>{if(m.cp&&ok(k,m.cp[k]))CP[k]=m.cp[k]});
   CP.start=(m.cp&&/^\d{4}-\d{2}-\d{2}$/.test(m.cp.start))?m.cp.start:'';
   CP.tags=(m.cp&&Array.isArray(m.cp.tags)?m.cp.tags.filter(t=>ok('tags',t)):[]);if(!CP.tags.length)CP.tags=['myth'];
+  CP.keep=!!(m.cp&&m.cp.keep);
   openCourse();makeCourse();
 }
 function courseView(v){
@@ -2250,21 +2272,23 @@ function courseBack(){if(COURSE_BUSY){clearTimeout(COURSE_BUSY);COURSE_BUSY=null
 function openCourse(){if(COURSE_BUSY){clearTimeout(COURSE_BUSY);COURSE_BUSY=null}renderCourseForm();$('courseOut').innerHTML='';courseView('form');$('pCourse').classList.add('on')}
 function renderCourseForm(){
   const row=(k,t,multi)=>`<div class="crow"><b>${t}</b><div class="chips">${COPT[k].map(([v,l])=>{const on=multi?CP.tags.includes(v):CP[k]===v;return `<button class="chip ${on?'on':''}" onclick="setC('${k}','${v}')">${l}</button>`}).join('')}</div></div>`;
-  $('courseForm').innerHTML=`<div class="say"><span class="gav"></span><p>사건 해결 고생했어! 🍊 여행 조건을 골라 주면 맞춤 코스를 짜 줄게!</p></div>
+  const hard=hardStops();
+  const hardBox=hard.length?`<div class="warn2">🥾 지금 조건이면 걷기 부담 때문에 사건 장소 ${CASE.route.length}곳 중 ${hard.length}곳(${hard.map(id=>STOPS[id].n).join('·')})이 ${CP.keep?'원래 빠지지만, 포함해서 짤게요':'빠져요'}.${canKeep()?`<div class="chips"><button class="chip ${CP.keep?'on':''}" aria-pressed="${!!CP.keep}" onclick="setC('keep',${!CP.keep})">${CP.keep?'✅ 포함하기로 했어요 (다시 빼기)':'그래도 포함하기'}</button></div>`:''}</div>`:'';
+  $('courseForm').innerHTML=`<div class="say"><span class="gav"></span><p>${caseSolved()?'사건 해결 고생했어!':'안녕!'} 🍊 여행 조건을 골라 주면 맞춤 코스를 짜 줄게!</p></div>
   <div class="crow"><b>테마</b><div class="chips">${COPT.theme.map(([v,l])=>`<button class="chip ${CP.theme===v?'on':''}" onclick="setC('theme','${v}')">${l}</button>`).join('')}</div></div>
-  <div class="cthm">${CP.theme==='story'?`🕵️ 「${CASE.title}」의 단서를 찾던 곳을 사건 순서대로 돌아요 · <b>${CASE.courseTheme}</b>`:'사건과 상관없이 고른 취향에 맞춰 짜요.'}</div>
+  <div class="cthm">${CP.theme==='story'?`🕵️ 「${CASE.title}」${caseSolved()?'의 단서를 찾던 곳':'에 나오는 곳'}을 사건 순서대로 돌아요 · <b>${CASE.courseTheme}</b>`:'사건과 상관없이 고른 취향에 맞춰 짜요.'}</div>
   <div class="crow"><b>출발일</b><div class="chips"><input type="date" id="cStart" class="dateIn" value="${CP.start}" onchange="CP.start=this.value"><small class="muted">안 정해도 돼</small></div></div>
-  ${row('days','일정')}${row('who','동행')}${row('move','이동')}${row('walk','걷기')}${CP.theme==='free'?row('tags','취향',true):''}`;
+  ${row('days','일정')}${row('who','동행')}${row('move','이동')}${row('walk','걷기')}${hardBox}${CP.theme==='free'?row('tags','취향',true):''}`;
   document.querySelectorAll('#courseForm .gav').forEach(e=>e.innerHTML=GAV);
 }
 function setC(k,v){
   if(k==='tags'){const i=CP.tags.indexOf(v);if(i>=0){if(CP.tags.length>1)CP.tags.splice(i,1)}else CP.tags.push(v)}
-  else{CP[k]=v;if(k==='who'&&v==='slow')CP.walk='low'}
+  else{CP[k]=v;if(k==='who'&&v==='slow')CP.walk='low';if(k==='who'||k==='walk')CP.keep=false} // 동행·걷기가 바뀌면 다시 확인받는다
   if(k==='theme'&&CP.tags.length===0)CP.tags=['myth'];
   renderCourseForm();
 }
 function clueOf(id){
-  const L=LOCS[id];if(!L)return null;
+  const L=LOCS[id];if(!L||!caseSolved())return null; // 풀기 전에는 단서를 보여 주지 않는다
   const es=L.hot.map(h=>h.e).filter(Boolean);
   return es.length?es.map(e=>EV[e].t):null;
 }
@@ -2318,12 +2342,12 @@ function skipBox(ids,maxWk){
   return `<div class="skipbox"><b>이번엔 직접 가지 않는 곳 · 이야기는 그대로 이어져요</b>${ids.map(id=>{const s=STOPS[id],cl=clueOf(id);return `<div class="sk"><span>${s.e} <b>${s.n}</b> <small>${s.wk>maxWk?'걷는 부담이 커서':'일정·이동 때문에'} 뺐어요</small></span>${cl?`<em>🧩 사건 단서: ${cl.join(' · ')}</em>`:''}<span>👉 ${how[id]||'전시관·안내판으로 이야기를 만나요'}</span></div>`}).join('')}<small class="muted">조건을 바꾸면 다시 코스에 들어올 수 있어요. 걷는 정도는 방문 전 공식 안내로 확인해 주세요.</small></div>`}
 function buildCourse(){
   const n=+CP.days,slow=CP.who==='slow',story=CP.theme==='story',ROUTE=CASE.route||[];
-  const maxWk=slow||CP.walk==='low'?1:(CP.who==='kid'||CP.who==='parent'||CP.walk==='mid')?2:3;
+  const maxWk=courseMaxWk(),forced=new Set(CP.keep&&canKeep()?hardStops():[]);
   const maxMin={low:240,mid:360,high:480}[slow?'low':CP.walk];
   const maxN=slow||CP.move==='bus'?2:CP.move==='taxi'?3:4;
   const other=new Set(story?Object.values(CASES).filter(c=>c!==CASE&&c.route).flatMap(c=>c.route).filter(id=>!ROUTE.includes(id)):[]); // 사건 따라가기에서는 다른 사건 전용 장소를 섞지 않는다
   const all=Object.entries(STOPS).filter(([id,s])=>!s.alt&&!other.has(id)).map(([id,s])=>({id,...s,sc:s.tags.filter(t=>CP.tags.includes(t)).length+(s.core?1.2:0)+(COURSE_TRY?Math.random()*.9:0)+(story&&CASE.route.includes(id)?5-CASE.route.indexOf(id)*.1:0)}));
-  const pool=all.filter(s=>s.wk<=maxWk),skipped=all.filter(s=>s.wk>maxWk);
+  const pool=all.filter(s=>s.wk<=maxWk||forced.has(s.id)),skipped=all.filter(s=>s.wk>maxWk&&!forced.has(s.id));
   const used=new Set();
   const pick=(region,cap)=>{
     const c=pool.filter(s=>!used.has(s.id)&&(region==='*'||s.r===region)).sort((a,b)=>b.sc-a.sc);
@@ -2343,16 +2367,28 @@ function buildCourse(){
   for(let i=0;i<n;i++)if(!plan[i].length){
     const rem=['N','S'].map(r=>[r,pool.filter(s=>!used.has(s.id)&&s.r===r).length]).sort((a,b)=>b[1]-a[1])[0];
     if(rem[1])plan[i]=pick(rem[0],Math.min(maxN,3))}
+  /* 3일차에 남은 장소가 적으면 실내 전시관으로 채운다 (걷기 한도·하루 시간 안에서) */
+  if(n===3){
+    let t=plan[2].reduce((a,s)=>a+s.min,0)+Math.max(0,plan[2].length-1)*30;
+    for(const [id,s] of Object.entries(STOPS)){
+      if(plan[2].length>=Math.min(maxN,3))break;
+      const add=s.min+(plan[2].length?30:0);
+      if(!s.alt||used.has(id)||s.wk>maxWk||t+add>maxMin)continue;
+      t+=add;used.add(id);plan[2].push({id,...s});
+    }
+  }
   const dayNames=['DAY 1','DAY 2','DAY 3'];
   const desc={N:'제주시 · 북동쪽 이야기 길 🧭','S':'서귀포 · 남서쪽 이야기 길 🧭','*':'여유롭게 즐기는 날 ☕'};
   const whoTxt={solo:'혼자서도 충분히 재밌을 거야!',friend:'친구랑 가면 사진 찍을 곳이 가득해!',kid:'아이랑 걷기 편한 곳 위주로 골랐어!',parent:'부모님 모시고 무리 없는 곳 위주로 골랐어!',slow:'천천히, 힘들지 않게 다닐 수 있는 곳만 골랐어!'}[CP.who];
   const label=k=>COPT[k].find(x=>x[0]===CP[k])[1];
-  let h=`<div class="say"><span class="gav"></span><p>짜잔! 🎉 ${whoTxt} 사건에서 만난 이야기 순서대로 돌아보면 더 재밌어.</p></div>
+  let h=`<div class="say"><span class="gav"></span><p>짜잔! 🎉 ${whoTxt} ${caseSolved()?'사건에서 만난 이야기':'이야기'} 순서대로 돌아보면 더 재밌어.</p></div>
   <div class="cond">${CP.start?`<span>📅 ${CP.start}</span>`:''}<span>${label('days')}</span><span>${label('who')}</span><span>${label('move')}</span><span>${label('walk')}</span></div>`;
   if(story){
     const inPlan=new Set(plan.flat().map(s=>s.id));
     const strip=ROUTE.map((id,i)=>{const s=STOPS[id],ok=inPlan.has(id);return `<span class="rt ${ok?'ok':'no'}">${i+1}. ${s.e} ${s.n}${ok?'':' <small>(이번엔 제외)</small>'}</span>`}).join('<span class="arr">➜</span>');
-    h+=`<div class="stbox"><b>🕵️ ${CASE.courseTheme} · 「${CASE.title}」 따라가기</b><p>${CASE.courseIntro}</p><div class="route">${strip}</div>${skipBox(ROUTE.filter(id=>!inPlan.has(id)),maxWk)}</div>`;
+    h+=`<div class="stbox"><b>🕵️ ${CASE.courseTheme} · 「${CASE.title}」 따라가기</b><p>${CASE.courseIntro}</p><div class="route">${strip}</div>${skipBox(ROUTE.filter(id=>!inPlan.has(id)),maxWk)}${canKeep()&&!CP.keep&&hardStops().some(id=>!inPlan.has(id))?'<button class="btn dark" onclick="keepHard()">🥾 그래도 포함해서 다시 짜기</button>':''}</div>`;
+    const tough=plan.flat().filter(s=>forced.has(s.id));
+    if(tough.length)h+=`<div class="warn2">🥾 ${tough.map(s=>s.n).join('·')}은(는) 고른 조건보다 걷기가 힘든 곳이야. 탐방 통제와 소요 시간을 공식 안내로 꼭 확인해 줘.</div>`;
   }
   const sn=seasonNote(CP.start);if(sn)h+=`<div class="warn2">🌦️ ${sn}</div>`;
   if(CP.move==='bus')h+=`<div class="warn2">🚌 버스는 노선과 배차 간격에 따라 이동이 오래 걸릴 수 있어서 하루 장소를 줄였어. 가기 전에 노선과 시간표를 꼭 확인해 줘.</div>`;
@@ -2362,14 +2398,15 @@ function buildCourse(){
     const reg=i===2&&n===3?'*':d[0].r;
     const vis=d.reduce((a,s)=>a+s.min,0),tm=vis+(d.length-1)*30,hh=Math.floor(tm/60),mm=tm%60;
     const outdoor=d.filter(s=>s.rain==='out');
-    const alt=altPool.slice(0,2);
+    const alt=altPool.filter(a=>!d.some(s=>s.id===a.id)).slice(0,2);
+    const altName=a=>{const j=plan.findIndex(p=>p.some(s=>s.id===a.id));return `${a.e} ${a.n}${j>=0?` (DAY ${j+1} 일정과 바꿔도 돼)`:''}`};
     h+=`<div class="day2"><div class="dhead"><span class="dbadge">${n===1?'DAY':dayNames[i]}</span><b>${story?CASE.courseTheme+' · ':''}${desc[reg]}</b><small class="muted">머무는 시간 약 ${hh?hh+'시간 ':''}${mm?mm+'분':''} (이동 시간 별도)</small></div>
     <div class="route">${d.map((s,j)=>`${j?'<span class="arr">➜</span>':''}<span class="rs">${s.e} ${s.n}</span>`).join('')}</div>
     <div class="cards">${d.map((s,j)=>{const cl=clueOf(s.id),wb=WKB[s.wk],si=story?ROUTE.indexOf(s.id):-1;
       return `<div class="scard"><div class="simg${s.img?'':' noimg'}" style="background:linear-gradient(150deg,${s.g.split(',')[0]},${s.g.split(',')[1]})"><span class="big-e">${s.e}</span>${s.img?`<img src="${s.img}" alt="${esc(s.n)}" loading="lazy" onerror="this.parentNode.classList.add('noimg')">`:''}<span class="num">${j+1}</span><i class="ai">AI로 만든 이미지</i><i class="df">기본 그림</i></div><div class="sbody"><b>${s.n}</b>
       <div class="badges">${si>=0?`<span class="stp">🕵️ 사건 ${si+1}/${ROUTE.length}단계</span>`:''}<span class="wkb" style="background:${wb[1]}">걷기 ${wb[0]}</span><span class="tmb">약 ${s.min}분</span>${s.rain==='in'?'<span class="rnb">☔ 실내</span>':s.rain==='part'?'<span class="rnb">☔ 일부 실내</span>':''}</div>
       <p>${s.say}</p><div class="walkt">👟 ${s.walkTxt}</div>${cl?`<div class="cluet">🧩 사건 단서와 연결: ${cl.join(' · ')}</div>`:''}<div class="tip">💡 ${s.tip}</div>${s.warn?`<div class="warn2">⚠️ ${s.warn}</div>`:''}</div></div>`}).join('')}</div>
-    ${outdoor.length&&alt.length?`<div class="rainbox">☔ <b>비 오는 날 대안</b> — ${outdoor.map(s=>s.n).join('·')} 대신 ${alt.map(s=>`${s.e} ${s.n}`).join(' 또는 ')}. 이동 거리는 지도 앱으로 확인해 줘.</div>`:''}</div>`;
+    ${outdoor.length&&alt.length?`<div class="rainbox">☔ <b>비 오는 날 대안</b> — ${outdoor.map(s=>s.n).join('·')} 대신 ${alt.map(altName).join(' 또는 ')}. 이동 거리는 지도 앱으로 확인해 줘.</div>`:''}</div>`;
   });
   if(plan.some(d=>d.some(s=>s.x)))h+=`<div class="warn2">🧭 사건 장소만으로는 걷기 편한 곳이 모자라서, 이 날은 다른 사건 길의 쉬운 장소로 채웠어. 이야기가 조금 달라도 제주의 옛 이야기를 만나는 길이야!</div>`;
   const got=plan.filter(d=>d.length).length;
