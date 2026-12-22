@@ -11,15 +11,8 @@ function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 
 /* ===== 계정·저장 서비스 =====
    로그인 없이 쓰기(guest): 어디에도 기록을 남기지 않는다.
-   로그인하고 쓰기(user): 서버(server.py)의 JSON 파일에 저장한다. 브라우저에는 아무것도 저장하지 않는다. */
+   로그인하고 쓰기(user): Supabase DB에 저장한다. 연결은 supa.js 의 api() 가 맡는다. 브라우저에는 로그인 상태만 남는다. */
 const AUTH={mode:null,user:null,server:false}; // mode: 'guest' | 'user'
-async function api(method,path,body){
-  try{
-    const r=await fetch(path,{method,credentials:'same-origin',headers:body!==undefined?{'Content-Type':'application/json'}:{},body:body!==undefined?JSON.stringify(body):undefined});
-    const j=await r.json().catch(()=>({}));
-    return Object.assign({ok:r.ok,status:r.status},j);
-  }catch(e){return {ok:false,status:0,error:'network',message:'서버에 연결할 수 없어요.'}}
-}
 const SaveService={
   _t:null,
   async load(){if(AUTH.mode!=='user')return null;const r=await api('GET','/api/run');return r.ok&&r.run?{run:r.run}:null},
@@ -2025,7 +2018,7 @@ function showResult(grade,xp){
   $('rTitle').textContent={S:'완벽한 추리',A:'날카로운 추리',B:'사건 해결'}[grade];
   $('rFacts').innerHTML=FACTS.map(f=>`<li>${f}</li>`).join('');
   $('rMeta').textContent=`등급 ${grade} · 헛짚기 ${S.mistakes}회 · 힌트 ${S.hints}회 · 획득 경험치 ${xp}`+(()=>{const pt=S.mistakes+S.hints;return grade==='S'?' · 최고 등급이에요!':grade==='A'?` · 헛짚기와 힌트를 합쳐 2회 이하면 S예요. (이번 ${pt}회)`:` · 합쳐 5회 이하면 A, 2회 이하면 S예요. (이번 ${pt}회)`})();
-  if(AUTH.mode==='user'){$('rSave').textContent='기록을 저장하는 중…';saveCaseRecord(grade,xp).then(ok=>$('rSave').textContent=ok?'📒 내 기록에 저장했어요. (메인 화면 → 내 기록)':'기록 저장에 실패했어요. 로그인 상태와 서버를 확인해 주세요.')}
+  if(AUTH.mode==='user'){$('rSave').textContent='기록을 저장하는 중…';saveCaseRecord(grade,xp).then(ok=>$('rSave').textContent=ok?'📒 내 기록에 저장했어요. (메인 화면 → 내 기록)':'기록 저장에 실패했어요. 로그인 상태와 인터넷 연결을 확인해 주세요.')}
   else $('rSave').innerHTML='로그인 없이 쓰는 중이라 기록이 남지 않았어요. '+(AUTH.server?'<button class="btn" onclick="saveAfterLogin()">📒 로그인하고 이 기록 저장하기</button>':'');
   {const lt=Object.values(WIT).filter(w=>w.st.some(s=>s.lie)).length;if(lt)$('rMeta').textContent+=` · 거짓 증언 간파 ${Object.keys(R('refuted')).length}/${lt}`;if(SUS)$('rMeta').textContent+=` · 용의자 ${SUS.length}명 가려냄`}
   AIS.busy=false;renderAIBox();
@@ -2064,7 +2057,7 @@ async function loadProfile(){
 function gateStep(s){
   $('gChoose').style.display=s==='choose'?'':'none';$('gForm').style.display=s==='form'?'':'none';$('gErr').textContent='';
   if(s==='form'){$('gPw').value='';setTimeout(()=>$('gId').focus(),50)}
-  if(s==='choose'){const ok=AUTH.server;$('gLoginBtn').disabled=!ok;$('gNote').textContent=ok?'':'지금은 로그인 서버가 꺼져 있어요. 터미널에서 python server.py 로 켜면 로그인할 수 있어요.'}
+  if(s==='choose'){const ok=AUTH.server;$('gLoginBtn').disabled=!ok;$('gNote').textContent=ok?'':'지금은 로그인 서버에 연결할 수 없어요. 인터넷 연결을 확인하고 새로고침해 주세요.'}
 }
 function showGate(s){showUi(['gate']);gateStep(s||'choose')}
 function chooseGuest(){AUTH.mode='guest';AUTH.user=null;profile={name:'',xp:0,cases:{}};S=freshRun();enterTitle()}
@@ -2586,9 +2579,9 @@ setInterval(()=>{
 buildOffice();buildMap();mapBuilt=true;
 WORLDS.office.onPick=null;
 initTitle();
-try{localStorage.removeItem('tamra_save_v4')}catch(e){} // 예전 버전이 브라우저에 남긴 기록은 정리한다 (이제 기록은 서버에만)
+try{localStorage.removeItem('tamra_save_v4')}catch(e){} // 예전 버전이 브라우저에 남긴 기록은 정리한다 (이제 기록은 DB에만)
 showUi(['gate']);gateStep('choose');
-(async()=>{ // 서버가 켜져 있고 로그인이 남아 있으면 바로 이어서, 아니면 선택 화면
+(async()=>{ // 저장소에 연결되고 로그인이 남아 있으면 바로 이어서, 아니면 선택 화면
   const r=await api('GET','/api/me');AUTH.server=r.ok&&('user' in r);
   if(AUTH.server&&r.user){AUTH.mode='user';AUTH.user=r.user;await afterLogin()}else gateStep('choose');
   /* 소개 화면에서 온 바로가기: game.html?course=form (조건 입력) / ?course=result (바로 추천 결과) */

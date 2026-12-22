@@ -6,6 +6,13 @@
      중계 서버가 들고 있다가 AI 서비스로 전달한다. (그림: docs/파일-역할.html)
    ===================================================================== */
 window.TAMRA_CONFIG = {
+  // 계정·기록 저장(Supabase). 아래 키는 브라우저에 보여도 되는 "공개용(publishable) 키"다.
+  // ★ 관리자용 키(service_role, sb_secret_...)는 어떤 파일에도 적지 않는다.
+  supabase: {
+    url: 'https://ztixcoiescwcebwisnlb.supabase.co',
+    publishableKey: 'sb_publishable_iQ_pZVsRZJe_b2mLImidXw_Ltnjohl9',
+    emailDomain: 'players.tamra-bureau.local'   // 아이디를 가입용 가짜 이메일로 만들 때 붙이는 주소(바꾸면 기존 가입자가 로그인 못 함)
+  },
   ai: {
     enabled: false,                 // true: AI 추천 사용 / false: 연결 안 함(규칙 추천·규칙 대화만)
     endpoint: '',                   // 예) 'https://내서버/api/tamra-recommend'  (POST, JSON)
