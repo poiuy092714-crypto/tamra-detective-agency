@@ -12,3 +12,8 @@
 !/images
 # 원본 PNG(약 1MB씩)는 빼고 가벼운 webp 만 올린다
 images/*.png
+
+# 발표 자료 (누구나 볼 수 있게 올림): 슬라이드, 시연 영상, 표지 그림
+!/발표슬라이드.html
+!/시연영상.mp4
+!images/gwangot.png
