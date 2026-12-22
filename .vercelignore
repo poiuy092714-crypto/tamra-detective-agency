@@ -1,0 +1,12 @@
+# Vercel 에는 게임 화면에 필요한 파일만 올린다. (모두 빼고, 아래 ! 줄만 올림)
+/*
+!/index.html
+!/game.html
+!/chat-data.js
+!/chat.js
+!/config.js
+!/game.js
+!/recap.js
+!/supa.js
+!/lib
+!/images
